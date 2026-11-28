@@ -37,6 +37,8 @@ describe('buyerReset.service', () => {
     expect(await resetBuyer('tx_1')).toEqual({ ok: false, message: 'This sale has exchanged. The buyer can no longer be removed.' });
     invoke.mockResolvedValue(refusal('not_found'));
     expect(await resetBuyer('tx_1')).toEqual({ ok: false, message: 'No sale was found with that ID.' });
+    invoke.mockResolvedValue(refusal('busy'));
+    expect(await resetBuyer('tx_1')).toEqual({ ok: false, message: 'The sale is busy on PropXchain just now, so nothing was changed. Try again in a minute.' });
     invoke.mockRejectedValue(new Error('offline'));
     expect(await resetBuyer('tx_1')).toEqual({ ok: false, message: 'The buyer could not be removed. Try again.' });
   });

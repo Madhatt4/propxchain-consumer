@@ -10,6 +10,7 @@ const REFUSALS: Record<string, string> = {
   no_buyer: 'No buyer has joined this sale, so there is nobody to remove.',
   too_late: 'This sale has exchanged. The buyer can no longer be removed.',
   not_found: 'No sale was found with that ID.',
+  busy: 'The sale is busy on PropXchain just now, so nothing was changed. Try again in a minute.',
 };
 
 export type BuyerResetResult = { ok: true; isPending: boolean } | { ok: false; message: string };
