@@ -9,7 +9,7 @@
  * open to every user: the platform is free (2026-10-15), so there is no tier.
  */
 import type { ComponentType } from 'react';
-import { LayoutDashboard, MapPin, Link2, Wallet, Sparkles, ShieldCheck, Mail, MessageSquare, ClipboardCheck, FileSearch, FileCheck2, FolderOpen } from 'lucide-react';
+import { LayoutDashboard, MapPin, Link2, Wallet, Sparkles, ShieldCheck, Mail, MessageSquare, ClipboardCheck, FileSearch, FileCheck2, FolderOpen, CalendarDays } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ChainTab } from './ChainTab';
 import { PropertyTab } from './PropertyTab';
@@ -22,6 +22,8 @@ import { BuyerPackTab } from './BuyerPackTab';
 import { SearchesTab } from './SearchesTab';
 import { CertificatesTab } from './CertificatesTab';
 import { DealDocumentsTab } from './DealDocumentsTab';
+import { SaleActivityTab } from './SaleActivityTab';
+import { accessForId, type DealSide } from '@/lib/dealAccess';
 
 /** Data passed to every tab component. */
 export interface TransactionTabContext {
@@ -63,6 +65,7 @@ export const TRANSACTION_TABS: TransactionTabDef[] = [
   // Every property document on the deal, for every party on it (Marc,
   // 2026-11-09). Personal documents stay in the Transaction Wallet.
   { id: 'documents', label: 'Documents on this deal', icon: FolderOpen, kind: 'component', Component: DealDocumentsTab },
+  { id: 'sale-activity', label: 'Viewings and offers', icon: CalendarDays, kind: 'component', Component: SaleActivityTab },
   { id: 'chain', label: 'Chain', icon: Link2, kind: 'component', Component: ChainTab },
   { id: 'wallet', label: 'Transaction Wallet', icon: Wallet, kind: 'component', Component: TransactionWalletTab },
   // Buyer Pack (monorepo spec 2026-09-05): the buyer-side mirror of the Sales
@@ -85,3 +88,7 @@ export const TRANSACTION_TABS: TransactionTabDef[] = [
   // (document facts, 2026-10-15). Readable by every party on the deal.
   { id: 'certificates', label: 'Certificates', icon: FileCheck2, kind: 'component', Component: CertificatesTab },
 ];
+
+export function transactionTabsFor(side: DealSide): TransactionTabDef[] {
+  return TRANSACTION_TABS.filter((tab) => accessForId(tab.id, side) !== 'hidden');
+}

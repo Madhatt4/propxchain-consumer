@@ -108,4 +108,10 @@ describe('principalsOf', () => {
     expect(principalsOf([])).toEqual([]);
     expect(principalsOf(undefined)).toEqual([]);
   });
+
+  it('shows viewings and offers to the seller side and hides the section from the buyer', () => {
+    expect(accessForId('sale-activity', 'seller')).toBe('view');
+    expect(accessForId('sale-activity', 'other')).toBe('view');
+    expect(accessForId('sale-activity', 'buyer')).toBe('hidden');
+  });
 });

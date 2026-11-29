@@ -33,9 +33,10 @@ import {
   type SectionMenuFooterLink,
 } from '@/components/navigation/SectionMenu';
 import { TRANSACTION_NAV_SLOT_ID } from '../flow/TopBar';
-import { TRANSACTION_TABS } from './transactionTabs.config';
+import type { TransactionTabDef } from './transactionTabs.config';
 
 export interface TransactionSectionNavProps {
+  items: readonly TransactionTabDef[];
   activeId: string;
   select: (id: string) => void;
   /** Drives the audit link, which leaves the shell for its own route. */
@@ -58,10 +59,10 @@ function auditLink(transactionId: string): SectionMenuFooterLink | undefined {
 }
 
 /** The sections themselves, plus the audit link, shared by menu and drawer. */
-function SectionList({ activeId, select, transactionId }: SectionListProps): JSX.Element {
+function SectionList({ items, activeId, select, transactionId }: SectionListProps): JSX.Element {
   return (
     <SectionMenuList
-      items={TRANSACTION_TABS}
+      items={items}
       activeId={activeId}
       onSelect={select}
       footerLink={auditLink(transactionId)}
@@ -165,7 +166,7 @@ export function TransactionSectionNav({
       <SectionMenu
         heading="Transaction"
         ariaLabel="Transaction sections"
-        items={TRANSACTION_TABS}
+        items={listProps.items}
         activeId={listProps.activeId}
         onSelect={listProps.select}
         footerLink={auditLink(listProps.transactionId)}

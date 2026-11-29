@@ -58,6 +58,7 @@ export type DealItem =
   | 'searches'
   | 'certificates'
   | 'dealDocuments'
+  | 'saleActivity'
   // Standing cards and list actions
   | 'buyerInvite'
   | 'deleteDeal';
@@ -95,6 +96,7 @@ export const DEAL_ACCESS: Readonly<Record<DealItem, Row>> = {
   // Read-only for everyone: documents are added where they belong (sales
   // pack, forms, survey), this only lists and opens them (Marc, 2026-11-09).
   dealDocuments: row('view', 'view', 'view'),
+  saleActivity: row('view', 'hidden', 'view'),
 
   buyerInvite: row('act', 'hidden', 'act'),
   // Only the seller deletes (round 2, 2026-10-08); everyone else leaves,
@@ -135,6 +137,7 @@ export const SECTION_ITEM: Readonly<Record<string, DealItem>> = {
   searches: 'searches',
   certificates: 'certificates',
   documents: 'dealDocuments',
+  'sale-activity': 'saleActivity',
 };
 
 export function accessFor(item: DealItem, side: DealSide): AccessLevel {

@@ -151,4 +151,16 @@ describe('TransactionTabs section navigation', () => {
     expect(screen.getByText('Active stage detail')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
   });
+
+  it('leaves a section the buyer may not see out of their menu, and falls back to the overview if they ask for it', () => {
+    render(
+      <MemoryRouter initialEntries={['/t?tab=sale-activity']}>
+        <TransactionTabs context={{ transactionId: 'tx-1' }} dealSide="buyer" overview={<p>Active stage detail</p>} />
+      </MemoryRouter>,
+    );
+
+    expect(within(menu()).queryByRole('button', { name: 'Open Viewings and offers' })).not.toBeInTheDocument();
+    expect(item(menu(), 'Property')).toBeInTheDocument();
+    expect(screen.getByText('Active stage detail')).toBeInTheDocument();
+  });
 });

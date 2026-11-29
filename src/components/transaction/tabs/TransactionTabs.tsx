@@ -21,7 +21,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { TransactionSectionNav } from './TransactionSectionNav';
-import { TRANSACTION_TABS, type TransactionTabContext } from './transactionTabs.config';
+import { transactionTabsFor, type TransactionTabContext } from './transactionTabs.config';
 import { accessForId, type DealSide } from '@/lib/dealAccess';
 import { ViewOnlyFrame } from '../ViewOnlyFrame';
 
@@ -32,7 +32,7 @@ import { ViewOnlyFrame } from '../ViewOnlyFrame';
  * but no disabling frame. Documents on this deal is view-only for everyone,
  * but its Open buttons are how a reader views a file, so it is never framed.
  */
-const SELF_GATED_SECTIONS = new Set(['property', 'buyer-pack', 'enquiries', 'searches', 'documents']);
+const SELF_GATED_SECTIONS = new Set(['property', 'buyer-pack', 'enquiries', 'searches', 'documents', 'sale-activity']);
 
 interface TransactionTabsProps {
   context: TransactionTabContext;
@@ -75,8 +75,9 @@ export function TransactionTabs({
   const isDesktop = useIsDesktop();
 
   const requested = searchParams.get('tab') ?? 'overview';
-  const activeId = TRANSACTION_TABS.some((t) => t.id === requested) ? requested : 'overview';
-  const active = TRANSACTION_TABS.find((t) => t.id === activeId) ?? TRANSACTION_TABS[0];
+  const tabs = transactionTabsFor(dealSide);
+  const activeId = tabs.some((t) => t.id === requested) ? requested : 'overview';
+  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
 
   const select = (id: string): void => {
     const next = new URLSearchParams(searchParams);
@@ -88,6 +89,7 @@ export function TransactionTabs({
   return (
     <div className="lg:flex lg:items-start lg:gap-5">
       <TransactionSectionNav
+        items={tabs}
         activeId={activeId}
         select={select}
         transactionId={context.transactionId}
