@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase';
 import { logger } from '@/utils/logger';
 import { hiddenDocumentStatuses, toDocumentStatusRows, type DocumentStatusRow } from '@/lib/documentStatus';
 import { describeAuditCode } from '@/lib/auditCodes';
+import { clearedProgressSentence } from '@/lib/buyerRelease';
 import { describeSaleEvent } from '@/lib/saleEventDetails';
 import { simulatedLrNote } from '@/lib/simulatedLrSubmission';
 
@@ -280,6 +281,8 @@ const DELEGATION_DETAILS: Record<string, string> = {
   'buyer|revoked': 'Estate agent removed by the buyer',
 };
 
+const BUYERS_RELEASED_PREFIX = 'buyers_released|';
+
 /**
  * The ledger records events as codes and ids, never names (ADR 0019): a
  * delegation as `role|kind` (message_manager delegation_events.mo), everything
@@ -292,7 +295,9 @@ export function describeEventDetails(eventType: string, details: string, metadat
   if (eventType === 'delegation_granted' || eventType === 'delegation_revoked') {
     return DELEGATION_DETAILS[details] ?? details;
   }
-  return describeAuditCode(details);
+  const sentence = describeAuditCode(details);
+  const cleared = details.startsWith(BUYERS_RELEASED_PREFIX) && sentence !== details ? clearedProgressSentence(metadata) : null;
+  return cleared ? `${sentence}. ${cleared}` : sentence;
 }
 
 export function groupEventsIntoMilestones(events: AuditEvent[]): Milestone[] {

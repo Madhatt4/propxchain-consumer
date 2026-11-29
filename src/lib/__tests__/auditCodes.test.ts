@@ -40,6 +40,7 @@ const CASES: Array<[string, string]> = [
   ['buyer_joined_with_code', "Buyer joined with the deal's invite code; the code was replaced"],
   ['buyer_join_refused_taken', 'A buyer join with the invite code was refused: the deal already has a buyer'],
   ['buyer_removed', 'Buyer removed from the deal'],
+  ['buyers_released|buyer_cancelled|1', 'The buyer pulled out of the sale and was removed from it'],
   [`party_left|${P}`, `${P} left the transaction`],
   ['party_added', 'Party added'],
   ['party_removed', 'Party removed'],
