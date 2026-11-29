@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
+import { buyersReleasedSentence } from './buyerRelease';
+
 /**
  * The audit trail is permanent, so the canisters write it as codes and ids,
  * never sentences (ADR 0019 phase 1 step 1c): `details` is a code, then `|`
@@ -80,6 +82,7 @@ export const AUDIT_CODES: Readonly<Record<string, CodeSpec>> = {
   buyer_joined_with_code: fixed("Buyer joined with the deal's invite code; the code was replaced"),
   buyer_join_refused_taken: fixed('A buyer join with the invite code was refused: the deal already has a buyer'),
   buyer_removed: fixed('Buyer removed from the deal'),
+  buyers_released: two(buyersReleasedSentence),
   party_left: one(([who]) => `${who} left the transaction`),
   party_added: fixed('Party added'),
   party_removed: fixed('Party removed'),
