@@ -58,6 +58,12 @@ describe('SaleActivityTab', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('should announce that it is loading', () => {
+    mockLoad.mockReturnValue(new Promise(() => undefined));
+    render(<SaleActivityTab transactionId="tx_1" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading viewings and offers...');
+  });
+
   it('should explain a sale with no estate agent on PropXchain', async () => {
     mockLoad.mockResolvedValue({ outcome: 'no_agent' });
     render(<SaleActivityTab transactionId="tx_1" />);

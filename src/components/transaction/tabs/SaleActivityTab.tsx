@@ -100,7 +100,7 @@ export function SaleActivityTab({ transactionId }: TransactionTabProps): JSX.Ele
   }, [transactionId]);
 
   if (failure) return <p role="alert" className="text-sm text-red-600 dark:text-red-400">{failure}</p>;
-  if (activity === null) return <p className={MUTED}>Loading viewings and offers...</p>;
+  if (activity === null) return <p role="status" className={MUTED}>Loading viewings and offers...</p>;
   if (activity.outcome === 'forbidden') return <p className={MUTED}>Viewings and offers are shown to the seller&apos;s side only.</p>;
   if (activity.outcome === 'no_agent') {
     return <p className={MUTED}>No estate agent is running this sale on PropXchain, so there are no viewings or offers to show here. When your estate agent uses PropXchain, theirs appear here.</p>;

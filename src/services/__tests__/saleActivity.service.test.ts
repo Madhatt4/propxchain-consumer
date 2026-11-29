@@ -47,6 +47,8 @@ describe('saleActivity.service', () => {
   it('should fail in plain words when the database cannot be reached or answers nonsense', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
     await expect(loadSaleActivity('tx_1')).rejects.toThrow('Viewings and offers could not be loaded. Try again.');
+    rpc.mockResolvedValue({ data: { outcome: 'ok', agency: 'A', viewings: [], offers: [{ amount: 'lots', receivedAt: 'x', status: 'received', buyer: null, funding: null, position: null }] }, error: null });
+    await expect(loadSaleActivity('tx_1')).rejects.toThrow('Viewings and offers could not be loaded. Try again.');
     rpc.mockResolvedValue({ data: { outcome: 'surprise' }, error: null });
     await expect(loadSaleActivity('tx_1')).rejects.toThrow('Viewings and offers could not be loaded. Try again.');
   });

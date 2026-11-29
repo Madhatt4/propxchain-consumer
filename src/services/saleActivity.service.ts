@@ -42,8 +42,7 @@ export async function loadSaleActivity(transactionId: string): Promise<SaleActiv
   if (error) throw new Error(LOAD_FAILED);
   if (reply.outcome === 'no_agent' || reply.outcome === 'forbidden') return { outcome: reply.outcome };
   if (reply.outcome !== 'ok') throw new Error(LOAD_FAILED);
-  return {
-    outcome: 'ok', agency: reply.agency ?? '', viewings: reply.viewings ?? [],
-    offers: (reply.offers ?? []).map((offer) => ({ ...offer, amount: Number(offer.amount) })),
-  };
+  const offers = (reply.offers ?? []).map((offer) => ({ ...offer, amount: Number(offer.amount) }));
+  if (offers.some((offer) => !Number.isFinite(offer.amount))) throw new Error(LOAD_FAILED);
+  return { outcome: 'ok', agency: reply.agency ?? '', viewings: reply.viewings ?? [], offers };
 }
