@@ -41,7 +41,7 @@ describe('messageService.sendMessage', () => {
     const sent = await messageService.sendMessage(INPUT);
     expect(sent.content).toBe('Friday.');
     expect(internals.actor.sendMessage).toHaveBeenCalledTimes(1);
-    expect(notifyNewMessage).toHaveBeenCalledWith('thread_1_1');
+    expect(notifyNewMessage).toHaveBeenCalledWith('msg_1_1');
   });
 
   it('should not ask for a notice when the canister refuses the message', async () => {

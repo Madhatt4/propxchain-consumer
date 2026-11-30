@@ -322,7 +322,7 @@ class MessageService {
     }
 
     const message = convertCandidMessage(result.ok);
-    void notifyNewMessage(input.threadId);
+    void notifyNewMessage(message.id);
     return { ...message, content: input.content };
   }
 

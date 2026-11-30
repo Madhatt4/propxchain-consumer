@@ -5,9 +5,9 @@ import { supabase } from '@/lib/supabase';
 
 const NOTICE_FN = 'message-notice';
 
-export async function notifyNewMessage(threadId: string): Promise<void> {
+export async function notifyNewMessage(messageId: string): Promise<void> {
   try {
-    await supabase.functions.invoke(NOTICE_FN, { body: { threadId } });
+    await supabase.functions.invoke(NOTICE_FN, { body: { messageId } });
   } catch {
     return;
   }

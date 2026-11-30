@@ -13,16 +13,16 @@ beforeEach(() => {
 });
 
 describe('notifyNewMessage', () => {
-  it('should ask the server to email the people the message was for, naming only the conversation', async () => {
-    invoke.mockResolvedValue({ data: { ok: true, sent: 1 }, error: null });
-    await notifyNewMessage('thread_1_1');
-    expect(invoke).toHaveBeenCalledWith('message-notice', { body: { threadId: 'thread_1_1' } });
+  it('should ask the server to email the people the message was for, naming only the message', async () => {
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    await notifyNewMessage('msg_1_1');
+    expect(invoke).toHaveBeenCalledWith('message-notice', { body: { messageId: 'msg_1_1' } });
   });
 
   it('should never fail the send when the notice cannot be requested', async () => {
     invoke.mockRejectedValue(new Error('network down'));
-    await expect(notifyNewMessage('thread_1_1')).resolves.toBeUndefined();
+    await expect(notifyNewMessage('msg_1_1')).resolves.toBeUndefined();
     invoke.mockImplementation(() => { throw new Error('not signed in'); });
-    await expect(notifyNewMessage('thread_1_1')).resolves.toBeUndefined();
+    await expect(notifyNewMessage('msg_1_1')).resolves.toBeUndefined();
   });
 });
