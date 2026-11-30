@@ -8,6 +8,7 @@ import {
   isEncryptedContent,
   ENCRYPTED_PLACEHOLDER,
 } from './threadCrypto.service';
+import { notifyNewMessage } from './messageNotice.service';
 import { getStorePrincipalId } from '../stores/authStore';
 import { logger } from '@/utils/logger';
 import { CANISTER_IDS } from '@/config/canisterIds';
@@ -321,6 +322,7 @@ class MessageService {
     }
 
     const message = convertCandidMessage(result.ok);
+    void notifyNewMessage(message.id);
     return { ...message, content: input.content };
   }
 
