@@ -11,6 +11,7 @@ import { useState, type ReactNode } from 'react';
 
 import { FREE_REPORT_PATH, IS_REGISTRATION_OPEN } from '@/config/registration';
 
+import { AgentsSection } from './AgentsSection';
 import { AudienceSection } from './AudienceSection';
 import { BookDemoDialog } from './BookDemoDialog';
 
@@ -130,25 +131,6 @@ function ConveyancersSide(): JSX.Element {
   );
 }
 
-function AgentsSide(): JSX.Element {
-  const rows: Array<{ label: string; status: string; tone: 'teal' | 'sage' }> = [
-    { label: '14 Elm Road', status: '✓ exchanged', tone: 'teal' },
-    { label: '7 Mill Lane', status: '⧗ enquiries', tone: 'sage' },
-    { label: '22 Church St', status: '⧗ searches', tone: 'sage' },
-    { label: '3 Orchard Close', status: '✓ completed', tone: 'teal' },
-  ];
-  return (
-    <div className="card" style={{ padding: '1.75rem' }}>
-      <CardLabel>Your book, live</CardLabel>
-      <div className="flex flex-col gap-2.5">
-        {rows.map((row) => (
-          <StatusRow key={row.label} label={row.label} status={row.status} tone={row.tone} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function DevelopersImage(): JSX.Element {
   return (
     <img
@@ -263,22 +245,7 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
         onScrollTo={onScrollTo}
       />
 
-      <AudienceSection
-        id="agents"
-        background="ink2"
-        eyebrow="🏡 For estate agents"
-        titleLead="Stop chasing."
-        titleKey="Start completing."
-        lead="Your listing populates the seller's dashboard directly — no re-keying. Then every milestone of the sale is visible to you in real time, so progression calls take seconds, not afternoons."
-        points={[
-          'Live sales progression across your whole book — one screen.',
-          "Fewer fall-throughs — stalls surface early, while they're still fixable.",
-          "Free for agents — you're a party to the transaction, not a customer.",
-        ]}
-        ctas={[{ label: 'Partner with PropXchain', variant: 'primary', to: '/partners' }]}
-        side={<AgentsSide />}
-        onScrollTo={onScrollTo}
-      />
+      <AgentsSection onScrollTo={onScrollTo} />
 
       <BookDemoDialog open={isDemoOpen} onOpenChange={setIsDemoOpen} />
     </>

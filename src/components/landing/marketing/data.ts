@@ -251,3 +251,35 @@ export const PRICING_TIERS: PricingTier[] = [
     ctaPath: '/partners',
   },
 ];
+
+export interface CrmGroup {
+  heading: string;
+  items: string;
+}
+
+export const AGENT_CRM_GROUPS: readonly CrmGroup[] = [
+  {
+    heading: 'Winning the instruction',
+    items: 'Contacts with marketing consent · valuations won or lost with a reason · instruction, fee and agreement dates kept private to the agency · price log',
+  },
+  {
+    heading: 'Marketing and buyers',
+    items: 'Listings typed in or pulled from a Rightmove link · public listing page with material information · applicants · matches emailed in your name · viewing requests to an enquiries inbox',
+  },
+  {
+    heading: 'Viewings and diary',
+    items: 'Book and confirm viewings · feedback released to the seller when you choose · one diary for viewings, valuations and tasks',
+  },
+  {
+    heading: 'Offers to completion',
+    items: 'Offers log · seller told of every offer · memorandum of sale to all four parties in one step · fall-through cleared for the next buyer · stall line and chase log',
+  },
+  {
+    heading: 'Team and messaging',
+    items: 'Roles and reallocation · team notes on a property or contact · messages to everyone on a sale · emails to people not yet on PropXchain',
+  },
+  {
+    heading: 'Moving across',
+    items: 'CSV import from Loop, Jupix, Reapit or any other system · preview before it lands · duplicates caught · undo a whole import',
+  },
+];
