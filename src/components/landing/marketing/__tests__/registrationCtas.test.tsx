@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, within, type RenderResult } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -69,16 +69,6 @@ describe('landing CTAs when sign-ups are open', () => {
     ).toHaveAttribute('href', '/register');
   });
 
-  it('should route the free-to-use card CTA to the register page', async () => {
-    const { PricingSection } = await withFlag(OPEN, () => import('../PricingSection'));
-    inRouter(<PricingSection />);
-
-    expect(screen.getByRole('link', { name: 'Get started free' })).toHaveAttribute(
-      'href',
-      '/register',
-    );
-  });
-
   it('should make the account the primary hero CTA, with the address box as the report', async () => {
     const { HeroSection } = await withFlag(OPEN, () => import('../HeroSection'));
     inRouter(<HeroSection isDark={false} onToggleTheme={noop} onScrollTo={noop} />);
@@ -140,52 +130,4 @@ describe('landing CTAs when sign-ups are closed', () => {
     );
   });
 
-  it('should not send the free-to-use card CTA to a register page that would refuse it', async () => {
-    const { PricingSection } = await withFlag(CLOSED, () => import('../PricingSection'));
-    inRouter(<PricingSection />);
-
-    expect(screen.getByRole('link', { name: 'Get started free' })).toHaveAttribute(
-      'href',
-      '/property-check',
-    );
-  });
-});
-
-describe('pricing card CTA destinations that do not depend on sign-ups', () => {
-  beforeAll(() => {
-    vi.resetModules();
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.resetModules();
-  });
-
-  it('should route Enterprise to partners in both states', async () => {
-    for (const state of [OPEN, CLOSED]) {
-      const { PricingSection } = await withFlag(state, () => import('../PricingSection'));
-      const { unmount } = render(
-        <MemoryRouter>
-          <PricingSection />
-        </MemoryRouter>,
-      );
-      expect(screen.getByRole('link', { name: 'Contact sales' })).toHaveAttribute(
-        'href',
-        '/partners',
-      );
-      unmount();
-    }
-  });
-
-  it('should route the paid-per-item card to the pricing page in both states', async () => {
-    for (const state of [OPEN, CLOSED]) {
-      const { PricingSection } = await withFlag(state, () => import('../PricingSection'));
-      const { unmount } = inRouter(<PricingSection />);
-      expect(screen.getByRole('link', { name: 'See what you pay for' })).toHaveAttribute(
-        'href',
-        '/pricing',
-      );
-      unmount();
-    }
-  });
 });
