@@ -24,7 +24,6 @@ import { HowItWorksSection } from '@/components/landing/marketing/HowItWorksSect
 import { AssistantsSection } from '@/components/landing/marketing/AssistantsSection';
 import { AudienceSections } from '@/components/landing/marketing/AudienceSections';
 import { SecuritySection } from '@/components/landing/marketing/SecuritySection';
-import { PricingSection } from '@/components/landing/marketing/PricingSection';
 import { FreeReportSection } from '@/components/landing/marketing/FreeReportSection';
 import { GuidesSection } from '@/components/landing/marketing/GuidesSection';
 import { SiteFooter } from '@/components/landing/marketing/SiteFooter';
@@ -79,7 +78,6 @@ const LandingPage: FC = () => {
         <AssistantsSection />
         <AudienceSections onScrollTo={scrollTo} />
         <SecuritySection />
-        <PricingSection />
         <FreeReportSection />
         <GuidesSection />
         <SiteFooter onScrollTo={scrollTo} />

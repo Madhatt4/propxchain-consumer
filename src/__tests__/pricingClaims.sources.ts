@@ -35,7 +35,6 @@ export const MARKETING_SOURCES: readonly string[] = [
   'src/pages/resources/categoryOverviews.mjs',
   'src/components/landing/HeroShowcase.tsx',
   'src/components/landing/marketing/data.ts',
-  'src/components/landing/marketing/PricingSection.tsx',
   'src/components/landing/marketing/HeroSection.tsx',
   'src/components/landing/marketing/AudienceSections.tsx',
   'src/components/providers/TmGroupPackPicker.tsx',

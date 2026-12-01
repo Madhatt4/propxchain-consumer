@@ -13,7 +13,6 @@ export const NAV_LINKS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'conveyancers', label: 'Conveyancers' },
   { id: 'developers', label: 'Developers' },
   { id: 'agents', label: 'Agents' },
-  { id: 'pricing', label: 'Pricing' },
 ];
 
 export interface ProblemStat {
@@ -186,69 +185,6 @@ export const ASSISTANTS: Assistant[] = [
     statusLabel: 'For developers',
     body: 'How sign-in works, what each of the 18 tools does, and the limits that apply.',
     link: { label: 'Read the developer guide', path: '/api' },
-  },
-];
-
-export interface PricingTier {
-  name: string;
-  sub: string;
-  price: string;
-  /** Suffix shown next to the price (e.g. "per transaction"). */
-  priceNote?: string;
-  /** Where the CTA routes. A '/register' destination falls back to the
-   *  report capture section while sign-ups are closed — see
-   *  config/registration.ts. Omit to always scroll to the report. */
-  ctaPath?: string;
-  features: string[];
-  ctaLabel: string;
-  /** Highlighted card. */
-  featured?: boolean;
-}
-
-export const PRICING_TIERS: PricingTier[] = [
-  {
-    name: 'Free to use',
-    sub: 'Everything on PropXchain is free for buyers and sellers. No plans, no tiers, no platform fee.',
-    price: 'Free',
-    priceNote: 'for all parties',
-    features: [
-      'Your property pack, with the TA6 and TA10 forms',
-      'AI reads of your title and search results',
-      'Document vault and verification',
-      'Transaction tracking with on-chain audit',
-      'Conveyancer panel access',
-    ],
-    ctaLabel: 'Get started free',
-    ctaPath: '/register',
-    featured: true,
-  },
-  {
-    name: 'Paid per item',
-    sub: 'Third-party items you choose to order. Each one is priced when you order it.',
-    price: 'Per item',
-    priceNote: 'priced when you order',
-    features: [
-      'Property searches',
-      'ID & AML checks',
-      'HM Land Registry title pull — £7',
-      'Property chain check — £25',
-      'Conveyancer — quoted to you directly',
-    ],
-    ctaLabel: 'See what you pay for',
-    ctaPath: '/pricing',
-  },
-  {
-    name: 'Enterprise',
-    sub: 'Volume, bespoke integrations, SLA, dedicated account manager.',
-    price: 'Custom',
-    features: [
-      'Everything on the free platform',
-      'API access and white-label',
-      'Dedicated account manager',
-      'SSO, audit logs, SLA',
-    ],
-    ctaLabel: 'Contact sales',
-    ctaPath: '/partners',
   },
 ];
 
