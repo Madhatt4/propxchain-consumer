@@ -43,7 +43,7 @@ describe('AgentsSection', () => {
     );
 
     expect(screen.getByText('Free to the agency. No licence fee and no subscription.')).toBeInTheDocument();
-    expect(screen.getByText(/from Loop, Jupix or Reapit by CSV/)).toBeInTheDocument();
+    expect(screen.getByText(/from Loop, Jupix, Reapit or any other system by CSV/)).toBeInTheDocument();
   });
 
   it('should offer agency sign-up when registration is open', async () => {

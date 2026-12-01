@@ -280,6 +280,6 @@ export const AGENT_CRM_GROUPS: readonly CrmGroup[] = [
   },
   {
     heading: 'Moving across',
-    items: 'CSV import from Loop, Jupix, Reapit or any system · preview before it lands · duplicates caught · undo a whole import',
+    items: 'CSV import from Loop, Jupix, Reapit or any other system · preview before it lands · duplicates caught · undo a whole import',
   },
 ];

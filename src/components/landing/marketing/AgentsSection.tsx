@@ -12,7 +12,7 @@ interface AgentsSectionProps {
 
 const AGENT_POINTS: string[] = [
   'Free to the agency. No licence fee and no subscription.',
-  'Bring your contacts, applicants and properties across from Loop, Jupix or Reapit by CSV, and undo the import if it goes wrong.',
+  'Bring your contacts, applicants and properties across from Loop, Jupix, Reapit or any other system by CSV, and undo the import if it goes wrong.',
   'Every offer reaches the seller, and the memorandum of sale goes to seller, buyer and both conveyancers in one step.',
   '"Requires attention" on each listing shows which sale to chase first.',
   'Instruction, offer accepted, memorandum and fall-through are hashed on-chain. No personal data goes on chain.',
