@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+
+import { useListingPublicRecords } from '../useListingPublicRecords';
+import type { AgentListingRow } from '@/types/estateAgentListing.types';
+import type { PropertyIntelligenceReport } from '@/services/propertyIntelligenceService';
+
+const lookup = vi.hoisted(() => ({
+  calls: [] as unknown[][],
+  answer: (): Promise<unknown> => Promise.resolve(null),
+}));
+vi.mock('@/services/propertyIntelligenceService', () => ({
+  MAX_GEOMETRY_WKT_LENGTH: 1500,
+  getPropertyIntelligence: (...args: unknown[]): Promise<unknown> => {
+    lookup.calls.push(args);
+    return lookup.answer();
+  },
+}));
+
+function row(patch: Record<string, unknown> = {}, materialInfo: Record<string, unknown> = {}): AgentListingRow {
+  return {
+    id: 'l1',
+    listing: { postcode: 'SG19 1AA', addressLine1: '1 High Street', address: '1 High Street, Sandy', uprn: '100', ...patch },
+    material_info: materialInfo,
+  } as unknown as AgentListingRow;
+}
+
+const zone3 = { floodZone: { zones: [], status: 'zone_3' }, surfaceWater: null, heritage: null, pricePaid: null, coordinateSource: 'os-open-uprn' } as unknown as PropertyIntelligenceReport;
+
+async function check(result: { current: { checkPublicRecords: () => Promise<void> } }): Promise<void> {
+  await act(async () => { await result.current.checkPublicRecords(); });
+}
+
+describe('useListingPublicRecords', () => {
+  beforeEach(() => {
+    lookup.calls = [];
+    lookup.answer = () => Promise.resolve(zone3);
+  });
+
+  it('should start from the values saved from public records last time', () => {
+    const { result } = renderHook(() => useListingPublicRecords(row({}, { floodRisk: { value: 'Low', source: 'records' } })));
+    expect(result.current.records).toEqual({ floodRisk: 'Low' });
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('should look up the address with its UPRN and keep what it finds', async () => {
+    const { result } = renderHook(() => useListingPublicRecords(row()));
+    await check(result);
+    expect(lookup.calls).toEqual([['SG19 1AA', '1 High Street', '100']]);
+    expect(result.current.records).toEqual({ floodRisk: 'High' });
+    expect(result.current.status).toBe('found');
+  });
+
+  it('should say none found without a postcode and not call the records', async () => {
+    const { result } = renderHook(() => useListingPublicRecords(row({ postcode: ' ' })));
+    await check(result);
+    expect(lookup.calls).toEqual([]);
+    expect(result.current.status).toBe('none');
+  });
+
+  it('should keep values saved earlier that a new check could not answer', async () => {
+    const { result } = renderHook(() => useListingPublicRecords(row({}, { listedBuilding: { value: 'None', source: 'records' } })));
+    await check(result);
+    expect(result.current.records).toEqual({ listedBuilding: 'None', floodRisk: 'High' });
+  });
+
+  it('should drop an answer that arrives after the agent moved to another listing', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    lookup.answer = () => new Promise((resolve) => { finish = resolve; });
+    const { result, rerender } = renderHook(({ r }) => useListingPublicRecords(r), { initialProps: { r: row() } });
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.checkPublicRecords(); });
+    rerender({ r: { ...row(), id: 'l2' } as AgentListingRow });
+    await act(async () => { finish(zone3); await pending; });
+    expect(result.current.records).toEqual({});
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('should report a failed lookup', async () => {
+    lookup.answer = () => Promise.reject(new Error('down'));
+    const { result } = renderHook(() => useListingPublicRecords(row()));
+    await check(result);
+    expect(result.current.status).toBe('failed');
+  });
+});

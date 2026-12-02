@@ -40,7 +40,7 @@ export type { TitleBoundary } from './titlePolygon.service';
  * Max length of a polygon WKT we'll put in a planning.data.gov.uk GET query
  * before falling back to its bounding box, to stay clear of URL-length limits.
  */
-const MAX_GEOMETRY_WKT_LENGTH = 1500;
+export const MAX_GEOMETRY_WKT_LENGTH = 1500;
 
 /** Cloudflare Worker holding OS Open UPRN (precise pin); source in workers/uprn-coordinate. */
 const UPRN_LOOKUP_BASE = 'https://propxchain-uprn.hatton-marc.workers.dev';
@@ -185,6 +185,8 @@ export interface PriceSale {
   paon: string;
   street: string | null;
   propertyType: string | null;
+  saon?: string | null;
+  tenure?: 'freehold' | 'leasehold' | null;
 }
 
 export interface PricePaidData {
@@ -744,6 +746,8 @@ interface SparqlBinding {
   paon?: SparqlLiteral;
   street?: SparqlLiteral;
   propertyType?: SparqlLiteral;
+  saon?: SparqlLiteral;
+  estateType?: SparqlLiteral;
 }
 
 interface SparqlResponse {
@@ -756,11 +760,16 @@ function sparqlValue(lit: SparqlLiteral | undefined): string | null {
   return typeof v === 'string' && v.length > 0 ? v : null;
 }
 
+function estateTenure(uri: string | null): 'freehold' | 'leasehold' | null {
+  const tail = uri ? uri.split(/[/#]/).pop() : null;
+  return tail === 'freehold' || tail === 'leasehold' ? tail : null;
+}
+
 function buildPricePaidQuery(postcode: string): string {
   return `
 PREFIX ppd: <http://landregistry.data.gov.uk/def/ppi/>
 PREFIX lrcommon: <http://landregistry.data.gov.uk/def/common/>
-SELECT ?amount ?date ?paon ?street ?propertyType WHERE {
+SELECT ?amount ?date ?paon ?saon ?street ?propertyType ?estateType WHERE {
   ?transx ppd:pricePaid ?amount ;
           ppd:transactionDate ?date ;
           ppd:propertyAddress ?addr ;
@@ -768,6 +777,8 @@ SELECT ?amount ?date ?paon ?street ?propertyType WHERE {
   ?addr lrcommon:postcode "${postcode}" ;
         lrcommon:paon ?paon .
   OPTIONAL { ?addr lrcommon:street ?street }
+  OPTIONAL { ?addr lrcommon:saon ?saon }
+  OPTIONAL { ?transx ppd:estateType ?estateType }
 }
 ORDER BY DESC(?date)
 LIMIT 25`.trim();
@@ -781,7 +792,7 @@ LIMIT 25`.trim();
  */
 export async function getPricePaidHistory(postcode: string): Promise<PricePaidData> {
   const normalized = postcode.trim().toUpperCase();
-  const cacheKey = `price:${normalized}`;
+  const cacheKey = `price2:${normalized}`;
   const cached = readCache<PricePaidData>(cacheKey);
   if (cached) return cached;
 
@@ -795,7 +806,7 @@ export async function getPricePaidHistory(postcode: string): Promise<PricePaidDa
   const bindings = body.results?.bindings ?? [];
 
   const sales: PriceSale[] = bindings
-    .map((b) => {
+    .map((b): PriceSale | null => {
       const amount = Number(sparqlValue(b.amount));
       const date = sparqlValue(b.date);
       const paon = sparqlValue(b.paon);
@@ -809,6 +820,8 @@ export async function getPricePaidHistory(postcode: string): Promise<PricePaidDa
         paon,
         street: sparqlValue(b.street),
         propertyType: typeTail,
+        saon: sparqlValue(b.saon),
+        tenure: estateTenure(sparqlValue(b.estateType)),
       } satisfies PriceSale;
     })
     .filter((s): s is PriceSale => s !== null);

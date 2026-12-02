@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
-export type MaterialInfoSource = 'listing' | 'epc' | 'seller' | 'agent' | 'missing';
+export type MaterialInfoSource = 'listing' | 'epc' | 'seller' | 'agent' | 'records' | 'missing';
 export interface MaterialInfoField<T> { value: T | null; source: MaterialInfoSource }
 export interface MaterialInfo {
   price: MaterialInfoField<number>;
@@ -35,5 +35,6 @@ export type MaterialInfoOverrides = Partial<{
   electricity: string; water: string; sewerage: string; heating: string; broadband: string;
   mobileSignal: string; parking: string;
 }>;
+export type PublicRecordFacts = Partial<{ tenure: string; floodRisk: string; conservationArea: boolean; listedBuilding: string }>;
 /** Part B values read from the seller's TA6 answers (sections 10–12). */
 export type SellerPartB = Partial<Record<'electricity' | 'water' | 'sewerage' | 'heating' | 'broadband' | 'parking', string>>;

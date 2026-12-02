@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { getPropertyIntelligence } from '@/services/propertyIntelligenceService';
+import { normalizeMaterialInfo } from '@/utils/materialInfo';
+import { publicRecordFacts, seedRecords } from '@/utils/materialInfoFromRecords';
+import type { AgentListingRow } from '@/types/estateAgentListing.types';
+import type { PublicRecordFacts } from '@/types/materialInfo.types';
+
+export type PublicRecordsStatus = 'idle' | 'checking' | 'found' | 'none' | 'failed';
+
+export interface UseListingPublicRecordsResult {
+  records: PublicRecordFacts;
+  status: PublicRecordsStatus;
+  checkPublicRecords: () => Promise<void>;
+}
+
+export function useListingPublicRecords(row: AgentListingRow | null): UseListingPublicRecordsResult {
+  const [records, setRecords] = useState<PublicRecordFacts>({});
+  const [status, setStatus] = useState<PublicRecordsStatus>('idle');
+  const currentId = useRef(row?.id ?? null);
+
+  useEffect(() => {
+    currentId.current = row?.id ?? null;
+    if (row) setRecords(seedRecords(normalizeMaterialInfo(row.material_info)));
+    setStatus('idle');
+  }, [row?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const checkPublicRecords = useCallback(async (): Promise<void> => {
+    const listing = row?.listing;
+    if (!listing || !listing.postcode.trim()) {
+      setStatus('none');
+      return;
+    }
+    const requestedFor = row?.id ?? null;
+    const isStale = (): boolean => currentId.current !== requestedFor;
+    setStatus('checking');
+    try {
+      const addressLine = listing.addressLine1 ?? listing.address;
+      const report = await getPropertyIntelligence(listing.postcode, addressLine, listing.uprn ?? undefined);
+      const facts = publicRecordFacts(report, addressLine);
+      if (isStale()) return;
+      setRecords((previous) => ({ ...previous, ...facts }));
+      setStatus(Object.keys(facts).length > 0 ? 'found' : 'none');
+    } catch {
+      if (!isStale()) setStatus('failed');
+    }
+  }, [row]);
+
+  return { records, status, checkPublicRecords };
+}

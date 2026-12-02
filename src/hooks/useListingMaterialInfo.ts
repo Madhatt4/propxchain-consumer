@@ -14,6 +14,9 @@ import { lookupEpc } from '@/services/epc.service';
 import { icpService } from '@/services/icp.service';
 import { buildMaterialInfo, emptyMaterialInfo, normalizeMaterialInfo } from '@/utils/materialInfo';
 import { partBFromTa6 } from '@/utils/materialInfoFromTa6';
+import { useListingPublicRecords } from './useListingPublicRecords';
+import type { PublicRecordFacts } from '@/types/materialInfo.types';
+import type { PublicRecordsStatus } from './useListingPublicRecords';
 import type { AgentListingRow } from '@/types/estateAgentListing.types';
 import type { MaterialInfo, MaterialInfoOverrides, SellerPartB } from '@/types/materialInfo.types';
 import type { EpcCertificate } from '@/services/epc.service';
@@ -68,6 +71,9 @@ export interface UseListingMaterialInfoResult {
   epcLoading: boolean;
   /** Part B answers from the seller's TA6, once the listing has a linked sale. */
   seller: SellerPartB;
+  records: PublicRecordFacts;
+  recordsStatus: PublicRecordsStatus;
+  checkPublicRecords: () => Promise<void>;
 }
 
 /** Loads the EPC certificate for a listing row (once per row id) and merges
@@ -98,10 +104,12 @@ export function useListingMaterialInfo(row: AgentListingRow | null): UseListingM
     queryFn: async (): Promise<SellerPartB> => partBFromTa6(await icpService.getTA6(transactionId!).catch(() => null)),
   });
 
+  const { records, status: recordsStatus, checkPublicRecords } = useListingPublicRecords(row);
+
   const info = useMemo(
-    () => (row ? buildMaterialInfo(row.listing, epc, overrides, seller) : emptyMaterialInfo()),
-    [row, epc, overrides, seller],
+    () => (row ? buildMaterialInfo(row.listing, epc, overrides, seller, records) : emptyMaterialInfo()),
+    [row, epc, overrides, seller, records],
   );
 
-  return { info, overrides, setOverrides, epc, epcLoading, seller };
+  return { info, overrides, setOverrides, epc, epcLoading, seller, records, recordsStatus, checkPublicRecords };
 }

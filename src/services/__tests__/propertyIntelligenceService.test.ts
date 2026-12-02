@@ -592,6 +592,34 @@ describe('getPricePaidHistory', () => {
     expect(data.latestSale?.amount).toBe(425000);
   });
 
+  it('should read the flat name and the freehold or leasehold estate type', async () => {
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      mockJsonResponse({
+        head: { vars: ['amount', 'date', 'paon', 'saon', 'street', 'estateType'] },
+        results: {
+          bindings: [
+            {
+              amount: { type: 'literal', value: '210000' },
+              date: { type: 'literal', value: '2022-03-01' },
+              paon: { type: 'literal', value: '4' },
+              saon: { type: 'literal', value: 'FLAT 2' },
+              street: { type: 'literal', value: 'Example Road' },
+              estateType: { type: 'uri', value: 'http://landregistry.data.gov.uk/def/common/leasehold' },
+            },
+            {
+              amount: { type: 'literal', value: '390000' },
+              date: { type: 'literal', value: '2021-03-01' },
+              paon: { type: 'literal', value: '6' },
+            },
+          ],
+        },
+      }),
+    );
+    const data = await getPricePaidHistory('SG18 0AB');
+    expect(data.sales[0]).toMatchObject({ saon: 'FLAT 2', tenure: 'leasehold' });
+    expect(data.sales[1]).toMatchObject({ saon: null, tenure: null });
+  });
+
   it('computes an average and latest across multiple sales', async () => {
     (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
       mockJsonResponse({
