@@ -258,7 +258,7 @@ export const RESOURCES: ResourceArticle[] = [
     planNumber: null,
     title: 'BASPI explained',
     documentTitle:
-      'BASPI Explained: The Buyer’s and Seller’s Property Information Form · PropXchain',
+      'BASPI Property Information Form Explained · PropXchain',
     teaser:
       'The Buyer’s and Seller’s Property Information form is the industry’s blueprint for upfront information. What it covers, how it relates to the TA6 and material information rules, and where home moving is heading.',
     readingTime: '6 min read',

@@ -482,7 +482,7 @@ ${categoryOverview('industry-and-reform')}
     published: '2026-06-12',
     modified: '2026-06-12',
     crumb: 'BASPI explained',
-    title: 'BASPI Explained: The Buyer’s and Seller’s Property Information Form · PropXchain',
+    title: 'BASPI Property Information Form Explained · PropXchain',
     description: 'What BASPI is, who created it, what the form asks and how it overlaps with the TA6 and material information rules. A plain-English guide for home sellers.',
     main: `<main id="seo-fallback" role="main" aria-label="BASPI explained — guide">
 <p class="muted">Loading PropXchain…</p>
