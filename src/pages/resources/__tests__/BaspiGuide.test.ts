@@ -12,6 +12,8 @@ describe('BASPI guide search snippet', () => {
   const article = getPublishedArticle('industry-and-reform', 'baspi-explained');
 
   it('should give the prerender and the React page the same title', () => {
+    expect(page?.route).toBe(ROUTE);
+    expect(article?.slug).toBe('baspi-explained');
     expect(page?.title).toBe(article?.documentTitle);
   });
 
