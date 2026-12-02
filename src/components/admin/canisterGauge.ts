@@ -1,4 +1,5 @@
 import type { CanisterCycleInfo } from '../../types/adminDashboard.types';
+import type { CanisterHealth } from '../../services/cyclesHealth';
 
 export const GAUGE_FULL_SCALE_T = 5;
 export const AMBER_BELOW_T = 2;
@@ -13,6 +14,7 @@ export interface GaugeReading {
   name: string;
   canisterId: string;
   balanceT: number | null;
+  asOf?: Date;
 }
 
 export function readingFrom(canister: CanisterCycleInfo): GaugeReading {
@@ -21,6 +23,27 @@ export function readingFrom(canister: CanisterCycleInfo): GaugeReading {
     canisterId: canister.canisterId,
     balanceT: canister.error ? null : Number(canister.cycles) / CYCLES_PER_T,
   };
+}
+
+function latestRecorded(health: CanisterHealth): GaugeReading | null {
+  const last = health.history[health.history.length - 1];
+  if (!last) return null;
+  return { name: health.canisterName, canisterId: health.canisterId, balanceT: last.balanceT, asOf: last.measuredAt };
+}
+
+export function mergeReadings(canisters: CanisterCycleInfo[], recorded: CanisterHealth[]): GaugeReading[] {
+  const recordedByName = new Map(recorded.map((h) => [h.canisterName, h]));
+  const live = canisters.map((c) => {
+    const reading = readingFrom(c);
+    const fallback = recordedByName.get(c.name);
+    return reading.balanceT === null && fallback ? latestRecorded(fallback) ?? reading : reading;
+  });
+  const liveNames = new Set(canisters.map((c) => c.name));
+  const recordedOnly = recorded
+    .filter((h) => !liveNames.has(h.canisterName))
+    .map(latestRecorded)
+    .filter((r): r is GaugeReading => r !== null);
+  return [...live, ...recordedOnly];
 }
 
 export function gaugeFraction(balanceT: number | null): number {

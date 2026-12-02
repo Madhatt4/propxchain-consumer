@@ -1,6 +1,7 @@
 import React from "react";
 
 import { toast } from "@/hooks/use-toast";
+import { useCyclesHealth } from "../../hooks/useCyclesHealth";
 import { formatCanisterName } from "./CanistersTableDialogs";
 import {
   GAUGE_CENTRE,
@@ -14,7 +15,7 @@ import {
   gaugeFraction,
   needsTopUp,
   pointOnDial,
-  readingFrom,
+  mergeReadings,
   topUpCommand,
   type GaugeBand,
   type GaugeReading,
@@ -154,6 +155,11 @@ function Dial({ reading }: { reading: GaugeReading }): JSX.Element {
           {formatBalance(reading.balanceT)}
         </span>
         <span className="text-xs text-muted-foreground">{label}</span>
+        {reading.asOf && (
+          <span className="text-[10px] text-muted-foreground">
+            Daily reading, {reading.asOf.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+          </span>
+        )}
       </button>
       {needsTopUp(reading.balanceT) && (
         <TopUpCommand canisterId={reading.canisterId} />
@@ -171,14 +177,16 @@ export const CanisterDials: React.FC<CanisterDialsProps> = ({
   canisters,
   isLoading,
 }) => {
-  if (isLoading && canisters.length === 0) {
+  const { list: recorded } = useCyclesHealth();
+  const readings = mergeReadings(canisters, recorded);
+  if (isLoading && readings.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
         Reading canister levels…
       </p>
     );
   }
-  if (canisters.length === 0) {
+  if (readings.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
         No canister levels available.
@@ -197,7 +205,7 @@ export const CanisterDials: React.FC<CanisterDialsProps> = ({
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
-        {emptiestFirst(canisters.map(readingFrom)).map((reading) => (
+        {emptiestFirst(readings).map((reading) => (
           <Dial key={reading.name} reading={reading} />
         ))}
       </div>
