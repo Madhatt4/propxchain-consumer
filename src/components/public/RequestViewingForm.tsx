@@ -3,14 +3,18 @@
 
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
+  SLOT_TAKEN_MESSAGE,
+  fetchViewingSlots,
   sendViewingRequest,
+  slotLabel,
   validateViewingRequest,
   type ViewingRequestErrors,
   type ViewingRequestInput,
 } from '@/services/viewingRequest.service';
+import { ViewingSlotPicker } from './ViewingSlotPicker';
 
 const INPUT_CLASS =
   'mt-1 block min-h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3 py-2 font-[DM_Sans] text-sm text-[#1A1A1A] focus:border-[#0D9488] focus:outline-none focus:ring-1 focus:ring-[#0D9488]';
@@ -52,7 +56,7 @@ function TextInput({ name, label, type, autoComplete, maxLength, value, error, o
 }
 
 function emptyRequest(slug: string): ViewingRequestInput {
-  return { slug, name: '', email: '', phone: '', preferredTimes: '', message: '', marketingConsent: false, website: '' };
+  return { slug, name: '', email: '', phone: '', preferredTimes: '', message: '', marketingConsent: false, website: '', slotStartsAt: '' };
 }
 
 export interface RequestViewingFormProps {
@@ -63,7 +67,17 @@ export interface RequestViewingFormProps {
 export function RequestViewingForm({ slug, agencyName }: RequestViewingFormProps): JSX.Element {
   const [request, setRequest] = useState<ViewingRequestInput>(() => emptyRequest(slug));
   const [errors, setErrors] = useState<ViewingRequestErrors>({});
-  const send = useMutation({ mutationFn: () => sendViewingRequest(request) });
+  const slots = useQuery({ queryKey: ['viewing-slots', slug], queryFn: () => fetchViewingSlots(slug), staleTime: 60_000 });
+  const { refetch } = slots;
+  const send = useMutation({
+    mutationFn: () => sendViewingRequest(request),
+    onError: (err) => {
+      if (err instanceof Error && err.message === SLOT_TAKEN_MESSAGE) {
+        setRequest((current) => ({ ...current, slotStartsAt: '' }));
+        void refetch();
+      }
+    },
+  });
   const set = <K extends keyof ViewingRequestInput>(field: K) => (value: ViewingRequestInput[K]): void => setRequest((current) => ({ ...current, [field]: value }));
   const submit = (e: FormEvent): void => {
     e.preventDefault();
@@ -77,7 +91,9 @@ export function RequestViewingForm({ slug, agencyName }: RequestViewingFormProps
       <section aria-labelledby="request-viewing-heading" className="mx-4 rounded-lg border border-[#E5E7EB] bg-white p-4">
         <h2 id="request-viewing-heading" className="font-[DM_Sans] text-lg font-semibold text-[#1A1A1A]">Request a viewing</h2>
         <p role="status" className="mt-2 font-[DM_Sans] text-sm text-[#1A1A1A]">
-          Thank you. {agencyName} has your request and will contact you to arrange a viewing.
+          {request.slotStartsAt
+            ? `Thank you. ${agencyName} has your request for ${slotLabel(request.slotStartsAt)} and will confirm the viewing by email.`
+            : `Thank you. ${agencyName} has your request and will contact you to arrange a viewing.`}
         </p>
       </section>
     );
@@ -94,6 +110,7 @@ export function RequestViewingForm({ slug, agencyName }: RequestViewingFormProps
         <TextInput name="name" label="Your name" type="text" autoComplete="name" maxLength={120} value={request.name} error={errors.name} onChange={set('name')} />
         <TextInput name="email" label="Email" type="email" autoComplete="email" maxLength={254} value={request.email} error={errors.email} onChange={set('email')} />
         <TextInput name="phone" label="Phone (optional)" type="tel" autoComplete="tel" maxLength={30} value={request.phone} error={errors.phone} onChange={set('phone')} />
+        <ViewingSlotPicker slots={slots.data ?? []} agencyName={agencyName} value={request.slotStartsAt} onChange={set('slotStartsAt')} />
         <TextInput name="preferredTimes" label="When could you view? (optional)" type="text" maxLength={300} value={request.preferredTimes} onChange={set('preferredTimes')} />
         <div>
           <label htmlFor="viewing-request-message" className={LABEL_CLASS}>Message (optional)</label>
