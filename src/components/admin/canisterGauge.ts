@@ -50,6 +50,17 @@ export function arcPath(fraction: number, radius: number): string {
   return `M ${f(start.x)} ${f(start.y)} A ${radius} ${radius} 0 0 1 ${f(end.x)} ${f(end.y)}`;
 }
 
+export const TOP_UP_LINE_T = RED_BELOW_T;
+export const TOP_UP_ICP = 1.5;
+
+export function needsTopUp(balanceT: number | null): boolean {
+  return balanceT !== null && balanceT < TOP_UP_LINE_T;
+}
+
+export function topUpCommand(canisterId: string): string {
+  return `dfx ledger top-up ${canisterId} --amount ${TOP_UP_ICP} --network ic`;
+}
+
 export function formatBalance(balanceT: number | null): string {
   return balanceT === null ? 'Unknown' : `${balanceT.toFixed(2)}T`;
 }

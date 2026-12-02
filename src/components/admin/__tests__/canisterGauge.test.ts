@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { arcPath, emptiestFirst, formatBalance, gaugeBand, gaugeFraction, pointOnDial, readingFrom } from '../canisterGauge';
+import { needsTopUp, topUpCommand, arcPath, emptiestFirst, formatBalance, gaugeBand, gaugeFraction, pointOnDial, readingFrom } from '../canisterGauge';
 import type { CanisterCycleInfo } from '../../../types/adminDashboard.types';
 
 const T = 1_000_000_000_000n;
@@ -37,6 +37,13 @@ describe('canister gauge', () => {
     const bad = { name: 'x', canisterId: 'y', cycles: 0n, health: 'unknown', error: 'not a controller' } as CanisterCycleInfo;
     expect(formatBalance(readingFrom(ok).balanceT)).toBe('5.10T');
     expect(formatBalance(readingFrom(bad).balanceT)).toBe('Unknown');
+  });
+
+  it('should need a top-up only below the 1T line', () => {
+    expect(needsTopUp(0.99)).toBe(true);
+    expect(needsTopUp(1)).toBe(false);
+    expect(needsTopUp(null)).toBe(false);
+    expect(topUpCommand('u4idr')).toBe('dfx ledger top-up u4idr --amount 1.5 --network ic');
   });
 
   it('should list unknown first, then the emptiest', () => {
