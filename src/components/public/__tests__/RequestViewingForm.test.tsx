@@ -8,16 +8,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('@/services/viewingRequest.service', async () => {
   const actual = await vi.importActual<typeof import('@/services/viewingRequest.service')>('@/services/viewingRequest.service');
-  return { ...actual, sendViewingRequest: vi.fn() };
+  return { ...actual, sendViewingRequest: vi.fn(), fetchViewingSlots: vi.fn() };
 });
 
-import { sendViewingRequest } from '@/services/viewingRequest.service';
+import { SLOT_TAKEN_MESSAGE, fetchViewingSlots, sendViewingRequest } from '@/services/viewingRequest.service';
 import { RequestViewingForm } from '../RequestViewingForm';
 
 const mockSend = vi.mocked(sendViewingRequest);
+const mockSlots = vi.mocked(fetchViewingSlots);
+const SATURDAY_TEN = '2026-12-05T10:00:00.000Z';
+const SATURDAY_HALF_TEN = '2026-12-05T10:30:00.000Z';
 
 function renderForm(): void {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -35,6 +38,8 @@ describe('RequestViewingForm', () => {
   beforeEach(() => {
     mockSend.mockReset();
     mockSend.mockResolvedValue(undefined);
+    mockSlots.mockReset();
+    mockSlots.mockResolvedValue([]);
   });
 
   it('should say who receives the details before anything is typed', () => {
@@ -55,7 +60,7 @@ describe('RequestViewingForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
     await waitFor(() => expect(mockSend).toHaveBeenCalledWith({
       slug: 'acme-homes-sg19-abc123', name: 'Jane Smith', email: 'jane@example.com', phone: '07700 900123',
-      preferredTimes: 'Saturday morning', message: 'Is there parking?', marketingConsent: false, website: '',
+      preferredTimes: 'Saturday morning', message: 'Is there parking?', marketingConsent: false, website: '', slotStartsAt: '',
     }));
     expect(await screen.findByRole('status')).toHaveTextContent('Acme Homes has your request and will contact you to arrange a viewing.');
     expect(screen.queryByRole('button', { name: 'Request a viewing' })).not.toBeInTheDocument();
@@ -97,5 +102,37 @@ describe('RequestViewingForm', () => {
     const trap = document.getElementById('viewing-request-website')!;
     expect(trap).toHaveAttribute('tabindex', '-1');
     expect(trap.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('should offer no time picker when the agent has set no times', async () => {
+    renderForm();
+    await waitFor(() => expect(mockSlots).toHaveBeenCalledWith('acme-homes-sg19-abc123'));
+    expect(screen.queryByLabelText('Pick a time (optional)')).not.toBeInTheDocument();
+  });
+
+  it('should offer the free times of the agent by day and send the one picked', async () => {
+    mockSlots.mockResolvedValue([SATURDAY_TEN, SATURDAY_HALF_TEN]);
+    renderForm();
+    const picker = await screen.findByLabelText('Pick a time (optional)');
+    expect(screen.getByRole('group', { name: 'Saturday 5 December' })).toBeInTheDocument();
+    fireEvent.change(picker, { target: { value: SATURDAY_HALF_TEN } });
+    fill('Your name', 'Jane Smith');
+    fill('Email', 'jane@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
+    await waitFor(() => expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({ slotStartsAt: SATURDAY_HALF_TEN })));
+    expect(await screen.findByRole('status')).toHaveTextContent('Acme Homes has your request for Saturday 5 December at 10:30 and will confirm the viewing by email.');
+  });
+
+  it('should clear a time someone else has just taken and fetch the free times again', async () => {
+    mockSlots.mockResolvedValue([SATURDAY_TEN]);
+    mockSend.mockRejectedValue(new Error(SLOT_TAKEN_MESSAGE));
+    renderForm();
+    fireEvent.change(await screen.findByLabelText('Pick a time (optional)'), { target: { value: SATURDAY_TEN } });
+    fill('Your name', 'Jane Smith');
+    fill('Email', 'jane@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(SLOT_TAKEN_MESSAGE);
+    expect(screen.getByLabelText('Pick a time (optional)')).toHaveValue('');
+    await waitFor(() => expect(mockSlots).toHaveBeenCalledTimes(2));
   });
 });
