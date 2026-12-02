@@ -25,6 +25,7 @@ import { SummaryCards } from '../components/admin/SummaryCards';
 import { AdminTransactionsTab } from '../components/admin/AdminTransactionsTab';
 import { UsersPanel } from '../components/admin/UsersPanel';
 import { CanistersTable } from '../components/admin/CanistersTable';
+import { CanisterDials } from '../components/admin/CanisterDials';
 import { LandRegistryPanel } from '../components/admin/LandRegistryPanel';
 import { BudgetPanel } from '../components/admin/BudgetPanel';
 import { EmailsPanel } from '../components/admin/EmailsPanel';
@@ -290,12 +291,18 @@ const AdminDashboard: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="canisters">
-            <CanistersTable
-              canisters={dashboard.canisters}
-              isLoading={dashboard.isCanistersLoading}
-              error={dashboard.errors.canisters}
-              onSetFreezingThreshold={dashboard.setFreezingThreshold}
-            />
+            <CanisterDials canisters={dashboard.canisters} isLoading={dashboard.isCanistersLoading} />
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm text-muted-foreground">Details</summary>
+              <div className="mt-3">
+                <CanistersTable
+                  canisters={dashboard.canisters}
+                  isLoading={dashboard.isCanistersLoading}
+                  error={dashboard.errors.canisters}
+                  onSetFreezingThreshold={dashboard.setFreezingThreshold}
+                />
+              </div>
+            </details>
           </TabsContent>
 
           <TabsContent value="land-registry">
