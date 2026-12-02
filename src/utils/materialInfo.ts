@@ -3,7 +3,7 @@
 
 import type { FieldProvenance, PropertyListing, Tenure } from '@/types/listing.types';
 import type { EpcCertificate } from '@/services/epc.service';
-import type { MaterialInfo, MaterialInfoField, MaterialInfoOverrides, MaterialInfoSource, SellerPartB } from '@/types/materialInfo.types';
+import type { MaterialInfo, MaterialInfoField, MaterialInfoOverrides, MaterialInfoSource, PublicRecordFacts, SellerPartB } from '@/types/materialInfo.types';
 
 const MISSING = { value: null, source: 'missing' as const };
 
@@ -57,17 +57,18 @@ export function normalizeMaterialInfo(info: Partial<MaterialInfo>): MaterialInfo
   };
 }
 
-/** Merge listing facts, EPC certificate, the seller's TA6 answers and agent
- *  overrides. Precedence: agent > seller > epc > listing. */
+/** Merge listing facts, EPC certificate, the seller's TA6 answers, public
+ *  records and agent overrides. Precedence: agent > seller > epc > listing > records. */
 export function buildMaterialInfo(
   listing: PropertyListing,
   epc: EpcCertificate | null,
   overrides: MaterialInfoOverrides,
   seller: SellerPartB = {},
+  records: PublicRecordFacts = {},
 ): MaterialInfo {
   return {
     price: field(nonZero(listing.price), 'listing'),
-    tenure: field(known(listing.tenure), 'listing'),
+    tenure: pick([known(listing.tenure), 'listing'], [records.tenure, 'records']),
     councilTaxBand: pick([overrides.councilTaxBand, 'agent'], [listing.councilTaxBand, 'listing']),
     epcRating: pick([epc?.currentBand, 'epc'], [listing.epcRating, 'listing']),
     epcFloorAreaSqm: field(epc?.floorAreaSqm ?? null, 'epc'),
@@ -84,9 +85,9 @@ export function buildMaterialInfo(
     broadband: pick([overrides.broadband, 'agent'], [seller.broadband, 'seller']),
     mobileSignal: field(overrides.mobileSignal, 'agent'),
     parking: pick([overrides.parking, 'agent'], [seller.parking, 'seller']),
-    floodRisk: field(overrides.floodRisk, 'agent'),
-    conservationArea: field(overrides.conservationArea, 'agent'),
-    listedBuilding: field(overrides.listedBuilding, 'agent'),
+    floodRisk: pick([overrides.floodRisk, 'agent'], [records.floodRisk, 'records']),
+    conservationArea: pick([overrides.conservationArea, 'agent'], [records.conservationArea, 'records']),
+    listedBuilding: pick([overrides.listedBuilding, 'agent'], [records.listedBuilding, 'records']),
   };
 }
 
@@ -94,6 +95,7 @@ const PROVENANCE_BY_SOURCE: Partial<Record<MaterialInfoSource, FieldProvenance>>
   agent: 'agent',
   epc: 'epc-register',
   listing: 'adapter',
+  records: 'land-registry-ppd',
 };
 
 function asTenure(raw: string | null): Tenure | null {

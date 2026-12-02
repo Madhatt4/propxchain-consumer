@@ -40,6 +40,21 @@ describe('buildMaterialInfo', () => {
   });
 });
 
+describe('buildMaterialInfo with public records', () => {
+  it('should fill blanks from public records', () => {
+    const mi = buildMaterialInfo({ tenure: 'unknown' } as unknown as PropertyListing, null, {}, {}, { tenure: 'freehold', floodRisk: 'Low', conservationArea: false, listedBuilding: 'None' });
+    expect(mi.tenure).toEqual({ value: 'freehold', source: 'records' });
+    expect(mi.floodRisk).toEqual({ value: 'Low', source: 'records' });
+    expect(mi.conservationArea).toEqual({ value: false, source: 'records' });
+    expect(mi.listedBuilding).toEqual({ value: 'None', source: 'records' });
+  });
+  it('should never let public records replace the agent or the listing', () => {
+    const mi = buildMaterialInfo(listing, null, { floodRisk: 'High' }, {}, { tenure: 'freehold', floodRisk: 'Low' });
+    expect(mi.tenure).toEqual({ value: 'leasehold', source: 'listing' });
+    expect(mi.floodRisk).toEqual({ value: 'High', source: 'agent' });
+  });
+});
+
 describe('normalizeMaterialInfo', () => {
   it('fills every field as missing for the DB default of {}', () => {
     expect(normalizeMaterialInfo({})).toEqual(emptyMaterialInfo());

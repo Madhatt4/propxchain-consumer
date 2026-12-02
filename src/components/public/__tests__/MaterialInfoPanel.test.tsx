@@ -14,6 +14,11 @@ describe('<MaterialInfoPanel>', () => {
     expect(screen.getByRole('heading', { name: /part c/i })).toBeInTheDocument();
     expect(screen.getAllByText(/not yet provided/i).length).toBeGreaterThan(3);
   });
+  it('should label a value filled from public records', () => {
+    const info = { ...emptyMaterialInfo(), floodRisk: { value: 'Low', source: 'records' as const } };
+    render(<MaterialInfoPanel info={info} tenure="freehold" />);
+    expect(screen.getByText(/from public records/i)).toBeInTheDocument();
+  });
   it('shows value and source badge for provided fields', () => {
     const info = { ...emptyMaterialInfo(), epcRating: { value: 'C', source: 'epc' as const }, price: { value: 325000, source: 'listing' as const } };
     render(<MaterialInfoPanel info={info} tenure="freehold" />);

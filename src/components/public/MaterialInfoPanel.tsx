@@ -10,6 +10,7 @@ const SOURCE_LABELS: Record<Exclude<MaterialInfoSource, 'missing'>, string> = {
   epc: 'from EPC register',
   seller: "from seller's TA6",
   agent: 'confirmed by agent',
+  records: 'from public records',
 };
 
 const GBP_FORMATTER = new Intl.NumberFormat('en-GB', {
