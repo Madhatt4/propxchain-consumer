@@ -3,6 +3,8 @@ import SearchPackageBuilder from './SearchPackageBuilder';
 import OneSearchPackageBuilder from './OneSearchPackageBuilder';
 import OneSearchProductListCard from './OneSearchProductListCard';
 import GroundsureBundlePicker from './GroundsureBundlePicker';
+import tmGroupLogoOnDark from '@/assets/brand/partners/tmgroup-logo-on-dark.png';
+import tmGroupLogo from '@/assets/brand/partners/tmgroup-logo.png';
 import CollapsibleProviderCard from './CollapsibleProviderCard';
 import {
   tmGroupProvider,
@@ -1538,6 +1540,7 @@ export function SearchesPanel({
       {/* tmGroup — collapsed */}
       <CollapsibleProviderCard
         logo={tmGroupProvider.logo}
+        logoImage={{ light: tmGroupLogo, dark: tmGroupLogoOnDark }}
         name={tmGroupProvider.name}
         tagline={tmGroupProvider.tagline}
         turnaround={tmGroupProvider.turnaround}
