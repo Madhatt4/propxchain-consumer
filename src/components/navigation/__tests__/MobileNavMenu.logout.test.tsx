@@ -10,7 +10,7 @@ const { mockSignOut, mockIcpLogout } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../services/supabase.auth.service', () => ({
-  supabaseAuthService: { signOut: () => mockSignOut() },
+  supabaseAuthService: { signOut: (scope?: string) => mockSignOut(scope) },
 }));
 
 vi.mock('../../../services/icp.service', () => ({
@@ -84,6 +84,7 @@ describe('MobileNavMenu sign out', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
 
     await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
+    expect(mockSignOut).toHaveBeenCalledWith('local');
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 

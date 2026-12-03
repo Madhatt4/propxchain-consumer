@@ -17,7 +17,7 @@ vi.mock('@/contexts/ThemeContext', () => ({
 }));
 
 vi.mock('@/stores/authStore', () => {
-  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', logout: vi.fn() };
+  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', authMethod: 'supabase' as string, logout: vi.fn() };
   const useAuthStore = (selector: (s: typeof state) => unknown): unknown => selector(state);
   useAuthStore.getState = (): typeof state => state;
   return { useAuthStore };
@@ -43,7 +43,7 @@ describe('AppTopBar admin menu', () => {
     openMenu(true);
 
     const labels = screen.getAllByRole('menuitem').map((el) => el.textContent);
-    expect(labels.slice(-4)).toEqual(['Admin dashboard', 'Builder portal', 'Estate agent portal', 'Log out']);
+    expect(labels.slice(-5)).toEqual(['Admin dashboard', 'Builder portal', 'Estate agent portal', 'Log out', 'Sign out of all devices']);
 
     fireEvent.click(screen.getByRole('menuitem', { name: /estate agent portal/i }));
     expect(mockNavigate).toHaveBeenCalledWith('/pro/estate-agent');

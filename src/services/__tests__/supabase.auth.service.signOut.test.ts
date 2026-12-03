@@ -72,6 +72,36 @@ describe('supabaseAuthService.signOut', () => {
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
   });
 
+  it('should ask the server to end only this device session by default', async () => {
+    const fetchStub = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchStub);
+
+    const isConfirmed = await supabaseAuthService.signOut();
+
+    expect(String(fetchStub.mock.calls[0][0])).toContain('/logout?scope=local');
+    expect(isConfirmed).toBe(true);
+  });
+
+  it('should ask the server to end every session when given the global scope', async () => {
+    const fetchStub = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchStub);
+
+    const isConfirmed = await supabaseAuthService.signOut('global');
+
+    expect(String(fetchStub.mock.calls[0][0])).toContain('/logout?scope=global');
+    expect(isConfirmed).toBe(true);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
+  it('should report failure and still clear this device when a global sign-out cannot reach the server', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    const isConfirmed = await supabaseAuthService.signOut('global');
+
+    expect(isConfirmed).toBe(false);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
   it('should leave unrelated browser storage alone when it clears the session itself', async () => {
     localStorage.setItem('unrelated_pref', 'kept');
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));

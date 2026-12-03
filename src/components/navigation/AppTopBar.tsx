@@ -17,6 +17,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
+  MonitorSmartphone,
   BookOpen,
   Bot,
   LifeBuoy,
@@ -30,7 +31,10 @@ import {
 } from 'lucide-react';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { useTheme } from '@/contexts/ThemeContext';
+import { toast } from '@/hooks/use-toast';
+import { isNativeApp } from '@/lib/native';
 import { useAuthStore } from '@/stores/authStore';
+import { SignOutAllDevicesDialog } from './SignOutAllDevicesDialog';
 
 interface AppTopBarProps {
   /** Page identity, left cell. The property address inside a transaction. */
@@ -98,11 +102,14 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const navigate = useNavigate();
   const { toggleTheme, isDark } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSignOutAllOpen, setIsSignOutAllOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
   const storeProfile = useAuthStore((s) => s.userProfile);
   const principalId = useAuthStore((s) => s.principalId);
+  const authMethod = useAuthStore((s) => s.authMethod);
+  const canSignOutAllDevices = !isNativeApp() && authMethod === 'supabase';
 
   const displayName = displayNameOverride
     || storeProfile?.name
@@ -114,6 +121,19 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const onLogout = async (): Promise<void> => {
     await useAuthStore.getState().logout();
     navigate('/login');
+  };
+
+  const onSignOutAllDevices = async (): Promise<void> => {
+    setIsSignOutAllOpen(false);
+    const isSignedOutEverywhere = await useAuthStore.getState().logout({ allDevices: true });
+    navigate('/login');
+    if (!isSignedOutEverywhere) {
+      toast({
+        variant: 'destructive',
+        title: 'Could not sign out your other devices',
+        description: 'This computer is signed out. Sign in and try again to sign out everywhere else.',
+      });
+    }
   };
 
   useEffect(() => {
@@ -340,6 +360,20 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                   <LogOut size={18} strokeWidth={2} />
                   <span>Log out</span>
                 </button>
+                {canSignOutAllDevices && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`${MENU_ITEM} text-red-600 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400`}
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      setIsSignOutAllOpen(true);
+                    }}
+                  >
+                    <MonitorSmartphone size={18} strokeWidth={2} />
+                    <span>Sign out of all devices</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -356,6 +390,13 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
         </div>
       </div>
 
+      {canSignOutAllDevices && (
+        <SignOutAllDevicesDialog
+          open={isSignOutAllOpen}
+          onOpenChange={setIsSignOutAllOpen}
+          onConfirm={() => void onSignOutAllDevices()}
+        />
+      )}
     </header>
   );
 };
