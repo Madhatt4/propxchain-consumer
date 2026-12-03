@@ -89,13 +89,78 @@ export interface EmailRegistration {
  * different principal. So a failed save throws, and callers treat it as
  * "no key yet" instead of handing out an identity that will not survive.
  */
-async function saveNewKey(encryptedKey: string, principalText: string): Promise<void> {
-  const { error } = await supabase.auth.updateUser({
+async function saveNewKey(encryptedKey: string, principalText: string): Promise<string> {
+  const { data, error } = await supabase.auth.updateUser({
     data: { encrypted_icp_key: encryptedKey, icp_principal: principalText },
   });
   if (error) {
     throw new Error(`Could not save the new ICP key: ${error.message}`);
   }
+  const persistedKey = data?.user?.user_metadata?.encrypted_icp_key as string | undefined;
+  if (!persistedKey) {
+    throw new Error('Could not confirm the new ICP key was saved');
+  }
+  return persistedKey;
+}
+
+type IdentityOutcome =
+  | { identity: Ed25519KeyIdentity; failureReason?: undefined }
+  | { identity: null; failureReason: RestoreFailureReason };
+
+const identityInFlight = new Map<string, Promise<IdentityOutcome>>();
+
+async function readServerKey(userId: string): Promise<string | null> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user || data.user.id !== userId) {
+    throw new Error('Could not confirm whether this account already has an ICP key');
+  }
+  return (data.user.user_metadata?.encrypted_icp_key as string | undefined) ?? null;
+}
+
+async function restoreStoredKey(encryptedKey: string, userId: string): Promise<IdentityOutcome> {
+  try {
+    const identity = await KeyPairService.decryptAndRestore(encryptedKey, userId);
+    await supabaseAuthService._migrateEnvelope(identity, encryptedKey);
+    return { identity };
+  } catch (keyRestoreError) {
+    console.error('ICP key restore failed during post-auth setup:', keyRestoreError);
+    return { identity: null, failureReason: 'restore_failed' };
+  }
+}
+
+async function createKey(userId: string): Promise<IdentityOutcome> {
+  try {
+    const { identity, encryptedKey } = await KeyPairService.generateAndEncrypt(userId);
+    const persistedKey = await saveNewKey(encryptedKey, identity.getPrincipal().toText());
+    if (persistedKey === encryptedKey) return { identity };
+    return restoreStoredKey(persistedKey, userId);
+  } catch (keyGenError) {
+    console.error('ICP key generation failed during post-auth setup:', keyGenError);
+    return { identity: null, failureReason: 'no_key' };
+  }
+}
+
+async function resolveIdentity(user: User): Promise<IdentityOutcome> {
+  const snapshotKey = user.user_metadata?.encrypted_icp_key as string | undefined;
+  if (snapshotKey) return restoreStoredKey(snapshotKey, user.id);
+
+  let serverKey: string | null;
+  try {
+    serverKey = await readServerKey(user.id);
+  } catch (lookupError) {
+    console.error('ICP key lookup failed during post-auth setup:', lookupError);
+    return { identity: null, failureReason: 'restore_failed' };
+  }
+  if (serverKey) return restoreStoredKey(serverKey, user.id);
+  return createKey(user.id);
+}
+
+function establishIdentity(user: User): Promise<IdentityOutcome> {
+  const pending = identityInFlight.get(user.id);
+  if (pending) return pending;
+  const run = resolveIdentity(user).finally(() => identityInFlight.delete(user.id));
+  identityInFlight.set(user.id, run);
+  return run;
 }
 
 /** Where the sign-up confirmation link sends the user. Shared by signUp and its resend. */
@@ -201,43 +266,22 @@ export const supabaseAuthService = {
    * completeOAuthSession (OAuth).
    */
   async _completePostAuthSetup(user: User, session: Session): Promise<SignInResult> {
-    const encryptedKey = user.user_metadata?.encrypted_icp_key;
+    const outcome = await establishIdentity(user);
+    const storedPrincipal = (user.user_metadata?.icp_principal as string | undefined) || null;
 
-    if (!encryptedKey) {
-      try {
-        const { identity, encryptedKey: newKey } = await KeyPairService.generateAndEncrypt(user.id);
-        await saveNewKey(newKey, identity.getPrincipal().toText());
-        await this._upsertEmailRegistration(user, identity.getPrincipal().toText());
-        await registerVerifiedPrincipal(identity, user.id);
-        const orgJustCreated = await this._maybeCreatePendingDeveloperOrg(user, session);
-        await this._maybeCreatePendingEstateAgentOrg(user, session);
-        await this._maybeLockDeveloperPrincipal(user.id, identity.getPrincipal().toText());
-        return { user, session, identity, error: null, orgJustCreated };
-      } catch (keyGenError) {
-        console.error('ICP key generation failed during post-auth setup:', keyGenError);
-        await this._upsertEmailRegistration(user, null);
-        return { user, session, identity: null, error: null, failureReason: 'no_key' };
-      }
+    if (!outcome.identity) {
+      await this._upsertEmailRegistration(user, storedPrincipal);
+      return { user, session, identity: null, error: null, failureReason: outcome.failureReason };
     }
 
-    try {
-      const identity = await KeyPairService.decryptAndRestore(encryptedKey, user.id);
-      await this._migrateEnvelope(identity, encryptedKey);
-      await this._upsertEmailRegistration(
-        user,
-        user.user_metadata?.icp_principal || identity.getPrincipal().toText(),
-      );
-      await registerVerifiedPrincipal(identity, user.id);
-      const orgJustCreated = await this._maybeCreatePendingDeveloperOrg(user, session);
-      await this._maybeCreatePendingEstateAgentOrg(user, session);
-      await this._maybeLockDeveloperPrincipal(user.id, identity.getPrincipal().toText());
-      return { user, session, identity, error: null, orgJustCreated };
-    } catch (keyRestoreError) {
-      console.error('ICP key restore failed during post-auth setup:', keyRestoreError);
-      await this._upsertEmailRegistration(user, user.user_metadata?.icp_principal || null);
-      // A blob exists and would not decrypt. The caller MUST NOT regenerate.
-      return { user, session, identity: null, error: null, failureReason: 'restore_failed' };
-    }
+    const identity = outcome.identity;
+    const principalText = identity.getPrincipal().toText();
+    await this._upsertEmailRegistration(user, storedPrincipal || principalText);
+    await registerVerifiedPrincipal(identity, user.id);
+    const orgJustCreated = await this._maybeCreatePendingDeveloperOrg(user, session);
+    await this._maybeCreatePendingEstateAgentOrg(user, session);
+    await this._maybeLockDeveloperPrincipal(user.id, principalText);
+    return { user, session, identity, error: null, orgJustCreated };
   },
 
   /**
@@ -354,44 +398,20 @@ export const supabaseAuthService = {
     const user = await this.getUser();
     if (!user) return null;
 
+    const pending = identityInFlight.get(user.id);
+    if (pending) {
+      const outcome = await pending;
+      if (outcome.identity) return outcome.identity;
+      if (outcome.failureReason === 'restore_failed') {
+        throw new Error('The ICP key exists but could not be restored');
+      }
+      return null;
+    }
+
     const encryptedKey = user.user_metadata?.encrypted_icp_key;
     if (!encryptedKey) return null;
 
     return await KeyPairService.decryptAndRestore(encryptedKey, user.id);
-  },
-
-  /**
-   * Retry ICP key generation for a user whose key gen failed mid-write.
-   *
-   * GUARD: refuses when `encrypted_icp_key` already exists. The retry exists for
-   * a real race (generation interrupted before the blob was written), but a blob
-   * that EXISTS and fails to decrypt is a different event entirely — regenerating
-   * there overwrites the user's on-chain identity with a fresh one, silently and
-   * irreversibly. Under v2, a wrong pepper, a 400 on an old blob's version, and a
-   * consumer rollback all reach this path and would all succeed at regenerating.
-   *
-   * The guard lives here, not at the call sites: two sites gate it today, and it
-   * must also cover the ones not written yet.
-   */
-  async retryKeyGeneration(userId: string): Promise<Ed25519KeyIdentity | null> {
-    const user = await this.getUser();
-    if (user?.user_metadata?.encrypted_icp_key) {
-      console.error(
-        'retryKeyGeneration REFUSED: an encrypted_icp_key already exists for this user. ' +
-          'Regenerating would destroy their on-chain identity. The blob exists but could ' +
-          'not be decrypted — this is a restore failure, not a half-written key.',
-      );
-      return null;
-    }
-
-    try {
-      const { identity, encryptedKey } = await KeyPairService.generateAndEncrypt(userId);
-      await saveNewKey(encryptedKey, identity.getPrincipal().toText());
-      return identity;
-    } catch (retryError) {
-      console.error('retryKeyGeneration failed:', retryError);
-      return null;
-    }
   },
 
   /**

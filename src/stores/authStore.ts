@@ -277,11 +277,7 @@ export const useAuthStore = create<AuthState>()(
             return false;
           }
 
-          let identity = result.identity;
-          if (!identity && result.user) {
-            identity = await supabaseAuthService.retryKeyGeneration(result.user.id);
-          }
-
+          const identity = result.identity;
           if (!identity) {
             set({
               error: 'Failed to create blockchain identity. Please try again or contact support.',
@@ -346,10 +342,7 @@ export const useAuthStore = create<AuthState>()(
             return false;
           }
 
-          let identity = result.identity;
-          if (!identity && result.user) {
-            identity = await supabaseAuthService.retryKeyGeneration(result.user.id);
-          }
+          const identity = result.identity;
           if (!identity) {
             set({
               error: 'Failed to create blockchain identity. Please try again or contact support.',

@@ -48,38 +48,6 @@ const USER_WITH_KEY = {
   user_metadata: { encrypted_icp_key: 'EXISTING_BLOB', icp_principal: 'p-old' },
 };
 
-describe('retryKeyGeneration regeneration guard', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockUpdateUser.mockResolvedValue({ error: null });
-  });
-
-  it('should refuse to regenerate when an encrypted key already exists', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: USER_WITH_KEY }, error: null });
-
-    const result = await supabaseAuthService.retryKeyGeneration('u1');
-
-    expect(result).toBeNull();
-    expect(mockGenerate).not.toHaveBeenCalled();
-    expect(mockUpdateUser).not.toHaveBeenCalled();
-  });
-
-  it('should regenerate when no encrypted key exists (the real race it was built for)', async () => {
-    mockGetUser.mockResolvedValue({
-      data: { user: { id: 'u1', email: 'a@b.com', user_metadata: {} } },
-      error: null,
-    });
-    const fakeIdentity = { getPrincipal: () => ({ toText: () => 'p-new' }) };
-    mockGenerate.mockResolvedValue({ identity: fakeIdentity, encryptedKey: 'NEW_BLOB' });
-
-    const result = await supabaseAuthService.retryKeyGeneration('u1');
-
-    expect(result).toBe(fakeIdentity);
-    expect(mockGenerate).toHaveBeenCalledWith('u1');
-    expect(mockUpdateUser).toHaveBeenCalled();
-  });
-});
-
 describe('_completePostAuthSetup typed failure', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -100,6 +68,10 @@ describe('_completePostAuthSetup typed failure', () => {
   });
 
   it('should report no_key when the user has no blob and keygen fails', async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: 'u1', email: 'a@b.com', user_metadata: {} } },
+      error: null,
+    });
     mockGenerate.mockRejectedValue(new Error('keygen failed'));
 
     const result = await supabaseAuthService._completePostAuthSetup(

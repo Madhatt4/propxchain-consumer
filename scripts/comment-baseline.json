@@ -1076,7 +1076,7 @@
   "src/services/startSale.service.ts": 17,
   "src/services/startSalePending.ts": 6,
   "src/services/stripePayment.service.ts": 22,
-  "src/services/supabase.auth.service.ts": 42,
+  "src/services/supabase.auth.service.ts": 40,
   "src/services/supabaseProviderDataSource.ts": 11,
   "src/services/supportAdmin.service.ts": 10,
   "src/services/supportChat.service.ts": 10,
