@@ -11,7 +11,7 @@ import { removeDevicePushToken } from '../services/devicePushToken.service';
 import { clearDealStorage, rememberSignedInPrincipal } from '@/utils/clearDealStorage';
 import { logger } from '@/utils/logger';
 import { runSignOutHandlers } from './signOutRegistry';
-import { metadataString } from './userRole';
+import { metadataString } from '@/utils/userMetadata';
 
 interface UserProfile {
   principal: Principal;

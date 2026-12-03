@@ -2,6 +2,7 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { metadataString } from '@/utils/userMetadata';
 import { useAuthStore } from './authStore';
 
 interface RoleSource {
@@ -12,11 +13,6 @@ interface RoleSource {
 interface NameSource {
   supabaseUser: SupabaseUser | null;
   userProfile: { name: string } | null;
-}
-
-export function metadataString(user: SupabaseUser | null, key: string): string | null {
-  const value: unknown = user?.user_metadata?.[key];
-  return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
 export function deriveUserRole(state: RoleSource): string | null {
