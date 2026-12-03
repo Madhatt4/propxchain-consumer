@@ -49,9 +49,9 @@ html.dark:has([data-app-shell]) {
   --gx-on-primary: #042f2e;
   --gx-bar: rgba(8, 44, 48, 0.82);
   --gx-solid: #0b3034;
-  --gx-glow-1: rgba(45, 212, 191, 0.2);
-  --gx-glow-2: rgba(94, 234, 212, 0.18);
-  --gx-glow-3: rgba(20, 184, 166, 0.25);
+  --gx-glow-1: rgba(45, 212, 191, 0.5);
+  --gx-glow-2: rgba(94, 234, 212, 0.3);
+  --gx-glow-3: rgba(20, 184, 166, 0.45);
   --primary: 173 80% 40%;
   --primary-foreground: 178 84% 10%;
   --ring: 173 80% 40%;
