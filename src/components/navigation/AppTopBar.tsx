@@ -103,12 +103,13 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const { toggleTheme, isDark } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSignOutAllOpen, setIsSignOutAllOpen] = useState(false);
-  const canSignOutAllDevices = !isNativeApp();
   const menuRef = useRef<HTMLDivElement>(null);
 
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
   const storeProfile = useAuthStore((s) => s.userProfile);
   const principalId = useAuthStore((s) => s.principalId);
+  const authMethod = useAuthStore((s) => s.authMethod);
+  const canSignOutAllDevices = !isNativeApp() && authMethod === 'supabase';
 
   const displayName = displayNameOverride
     || storeProfile?.name
@@ -123,6 +124,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   };
 
   const onSignOutAllDevices = async (): Promise<void> => {
+    setIsSignOutAllOpen(false);
     const isSignedOutEverywhere = await useAuthStore.getState().logout({ allDevices: true });
     navigate('/login');
     if (!isSignedOutEverywhere) {

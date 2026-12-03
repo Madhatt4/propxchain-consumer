@@ -17,7 +17,7 @@ vi.mock('@/contexts/ThemeContext', () => ({
 }));
 
 vi.mock('@/stores/authStore', () => {
-  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', logout: vi.fn() };
+  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', authMethod: 'supabase' as string, logout: vi.fn() };
   const useAuthStore = (selector: (s: typeof state) => unknown): unknown => selector(state);
   useAuthStore.getState = (): typeof state => state;
   return { useAuthStore };

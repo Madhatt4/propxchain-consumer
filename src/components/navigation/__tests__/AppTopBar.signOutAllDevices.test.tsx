@@ -25,8 +25,10 @@ vi.mock('@/lib/native', () => ({ isNativeApp: () => mockIsNativeApp() }));
 
 vi.mock('@/hooks/use-toast', () => ({ toast: (arg: unknown) => mockToast(arg) }));
 
+const authState = vi.hoisted(() => ({ authMethod: 'supabase' }));
+
 vi.mock('@/stores/authStore', () => {
-  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', logout: mockLogout };
+  const state = { supabaseUser: null, userProfile: { name: 'Marc Hatton' }, principalId: 'aaaaa-aa', get authMethod(): string { return authState.authMethod; }, logout: mockLogout };
   const useAuthStore = (selector: (s: typeof state) => unknown): unknown => selector(state);
   useAuthStore.getState = (): typeof state => state;
   return { useAuthStore };
@@ -53,6 +55,15 @@ describe('AppTopBar sign out of all devices', () => {
     vi.clearAllMocks();
     mockIsNativeApp.mockReturnValue(false);
     mockLogout.mockResolvedValue(true);
+    authState.authMethod = 'supabase';
+  });
+
+  it('should hide the sign out of all devices item for an Internet Identity sign-in', () => {
+    authState.authMethod = 'ii';
+
+    openMenu();
+
+    expect(screen.queryByRole('menuitem', { name: /sign out of all devices/i })).toBeNull();
   });
 
   it('should show the sign out of all devices item in the desktop account menu', () => {
