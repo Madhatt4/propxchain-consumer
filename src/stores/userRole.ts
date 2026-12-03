@@ -14,7 +14,7 @@ interface NameSource {
   userProfile: { name: string } | null;
 }
 
-function metadataString(user: SupabaseUser | null, key: string): string | null {
+export function metadataString(user: SupabaseUser | null, key: string): string | null {
   const value: unknown = user?.user_metadata?.[key];
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }

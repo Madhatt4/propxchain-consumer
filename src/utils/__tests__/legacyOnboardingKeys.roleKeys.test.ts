@@ -14,8 +14,16 @@ describe('clearLegacyRoleKeys', () => {
     for (const key of LEGACY_ROLE_STORAGE_KEYS) expect(localStorage.getItem(key)).toBeNull();
   });
 
-  it('should cover the role, onboarding role and name keys', () => {
-    expect([...LEGACY_ROLE_STORAGE_KEYS].sort()).toEqual(['onboardingRole', 'userName', 'userType']);
+  it('should remove the userType, onboardingRole and userName keys', () => {
+    localStorage.setItem('userType', 'seller');
+    localStorage.setItem('onboardingRole', 'seller');
+    localStorage.setItem('userName', 'Sam Seller');
+
+    clearLegacyRoleKeys();
+
+    expect(localStorage.getItem('userType')).toBeNull();
+    expect(localStorage.getItem('onboardingRole')).toBeNull();
+    expect(localStorage.getItem('userName')).toBeNull();
   });
 
   it('should leave unrelated keys alone', () => {

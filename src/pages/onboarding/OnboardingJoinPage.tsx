@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TransactionInvite from '@/components/TransactionInvite';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +14,7 @@ export default function OnboardingJoinPage(): JSX.Element {
   const principalId = usePrincipalId();
   const role = useUserRole();
   const clearSelectedRole = useClearSelectedRole();
+  const hasJoinedRef = useRef(false);
 
   // ProtectedRoute handles auth — just guard for missing principal
   if (!principalId) {
@@ -22,12 +24,13 @@ export default function OnboardingJoinPage(): JSX.Element {
       </div>
     );
   }
-  if (role !== 'buyer') {
+  if (role !== 'buyer' && !hasJoinedRef.current) {
     navigate('/onboarding/role');
     return <></>;
   }
 
   const handleJoinSuccess = (_transaction: Transaction): void => {
+    hasJoinedRef.current = true;
     clearSelectedRole();
     void markUserOnboarded();
     navigate('/dashboard');

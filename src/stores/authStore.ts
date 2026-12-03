@@ -11,6 +11,7 @@ import { removeDevicePushToken } from '../services/devicePushToken.service';
 import { clearDealStorage, rememberSignedInPrincipal } from '@/utils/clearDealStorage';
 import { logger } from '@/utils/logger';
 import { runSignOutHandlers } from './signOutRegistry';
+import { metadataString } from './userRole';
 
 interface UserProfile {
   principal: Principal;
@@ -345,8 +346,6 @@ export const useAuthStore = create<AuthState>()(
           const principalId = principal.toText();
           await icpService.setIdentity(identity);
 
-          const metaRole = (result.user?.user_metadata?.role as string | undefined) || '';
-
           set({
             isAuthenticated: true,
             isInitialized: true,
@@ -360,7 +359,7 @@ export const useAuthStore = create<AuthState>()(
           });
 
           await get().fetchProfile();
-          if (metaRole) {
+          if (metadataString(result.user, 'role')) {
             mirrorUserProfileToChain(principalId, result.user);
           }
 

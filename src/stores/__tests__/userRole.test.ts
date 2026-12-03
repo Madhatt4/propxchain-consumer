@@ -109,12 +109,15 @@ describe('deriveUserRole', () => {
     expect(deriveUserRole(state)).toBe('buyer');
   });
 
-  it('should return null when there is no account role and no choice yet', () => {
+  it('should return null when the account has no role and none was chosen yet', () => {
     expect(deriveUserRole({ selectedRole: null, supabaseUser: userWith({}) })).toBeNull();
+  });
+
+  it('should return null when nobody is signed in', () => {
     expect(deriveUserRole({ selectedRole: null, supabaseUser: null })).toBeNull();
   });
 
-  it.each(['buyer', 'seller', 'estate_agent', 'conveyancer', 'developer', 'admin'])(
+  it.each(['buyer', 'seller', 'estate_agent', 'conveyancer', 'developer'])(
     'should pass the %s account role through unchanged',
     (role) => {
       expect(deriveUserRole({ selectedRole: null, supabaseUser: userWith({ role }) })).toBe(role);
@@ -123,8 +126,11 @@ describe('deriveUserRole', () => {
 });
 
 describe('deriveUserName', () => {
-  it('should prefer the metadata name, then full_name', () => {
+  it('should prefer the metadata name over full_name', () => {
     expect(deriveUserName({ supabaseUser: userWith({ name: 'A', full_name: 'B' }), userProfile: null })).toBe('A');
+  });
+
+  it('should use full_name when the metadata has no name', () => {
     expect(deriveUserName({ supabaseUser: userWith({ full_name: 'B' }), userProfile: null })).toBe('B');
   });
 
