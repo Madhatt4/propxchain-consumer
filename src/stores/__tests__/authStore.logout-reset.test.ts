@@ -16,7 +16,7 @@ vi.mock('../../services/icp.service', () => ({
 vi.mock('../../services/messageNotice.service', () => ({ notifyNewMessage: vi.fn() }));
 
 vi.mock('../../services/supabase.auth.service', () => ({
-  supabaseAuthService: { signOut: () => mockSignOut() },
+  supabaseAuthService: { signOut: (scope?: string) => mockSignOut(scope) },
 }));
 
 vi.mock('@/utils/logger', () => ({
@@ -91,6 +91,35 @@ describe('authStore.logout resets per-user singletons', () => {
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().principalId).toBeNull();
+  });
+
+  it('should sign out only this device by default', async () => {
+    await useAuthStore.getState().logout();
+
+    expect(mockSignOut).toHaveBeenCalledWith('local');
+  });
+
+  it('should sign out every device when asked for all devices', async () => {
+    mockSignOut.mockResolvedValue(true);
+
+    const isConfirmed = await useAuthStore.getState().logout({ allDevices: true });
+
+    expect(mockSignOut).toHaveBeenCalledWith('global');
+    expect(isConfirmed).toBe(true);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('should still clear this device and report failure when the all-devices sign-out fails', async () => {
+    localStorage.setItem('ta6_tx_1', '{"draft":true}');
+    mockSignOut.mockResolvedValue(false);
+
+    const isConfirmed = await useAuthStore.getState().logout({ allDevices: true });
+
+    expect(isConfirmed).toBe(false);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().principalId).toBeNull();
+    expect(localStorage.getItem('ta6_tx_1')).toBeNull();
+    expect(mockIcpLogout).toHaveBeenCalledTimes(1);
   });
 
   it('should still sign this browser out and wipe deal drafts when the sign-out call throws', async () => {

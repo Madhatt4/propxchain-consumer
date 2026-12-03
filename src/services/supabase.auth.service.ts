@@ -1,4 +1,4 @@
-import { AuthError, Session, User } from '@supabase/supabase-js';
+import { AuthError, Session, SignOutScope, User } from '@supabase/supabase-js';
 import { logger } from '@/utils/logger';
 import { removeStoredSession, supabase } from '../lib/supabase';
 import { trackSignUp } from '../lib/analytics';
@@ -281,18 +281,20 @@ export const supabaseAuthService = {
    * sign-out therefore clears this device itself; the server-side session is
    * left to expire, which is the most an unreachable server allows.
    */
-  async signOut(): Promise<void> {
+  async signOut(scope: SignOutScope = 'local'): Promise<boolean> {
     let failure: unknown = null;
     try {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope });
       failure = error;
     } catch (err) {
       failure = err;
     }
     if (failure) {
-      logger.warn('Sign-out did not reach the server; clearing the session on this device', failure);
+      logger.warn(`Sign-out (${scope}) did not reach the server; clearing the session on this device`, failure);
       await removeStoredSession();
+      return false;
     }
+    return true;
   },
 
   /** Get current Supabase session */

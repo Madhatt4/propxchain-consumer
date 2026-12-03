@@ -46,6 +46,10 @@ async function resetPerUserSingletons(): Promise<void> {
   await runSignOutHandlers();
 }
 
+export interface LogoutOptions {
+  allDevices?: boolean;
+}
+
 interface AuthState {
   isAuthenticated: boolean;
   isInitialized: boolean;
@@ -67,7 +71,7 @@ interface AuthState {
   registerWithEmail: (email: string, password: string, name: string, role: string) => Promise<boolean>;
   completeOAuthLogin: () => Promise<boolean>;
   loginWithII: () => Promise<boolean>;
-  logout: () => Promise<void>;
+  logout: (options?: LogoutOptions) => Promise<boolean>;
   fetchProfile: () => Promise<UserProfile | null>;
   startDelegationExpiryCheck: () => void;
   needsProfileSetup: () => boolean;
@@ -440,8 +444,9 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      logout: async () => {
+      logout: async ({ allDevices = false }: LogoutOptions = {}) => {
         const { authClient, authMethod } = get();
+        let isSignOutConfirmed = true;
 
         set({ isLoading: true });
 
@@ -454,12 +459,17 @@ export const useAuthStore = create<AuthState>()(
 
         try {
           if (authMethod === 'supabase') {
-            await supabaseAuthService.signOut();
+            isSignOutConfirmed = await supabaseAuthService.signOut(allDevices ? 'global' : 'local');
           } else if (authMethod === 'ii' && authClient) {
             await authClient.signOut();
           }
         } catch (error) {
+          isSignOutConfirmed = false;
           logger.error('Sign-out: ending the session failed; clearing this browser anyway', error);
+        }
+
+        if (allDevices && !isSignOutConfirmed) {
+          logger.error('Sign-out of all devices did not reach the server; only this device was signed out');
         }
 
         try {
@@ -496,6 +506,7 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
           });
         }
+        return isSignOutConfirmed;
       },
 
       fetchProfile: async () => {
