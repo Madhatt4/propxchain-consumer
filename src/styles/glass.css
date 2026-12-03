@@ -1,0 +1,272 @@
+html:has([data-app-shell]) {
+  --gx-bg: #d5f0ec;
+  --gx-text: #1a1a1a;
+  --gx-muted: #3d4853;
+  --gx-glass: rgba(255, 255, 255, 0.42);
+  --gx-glass-hover: rgba(255, 255, 255, 0.8);
+  --gx-well: rgba(255, 255, 255, 0.32);
+  --gx-edge: rgba(148, 163, 184, 0.32);
+  --gx-hi: rgba(255, 255, 255, 0.95);
+  --gx-shadow: 0 10px 32px rgba(15, 60, 55, 0.1);
+  --gx-primary: #0f766e;
+  --gx-on-primary: #ffffff;
+  --gx-bar: rgba(234, 248, 246, 0.82);
+  --gx-solid: #f5fbfa;
+  --gx-glow-1: rgba(20, 184, 166, 0.5);
+  --gx-glow-2: rgba(94, 234, 212, 0.55);
+  --gx-glow-3: rgba(13, 148, 136, 0.4);
+  --gx-next-glow: 0 0 16px rgba(20, 184, 166, 0.3);
+  --gx-blur: blur(20px) saturate(160%);
+  --gx-radius: 16px;
+  --bg-main: transparent;
+  --bg-card: var(--gx-glass);
+  --bg-section: var(--gx-well);
+  --border-color: var(--gx-edge);
+  --border-light: var(--gx-edge);
+  --text-main: var(--gx-text);
+  --text-secondary: var(--gx-muted);
+  --text-muted: var(--gx-muted);
+  --px-primary: var(--gx-primary);
+  --px-text: var(--gx-text);
+  --px-text-muted: var(--gx-muted);
+  --primary: 175 77% 26%;
+  --ring: 175 77% 26%;
+  --muted-foreground: 210 15% 28%;
+  --foreground: 0 0% 10%;
+}
+
+html.dark:has([data-app-shell]) {
+  --gx-bg: #06262a;
+  --gx-text: #f1f5f9;
+  --gx-muted: #bccbd6;
+  --gx-glass: rgba(255, 255, 255, 0.08);
+  --gx-glass-hover: rgba(255, 255, 255, 0.09);
+  --gx-well: rgba(255, 255, 255, 0.05);
+  --gx-edge: rgba(148, 163, 184, 0.2);
+  --gx-hi: rgba(255, 255, 255, 0.14);
+  --gx-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --gx-primary: #14b8a6;
+  --gx-on-primary: #042f2e;
+  --gx-bar: rgba(8, 44, 48, 0.82);
+  --gx-solid: #0b3034;
+  --gx-glow-1: rgba(45, 212, 191, 0.5);
+  --gx-glow-2: rgba(94, 234, 212, 0.3);
+  --gx-glow-3: rgba(20, 184, 166, 0.45);
+  --primary: 173 80% 40%;
+  --primary-foreground: 178 84% 10%;
+  --ring: 173 80% 40%;
+  --muted-foreground: 206 21% 79%;
+  --foreground: 210 40% 96%;
+}
+
+html:has([data-app-shell]) body {
+  background: var(--gx-bg);
+  color: var(--gx-text);
+}
+
+html:has([data-app-shell]) body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 12% 0%, var(--gx-glow-1), transparent 70%),
+    radial-gradient(45% 40% at 96% 18%, var(--gx-glow-2), transparent 70%),
+    radial-gradient(55% 45% at 62% 100%, var(--gx-glow-3), transparent 70%),
+    var(--gx-bg);
+}
+
+html:has([data-app-shell]) :is(.min-h-screen, .premium-dashboard, #root > div) {
+  background: transparent !important;
+}
+
+html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background: var(--gx-glass);
+  border-color: var(--gx-edge);
+  box-shadow: inset 0 1px 0 var(--gx-hi), var(--gx-shadow);
+  -webkit-backdrop-filter: var(--gx-blur);
+  backdrop-filter: var(--gx-blur);
+}
+
+html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80):is(.rounded-xl, .rounded-2xl, .rounded-lg) {
+  border-radius: var(--gx-radius);
+}
+
+html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background: var(--gx-well);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html:has([data-app-shell]) :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100, .bg-neutral-50, .bg-zinc-50) {
+  background-color: var(--gx-well);
+}
+
+html.dark:has([data-app-shell]) :is(.dark\:bg-slate-700, .dark\:bg-gray-700, .dark\:bg-slate-800\/50, .dark\:bg-gray-800\/50, .dark\:bg-slate-900\/50, .dark\:bg-slate-700\/50) {
+  background-color: var(--gx-well);
+}
+
+html:has([data-app-shell]) :is([class*="border-gray-"], [class*="border-slate-"], [class*="border-stone-"], [class*="border-neutral-"]) {
+  border-color: var(--gx-edge);
+}
+
+html:has([data-app-shell]) :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-slate-900, .text-slate-800, .text-slate-700, .text-stone-900, .text-stone-800, .text-stone-700, .text-neutral-900, .text-neutral-800, .text-foreground, .text-\[\#1A1A1A\], .text-\[\#1a1a1a\]) {
+  color: var(--gx-text);
+}
+
+html:has([data-app-shell]) :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-slate-600, .text-slate-500, .text-slate-400, .text-stone-600, .text-stone-500, .text-stone-400, .text-neutral-600, .text-neutral-500, .text-muted-foreground) {
+  color: var(--gx-muted);
+}
+
+html:has([data-app-shell]) [data-app-shell] {
+  background: var(--gx-bar);
+  border-color: var(--gx-edge);
+  box-shadow: inset 0 -1px 0 var(--gx-edge), var(--gx-shadow);
+  -webkit-backdrop-filter: var(--gx-blur);
+  backdrop-filter: var(--gx-blur);
+}
+
+html:has([data-app-shell]) [data-app-sidebar] {
+  background: var(--gx-glass);
+  border-color: var(--gx-edge);
+  -webkit-backdrop-filter: var(--gx-blur);
+  backdrop-filter: var(--gx-blur);
+}
+
+html:has([data-app-shell]) [data-app-sidebar] a {
+  min-height: 44px;
+  border-left-width: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--gx-muted);
+}
+
+html:has([data-app-shell]) [data-app-sidebar] a:hover {
+  background: var(--gx-glass-hover);
+  color: var(--gx-text);
+}
+
+html:has([data-app-shell]) [data-app-sidebar] a[aria-current='page'] {
+  background: var(--gx-glass-hover);
+  border-color: var(--gx-edge);
+  color: var(--gx-text);
+  box-shadow: inset 3px 0 0 var(--gx-primary);
+}
+
+html:has([data-app-shell]) [data-app-tabs] {
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: 1px solid var(--gx-edge);
+  border-radius: var(--gx-radius);
+  background: var(--gx-glass);
+  box-shadow: inset 0 1px 0 var(--gx-hi), var(--gx-shadow);
+  -webkit-backdrop-filter: var(--gx-blur);
+  backdrop-filter: var(--gx-blur);
+  scrollbar-width: none;
+}
+
+html:has([data-app-shell]) [data-app-tabs] a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0 14px;
+  border-bottom: 0;
+  border-radius: 12px;
+  color: var(--gx-muted);
+}
+
+html:has([data-app-shell]) [data-app-tabs] a[aria-current='page'] {
+  background: var(--gx-glass-hover);
+  color: var(--gx-text);
+  box-shadow: inset 0 -3px 0 var(--gx-primary);
+}
+
+html:has([data-app-shell]) .main-content [aria-pressed='true'].rounded-full {
+  background: var(--gx-text);
+  color: var(--gx-bg);
+  border-color: transparent;
+}
+
+html:has([data-app-shell]) .main-content [aria-pressed='false'].rounded-full {
+  background: var(--gx-glass);
+  border-color: var(--gx-edge);
+  color: var(--gx-muted);
+}
+
+html:has([data-app-shell]) :is(.bg-teal-600, .bg-teal-700, .bg-primary, [class*="bg-[var(--px-primary)]"], [class*="bg-[#0D9488]"], [class*="bg-[#0d9488]"]) {
+  background-color: var(--gx-primary);
+  color: var(--gx-on-primary);
+}
+
+html:has([data-app-shell]) :is(.bg-teal-600, .bg-teal-700, .bg-primary, [class*="bg-[var(--px-primary)]"], [class*="bg-[#0D9488]"], [class*="bg-[#0d9488]"]) .text-white {
+  color: inherit;
+}
+
+html:has([data-app-shell]) .glow-teal {
+  box-shadow: var(--gx-next-glow);
+}
+
+html:has([data-app-shell]) :is(.fixed.bottom-0, .fixed.inset-x-0.bottom-0):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background: var(--gx-bar);
+}
+
+html:has([data-app-shell]) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) {
+  background-color: var(--gx-solid);
+  color: var(--gx-text);
+  border-color: var(--gx-edge);
+}
+
+html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.inset-0 > *) {
+  --bg-card: var(--gx-solid);
+  --bg-section: var(--gx-solid);
+}
+
+html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.inset-0 > *):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80),
+html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.inset-0) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80),
+html:has([data-app-shell]) :is([role='menu'], [role='listbox'], [data-radix-popper-content-wrapper] *):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background: var(--gx-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80).cursor-pointer {
+    transition: transform 0.2s ease-out, background-color 0.2s ease-out;
+  }
+
+  html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80).cursor-pointer:hover {
+    transform: translateY(-2px);
+    background: var(--gx-glass-hover);
+  }
+}
+
+@media (max-width: 640px) {
+  html:has([data-app-shell]) {
+    --gx-blur: blur(14px) saturate(140%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80).cursor-pointer:hover {
+    transform: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:has([data-app-shell]) {
+    --gx-glass: var(--gx-solid);
+    --gx-bar: var(--gx-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:has([data-app-shell]) {
+    --gx-glass: var(--gx-solid);
+    --gx-glass-hover: var(--gx-solid);
+    --gx-bar: var(--gx-solid);
+  }
+}

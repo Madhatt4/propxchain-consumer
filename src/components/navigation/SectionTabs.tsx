@@ -30,7 +30,7 @@ interface SectionTabsProps {
 export default function SectionTabs({ sections, ariaLabel }: SectionTabsProps): JSX.Element {
   return (
     <nav aria-label={ariaLabel}>
-      <div className="flex gap-6 overflow-x-auto border-b border-[var(--border-color)]">
+      <div data-app-tabs className="flex gap-6 overflow-x-auto border-b border-[var(--border-color)]">
         {sections.map((section) => (
           <NavLink
             key={section.to}
