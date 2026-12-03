@@ -1,8 +1,3 @@
-// The security-critical client test. A restore failure while a blob EXISTS must
-// never reach generateAndEncrypt/updateUser — that path silently destroys the
-// user's on-chain identity. The funnel lives in authStore, so a service-level
-// test cannot catch it; authStore.regeneration-guard.test.ts drives the store.
-// These tests prove the guard's own logic at the service level.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGenerate = vi.fn();

@@ -1,8 +1,3 @@
-// The funnel test. A null identity must fail the sign-in, never regenerate;
-// under v2 a wrong pepper / stale version / rollback
-// all arrive here with a VALID blob present. If regeneration runs, the user's
-// on-chain identity is destroyed silently. Uses the REAL supabaseAuthService —
-// mocking it here would mock away the guard under test.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // vi.mock factories are hoisted above ordinary declarations, so everything
