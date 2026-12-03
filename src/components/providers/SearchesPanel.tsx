@@ -3,6 +3,8 @@ import SearchPackageBuilder from './SearchPackageBuilder';
 import OneSearchPackageBuilder from './OneSearchPackageBuilder';
 import OneSearchProductListCard from './OneSearchProductListCard';
 import GroundsureBundlePicker from './GroundsureBundlePicker';
+import oneSearchLogoOnDark from '@/assets/brand/partners/onesearch-logo-on-dark.svg';
+import oneSearchLogo from '@/assets/brand/partners/onesearch-logo.svg';
 import tmGroupLogoOnDark from '@/assets/brand/partners/tmgroup-logo-on-dark.png';
 import tmGroupLogo from '@/assets/brand/partners/tmgroup-logo.png';
 import CollapsibleProviderCard from './CollapsibleProviderCard';
@@ -1516,6 +1518,7 @@ export function SearchesPanel({
           conveyancer or estate agent) picks the provider. */}
       <CollapsibleProviderCard
         logo={onesearchProvider.logo}
+        logoImage={{ light: oneSearchLogo, dark: oneSearchLogoOnDark }}
         name={onesearchProvider.name}
         tagline={onesearchProvider.tagline}
         turnaround={onesearchProvider.turnaround}
