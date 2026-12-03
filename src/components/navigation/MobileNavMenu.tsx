@@ -61,17 +61,10 @@ const MobileNavMenu: React.FC<MobileNavMenuProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  const handleLogout = () => {
-    useAuthStore.setState({
-      isAuthenticated: false,
-      principalId: null,
-      principal: null,
-      authMethod: null,
-    });
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('currentMode');
-    navigate('/');
+  const handleLogout = async (): Promise<void> => {
     onClose();
+    await useAuthStore.getState().logout();
+    window.location.href = '/';
   };
 
   // Navigation items matching PremiumSidebar (kept in sync with the desktop
