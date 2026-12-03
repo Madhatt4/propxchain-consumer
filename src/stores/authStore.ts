@@ -59,6 +59,7 @@ interface AuthState {
   errorCode: string | null;
   identityError: string | null;
   orgJustCreated: boolean;
+  selectedRole: string | null;
 
   initialize: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<boolean>;
@@ -72,6 +73,8 @@ interface AuthState {
   clearError: () => void;
   clearIdentityError: () => void;
   setLoading: (loading: boolean) => void;
+  selectRole: (role: string) => void;
+  clearSelectedRole: () => void;
 }
 
 function mapRoleToUserType(role: string | undefined | null): string {
@@ -135,6 +138,7 @@ export const useAuthStore = create<AuthState>()(
       authClient: null,
       supabaseUser: null,
       orgJustCreated: false,
+      selectedRole: null,
       userProfile: null,
       isLoading: false,
       error: null,
@@ -291,21 +295,6 @@ export const useAuthStore = create<AuthState>()(
 
           await icpService.setIdentity(identity);
 
-          const metaRole = (result.user?.user_metadata?.role as string | undefined) || '';
-          const metaName = (result.user?.user_metadata?.name as string | undefined) || '';
-          if (metaRole) {
-            localStorage.setItem('userType', metaRole);
-            localStorage.setItem('onboardingRole', metaRole);
-          } else {
-            localStorage.removeItem('userType');
-            localStorage.removeItem('onboardingRole');
-          }
-          if (metaName) {
-            localStorage.setItem('userName', metaName);
-          } else {
-            localStorage.removeItem('userName');
-          }
-
           set({
             isAuthenticated: true,
             isInitialized: true,
@@ -313,6 +302,7 @@ export const useAuthStore = create<AuthState>()(
             principal,
             principalId,
             supabaseUser: result.user,
+            selectedRole: null,
             isLoading: false,
             orgJustCreated: result.orgJustCreated === true,
           });
@@ -355,18 +345,7 @@ export const useAuthStore = create<AuthState>()(
           const principalId = principal.toText();
           await icpService.setIdentity(identity);
 
-          const meta = (result.user?.user_metadata ?? {}) as Record<string, string | undefined>;
-          const metaRole = meta.role || '';
-          const metaName = meta.name || meta.full_name || '';
-          if (metaRole) {
-            localStorage.setItem('userType', metaRole);
-            localStorage.setItem('onboardingRole', metaRole);
-          } else {
-            localStorage.removeItem('userType');
-            localStorage.removeItem('onboardingRole');
-          }
-          if (metaName) localStorage.setItem('userName', metaName);
-          else localStorage.removeItem('userName');
+          const metaRole = (result.user?.user_metadata?.role as string | undefined) || '';
 
           set({
             isAuthenticated: true,
@@ -375,6 +354,7 @@ export const useAuthStore = create<AuthState>()(
             principal,
             principalId,
             supabaseUser: result.user,
+            selectedRole: null,
             isLoading: false,
             orgJustCreated: result.orgJustCreated === true,
           });
@@ -443,6 +423,7 @@ export const useAuthStore = create<AuthState>()(
             authMethod: 'ii',
             principal,
             principalId,
+            selectedRole: null,
             isLoading: false,
           });
 
@@ -487,9 +468,6 @@ export const useAuthStore = create<AuthState>()(
           localStorage.removeItem('token');
           localStorage.removeItem('propxchain-session-start');
 
-          localStorage.removeItem('userType');
-          localStorage.removeItem('userName');
-          localStorage.removeItem('onboardingRole');
           localStorage.removeItem('pendingTier');
 
           localStorage.removeItem('wizardData');
@@ -508,6 +486,7 @@ export const useAuthStore = create<AuthState>()(
             principalId: null,
             supabaseUser: null,
             userProfile: null,
+            selectedRole: null,
             isLoading: false,
             error: null,
           });
@@ -568,6 +547,7 @@ export const useAuthStore = create<AuthState>()(
               principal: null,
               principalId: null,
               userProfile: null,
+              selectedRole: null,
               error: 'Session expired. Please log in again.',
               isLoading: false,
             });
@@ -578,6 +558,8 @@ export const useAuthStore = create<AuthState>()(
       clearError: () => set({ error: null, errorCode: null }),
       clearIdentityError: () => set({ identityError: null }),
       setLoading: (loading: boolean) => set({ isLoading: loading }),
+      selectRole: (role: string) => set({ selectedRole: role }),
+      clearSelectedRole: () => set({ selectedRole: null }),
     }),
     {
       name: 'propxchain-auth',

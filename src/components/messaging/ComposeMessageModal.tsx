@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { logger } from '@/utils/logger';
 import { getStorePrincipalId } from '@/stores/authStore';
+import { useUserName, useUserRole } from '@/stores/userRole';
 import {
   Dialog,
   DialogContent,
@@ -66,8 +67,8 @@ export const ComposeMessageModal: React.FC<ComposeMessageModalProps> = ({
   const [showTransactionDropdown, setShowTransactionDropdown] = useState(false);
 
   const currentPrincipal = getStorePrincipalId();
-  const userName = localStorage.getItem('userName') || 'User';
-  const userRole = localStorage.getItem('userType') || 'user';
+  const userName = useUserName() || 'User';
+  const userRole = useUserRole() || 'user';
 
   // Load user's transactions when modal opens
   useEffect(() => {

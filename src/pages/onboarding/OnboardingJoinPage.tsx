@@ -5,12 +5,14 @@ import { Key, Loader2 } from 'lucide-react';
 import { Transaction } from '@/types/transaction.types';
 import { Logo } from '@/components/brand/Logo';
 import { usePrincipalId } from '@/stores/authStore';
+import { useClearSelectedRole, useUserRole } from '@/stores/userRole';
 import { markUserOnboarded } from '@/services/onboardingStatus';
 
 export default function OnboardingJoinPage(): JSX.Element {
   const navigate = useNavigate();
   const principalId = usePrincipalId();
-  const role = localStorage.getItem('onboardingRole');
+  const role = useUserRole();
+  const clearSelectedRole = useClearSelectedRole();
 
   // ProtectedRoute handles auth — just guard for missing principal
   if (!principalId) {
@@ -26,7 +28,7 @@ export default function OnboardingJoinPage(): JSX.Element {
   }
 
   const handleJoinSuccess = (_transaction: Transaction): void => {
-    localStorage.removeItem('onboardingRole');
+    clearSelectedRole();
     void markUserOnboarded();
     navigate('/dashboard');
   };

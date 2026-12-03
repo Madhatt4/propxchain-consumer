@@ -6,6 +6,7 @@ import { Home, Key, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { usePrincipalId } from '@/stores/authStore';
+import { useSelectRole } from '@/stores/userRole';
 
 type UserRole = 'seller' | 'buyer';
 
@@ -13,6 +14,7 @@ export default function RoleSelectionPage(): JSX.Element {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const principalId = usePrincipalId();
+  const selectRole = useSelectRole();
 
   // ProtectedRoute handles auth — just guard for missing principal
   if (!principalId) {
@@ -25,8 +27,7 @@ export default function RoleSelectionPage(): JSX.Element {
 
   const handleRoleSelect = (role: UserRole): void => {
     setIsLoading(true);
-    localStorage.setItem('userType', role);
-    localStorage.setItem('onboardingRole', role);
+    selectRole(role);
     navigate('/onboarding/profile');
   };
 

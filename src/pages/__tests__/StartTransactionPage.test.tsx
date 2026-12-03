@@ -22,6 +22,7 @@ vi.mock('@/components/navigation/usePortalSections', () => ({
 }));
 
 import StartTransactionPage from '../StartTransactionPage';
+import { useAuthStore } from '@/stores/authStore';
 
 function renderPage(): ReturnType<typeof render> {
   return render(
@@ -35,6 +36,7 @@ describe('StartTransactionPage — buying or selling', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    useAuthStore.setState({ selectedRole: null, supabaseUser: null });
     mockKinds = [];
   });
 
@@ -56,9 +58,8 @@ describe('StartTransactionPage — buying or selling', () => {
     expect(screen.queryByRole('button', { name: /premium/i })).not.toBeInTheDocument();
   });
 
-  it('should not shortcut a stale buyer onboardingRole: the question is always asked', () => {
-    // authStore stamps onboardingRole from account metadata on every login.
-    localStorage.setItem('onboardingRole', 'buyer');
+  it('should not shortcut a buyer role already chosen this session: the question is always asked', () => {
+    useAuthStore.getState().selectRole('buyer');
     renderPage();
 
     expect(screen.getByText(/are you buying or selling\?/i)).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe('StartTransactionPage — buying or selling', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue as buyer/i }));
 
     expect(localStorage.getItem('pendingTier')).toBeNull();
-    expect(localStorage.getItem('onboardingRole')).toBe('buyer');
+    expect(useAuthStore.getState().selectedRole).toBe('buyer');
     expect(mockNavigate).toHaveBeenCalledWith('/join');
   });
 
@@ -81,7 +82,7 @@ describe('StartTransactionPage — buying or selling', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue as seller/i }));
 
     expect(localStorage.getItem('pendingTier')).toBeNull();
-    expect(localStorage.getItem('onboardingRole')).toBe('seller');
+    expect(useAuthStore.getState().selectedRole).toBe('seller');
     expect(mockNavigate).toHaveBeenCalledWith('/create-transaction');
   });
 });

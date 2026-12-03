@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { User, CheckCircle, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { supabase } from '@/lib/supabase';
+import { useUserRole } from '@/stores/userRole';
 
 type PageState = 'form' | 'saving' | 'success';
 
@@ -21,7 +22,7 @@ export default function OnboardingKycPage(): JSX.Element {
   const [mobile, setMobile] = useState('');
   const [error, setError] = useState('');
 
-  const role = localStorage.getItem('onboardingRole');
+  const role = useUserRole();
   const canSubmit = fullName.trim() && mobile.trim();
 
   const handleSubmit = async (): Promise<void> => {
