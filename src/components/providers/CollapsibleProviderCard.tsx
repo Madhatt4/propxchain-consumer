@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react';
 
+export interface ProviderLogoImage {
+  light: string;
+  dark?: string;
+}
+
 interface CollapsibleProviderCardProps {
   logo: string;
+  logoImage?: ProviderLogoImage;
   name: string;
   tagline: string;
   turnaround: string;
@@ -19,6 +25,7 @@ function pence(amount: number): string {
 
 export default function CollapsibleProviderCard({
   logo,
+  logoImage,
   name,
   tagline,
   turnaround,
@@ -54,11 +61,28 @@ export default function CollapsibleProviderCard({
         className="flex min-h-[92px] w-full items-center gap-4 px-6 py-4 text-left"
         aria-expanded={expanded}
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0D9488]/10 dark:bg-[#14B8A6]/10">
-          <span className="font-geist-mono text-base font-semibold text-[#0D9488] dark:text-[#14B8A6]">
-            {logo}
-          </span>
-        </div>
+        {logoImage ? (
+          <div className="flex h-12 w-28 shrink-0 items-center justify-center rounded-lg bg-white px-2 dark:bg-white/5">
+            <img
+              src={logoImage.light}
+              alt={`${name} logo`}
+              className={['max-h-8 w-auto object-contain', logoImage.dark ? 'dark:hidden' : ''].join(' ')}
+            />
+            {logoImage.dark && (
+              <img
+                src={logoImage.dark}
+                alt={`${name} logo`}
+                className="hidden max-h-8 w-auto object-contain dark:block"
+              />
+            )}
+          </div>
+        ) : (
+          <div className="flex h-12 w-28 shrink-0 items-center justify-center rounded-lg bg-[#0D9488]/10 dark:bg-[#14B8A6]/10">
+            <span className="font-geist-mono text-base font-semibold text-[#0D9488] dark:text-[#14B8A6]">
+              {logo}
+            </span>
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           {propxchainBranded && (
