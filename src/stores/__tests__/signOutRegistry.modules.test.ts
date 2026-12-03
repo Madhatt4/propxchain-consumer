@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../services/messageNotice.service', () => ({ notifyNewMessage: vi.fn() }));
 vi.mock('../../services/icp.service', () => ({
-  icpService: { initialize: vi.fn(), getAuthenticatedAgent: vi.fn() },
+  icpService: { ensureActors: vi.fn(), getAuthenticatedAgent: vi.fn() },
 }));
 vi.mock('../authStore', () => ({ getStorePrincipalId: () => 'me' }));
 vi.mock('@/utils/logger', () => ({
