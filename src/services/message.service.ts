@@ -12,6 +12,7 @@ import { notifyNewMessage } from './messageNotice.service';
 import { getStorePrincipalId } from '../stores/authStore';
 import { logger } from '@/utils/logger';
 import { CANISTER_IDS } from '@/config/canisterIds';
+import { onSignOut } from '@/stores/signOutRegistry';
 import {
   Thread,
   ThreadWithUnread,
@@ -553,3 +554,5 @@ class MessageService {
 }
 
 export const messageService = new MessageService();
+
+onSignOut('messaging reset', () => messageService.reinitialize());
