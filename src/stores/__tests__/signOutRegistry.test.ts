@@ -45,6 +45,30 @@ describe('signOutRegistry', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it('should keep only the latest handler when the same label registers twice', async () => {
+    const stale = vi.fn();
+    const latest = vi.fn();
+    register('reloaded module', stale);
+    register('reloaded module', latest);
+
+    await runSignOutHandlers();
+
+    expect(stale).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep the latest handler when a replaced handler unsubscribes', async () => {
+    const stale = vi.fn();
+    const latest = vi.fn();
+    const unsubscribeStale = onSignOut('reloaded module', stale);
+    register('reloaded module', latest);
+    unsubscribeStale();
+
+    await runSignOutHandlers();
+
+    expect(latest).toHaveBeenCalledTimes(1);
+  });
+
   it('should keep running the other handlers when one throws or rejects', async () => {
     const throwing = vi.fn(() => {
       throw new Error('sync failure');

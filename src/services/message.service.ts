@@ -10,9 +10,9 @@ import {
 } from './threadCrypto.service';
 import { notifyNewMessage } from './messageNotice.service';
 import { getStorePrincipalId } from '../stores/authStore';
-import { onSignOut } from '../stores/signOutRegistry';
 import { logger } from '@/utils/logger';
 import { CANISTER_IDS } from '@/config/canisterIds';
+import { onSignOut } from '@/stores/signOutRegistry';
 import {
   Thread,
   ThreadWithUnread,

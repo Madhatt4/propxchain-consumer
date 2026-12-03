@@ -4,48 +4,38 @@
 // queries) would otherwise sign the next visitor's calls as the last user.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockIcpLogout, mockReinitialize, mockQueryClear, mockSignOut } = vi.hoisted(() => ({
+const { mockIcpLogout, mockSignOut } = vi.hoisted(() => ({
   mockIcpLogout: vi.fn(),
-  mockReinitialize: vi.fn(),
-  mockQueryClear: vi.fn(),
   mockSignOut: vi.fn(),
 }));
 
 vi.mock('../../services/icp.service', () => ({
-  icpService: { logout: () => mockIcpLogout(), initialize: vi.fn() },
+  icpService: { logout: () => mockIcpLogout(), initialize: vi.fn(), getAuthenticatedAgent: vi.fn() },
 }));
 
-vi.mock('../../services/message.service', async () => {
-  const { onSignOut } = await import('../signOutRegistry');
-  const messageService = { reinitialize: () => mockReinitialize() };
-  onSignOut('messaging reset', () => messageService.reinitialize());
-  return { messageService };
-});
-
-vi.mock('@/lib/queryClient', async () => {
-  const { onSignOut } = await import('../signOutRegistry');
-  const queryClient = { clear: () => mockQueryClear() };
-  onSignOut('query cache clear', () => queryClient.clear());
-  return { queryClient };
-});
+vi.mock('../../services/messageNotice.service', () => ({ notifyNewMessage: vi.fn() }));
 
 vi.mock('../../services/supabase.auth.service', () => ({
   supabaseAuthService: { signOut: () => mockSignOut() },
 }));
 
 vi.mock('@/utils/logger', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-import '../../services/message.service';
-import '@/lib/queryClient';
+import { messageService } from '../../services/message.service';
+import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '../authStore';
+
+const mockReinitialize = vi.spyOn(messageService, 'reinitialize');
+const mockQueryClear = vi.spyOn(queryClient, 'clear');
 
 describe('authStore.logout resets per-user singletons', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIcpLogout.mockResolvedValue(undefined);
     mockReinitialize.mockResolvedValue(undefined);
+    mockQueryClear.mockImplementation(() => undefined);
     mockSignOut.mockResolvedValue(undefined);
     useAuthStore.setState({
       isAuthenticated: true, authMethod: 'supabase', principal: null, principalId: 'p-1',
@@ -64,6 +54,25 @@ describe('authStore.logout resets per-user singletons', () => {
 
     expect(mockReinitialize).toHaveBeenCalledTimes(1);
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('should finish the ICP logout before resetting messaging and the query cache', async () => {
+    const events: string[] = [];
+    mockIcpLogout.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      events.push('icp logout done');
+    });
+    mockReinitialize.mockImplementation(async () => {
+      events.push('messaging reset');
+    });
+    mockQueryClear.mockImplementation(() => {
+      events.push('query cache clear');
+    });
+
+    await useAuthStore.getState().logout();
+
+    expect(events[0]).toBe('icp logout done');
+    expect(events.slice(1).sort()).toEqual(['messaging reset', 'query cache clear']);
   });
 
   it('should still clear cached queries when the messaging reset fails', async () => {
