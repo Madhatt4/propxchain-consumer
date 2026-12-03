@@ -302,14 +302,6 @@ class ICPService {
     return this.ledgerManagerActor;
   }
 
-  async initialize(): Promise<void> {
-    return this.ensureActors();
-  }
-
-  async initAuth(): Promise<boolean> {
-    return this.restoreSession();
-  }
-
   /**
    * Initialize the ICP agent and create actors
    * IMPORTANT: This creates an anonymous agent by default
