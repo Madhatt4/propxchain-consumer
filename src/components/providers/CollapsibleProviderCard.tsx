@@ -66,13 +66,13 @@ export default function CollapsibleProviderCard({
             <img
               src={logoImage.light}
               alt={`${name} logo`}
-              className={['max-h-8 w-auto object-contain', logoImage.dark ? 'dark:hidden' : ''].join(' ')}
+              className={['max-h-8 max-w-full object-contain', logoImage.dark ? 'dark:hidden' : ''].join(' ')}
             />
             {logoImage.dark && (
               <img
                 src={logoImage.dark}
                 alt={`${name} logo`}
-                className="hidden max-h-8 w-auto object-contain dark:block"
+                className="hidden max-h-8 max-w-full object-contain dark:block"
               />
             )}
           </div>
