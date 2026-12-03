@@ -4,6 +4,7 @@ html:has([data-app-shell]) {
   --gx-muted: #3d4853;
   --gx-glass: rgba(255, 255, 255, 0.42);
   --gx-glass-hover: rgba(255, 255, 255, 0.8);
+  --gx-glass-raised: rgba(255, 255, 255, 0.62);
   --gx-well: rgba(255, 255, 255, 0.32);
   --gx-edge: rgba(148, 163, 184, 0.32);
   --gx-hi: rgba(255, 255, 255, 0.95);
@@ -41,6 +42,7 @@ html.dark:has([data-app-shell]) {
   --gx-muted: #bccbd6;
   --gx-glass: rgba(255, 255, 255, 0.08);
   --gx-glass-hover: rgba(255, 255, 255, 0.09);
+  --gx-glass-raised: rgba(255, 255, 255, 0.13);
   --gx-well: rgba(255, 255, 255, 0.05);
   --gx-edge: rgba(148, 163, 184, 0.2);
   --gx-hi: rgba(255, 255, 255, 0.14);
@@ -87,6 +89,14 @@ html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-whi
   box-shadow: inset 0 1px 0 var(--gx-hi), var(--gx-shadow);
   -webkit-backdrop-filter: var(--gx-blur);
   backdrop-filter: var(--gx-blur);
+}
+
+html:has([data-app-shell]) a[href*="/estate-agent/listings/"]:is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background: var(--gx-glass-raised);
+}
+
+html:has([data-app-shell]) a[href*="/estate-agent/listings/"]:is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80):hover {
+  background: var(--gx-glass-hover);
 }
 
 html:has([data-app-shell]) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80):is(.rounded-xl, .rounded-2xl, .rounded-lg) {
