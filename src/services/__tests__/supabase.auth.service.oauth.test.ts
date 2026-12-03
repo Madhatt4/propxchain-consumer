@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockSignInWithOAuth = vi.fn();
 const mockGetSession = vi.fn();
+const mockGetUser = vi.fn();
 const mockUpdateUser = vi.fn().mockResolvedValue({ data: {}, error: null });
 const mockFrom = vi.fn((_table: string) => ({
   upsert: vi.fn().mockResolvedValue({ error: null }),
@@ -14,6 +15,7 @@ vi.mock('../../lib/supabase', () => ({
     auth: {
       signInWithOAuth: (args: unknown) => mockSignInWithOAuth(args),
       getSession: () => mockGetSession(),
+      getUser: () => mockGetUser(),
       updateUser: (args: unknown) => mockUpdateUser(args),
     },
     from: (t: string) => mockFrom(t),
@@ -73,7 +75,12 @@ describe('completeOAuthSession', () => {
   it('should generate a new ICP key when the user has none', async () => {
     const user = { id: 'u1', email: 'a@b.com', user_metadata: {} };
     mockGetSession.mockResolvedValue({ data: { session: { user } }, error: null });
+    mockGetUser.mockResolvedValue({ data: { user }, error: null });
     mockGenerate.mockResolvedValue({ identity: fakeIdentity, encryptedKey: 'ENC' });
+    mockUpdateUser.mockResolvedValueOnce({
+      data: { user: { ...user, user_metadata: { encrypted_icp_key: 'ENC' } } },
+      error: null,
+    });
     const result = await supabaseAuthService.completeOAuthSession();
     expect(mockGenerate).toHaveBeenCalledWith('u1');
     expect(result.identity).toBe(fakeIdentity);

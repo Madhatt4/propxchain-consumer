@@ -43,7 +43,7 @@ describe('saving a newly generated ICP key', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGenerate.mockResolvedValue({ identity, encryptedKey: 'v2.1.BLOB' });
-    mockGetUser.mockResolvedValue({ data: { user: NEW_USER } });
+    mockGetUser.mockResolvedValue({ data: { user: NEW_USER }, error: null });
   });
 
   it('should not hand back an identity when the key blob fails to save at first login', async () => {
@@ -56,18 +56,14 @@ describe('saving a newly generated ICP key', () => {
   });
 
   it('should return the identity when the key blob saves', async () => {
-    mockUpdateUser.mockResolvedValue({ error: null });
+    mockUpdateUser.mockResolvedValue({
+      data: { user: { ...NEW_USER, user_metadata: { encrypted_icp_key: 'v2.1.BLOB' } } },
+      error: null,
+    });
 
     const result = await supabaseAuthService._completePostAuthSetup(NEW_USER as any, SESSION as any);
 
     expect(result.identity).toBe(identity);
   });
 
-  it('should report failure from retryKeyGeneration when the blob fails to save', async () => {
-    mockUpdateUser.mockResolvedValue({ error: { message: 'network down' } });
-
-    const retried = await supabaseAuthService.retryKeyGeneration('u-new');
-
-    expect(retried).toBeNull();
-  });
 });

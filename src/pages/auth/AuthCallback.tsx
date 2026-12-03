@@ -128,8 +128,7 @@ const AuthCallback: React.FC = () => {
         // Any established session — OAuth (google/azure) or email/magic-link —
         // needs the same post-session ICP identity setup: generate a fresh key
         // for a brand-new user, or restore the existing one for a returning
-        // user (retryKeyGeneration refuses to touch an existing key, so this
-        // is safe to run unconditionally). completeOAuthLogin() is provider-
+        // user. completeOAuthLogin() is provider-
         // agnostic despite its name — it just reads the current session via
         // completeOAuthSession(), which shares _completePostAuthSetup with
         // password sign-in — so the same call covers every provider here.

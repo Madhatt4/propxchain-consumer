@@ -1,11 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockCompleteOAuthSession = vi.fn();
-const mockRetryKeyGeneration = vi.fn();
 vi.mock('../../services/supabase.auth.service', () => ({
   supabaseAuthService: {
     completeOAuthSession: () => mockCompleteOAuthSession(),
-    retryKeyGeneration: (id: string) => mockRetryKeyGeneration(id),
   },
 }));
 
@@ -75,7 +73,6 @@ describe('completeOAuthLogin', () => {
       user: { id: 'u1', email: 'a@b.com', user_metadata: {} },
       session: {}, identity: null, error: null,
     });
-    mockRetryKeyGeneration.mockResolvedValue(null);
     const ok = await useAuthStore.getState().completeOAuthLogin();
     expect(ok).toBe(false);
     expect(useAuthStore.getState().error).toBeTruthy();
