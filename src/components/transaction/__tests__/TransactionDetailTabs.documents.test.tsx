@@ -7,7 +7,7 @@ const getDocumentStatus = vi.fn();
 
 vi.mock('../../../services/icp.service', () => ({
   icpService: {
-    initialize: async (): Promise<void> => undefined,
+    ensureActors: async (): Promise<void> => undefined,
     getDocumentsByTransaction: (...a: unknown[]) => getDocumentsByTransaction(...a),
     getDocumentStatus: (...a: unknown[]) => getDocumentStatus(...a),
   },

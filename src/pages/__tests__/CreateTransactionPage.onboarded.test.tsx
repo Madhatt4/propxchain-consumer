@@ -30,7 +30,7 @@ vi.mock('@/utils/rightmoveStorage', () => ({ storeRightmoveData: vi.fn(), storeT
 const mockCreate = vi.fn();
 vi.mock('../../services/icp.service', () => ({
   icpService: {
-    initAuth: vi.fn().mockResolvedValue(true),
+    restoreSession: vi.fn().mockResolvedValue(true),
     requireTransactionManager: vi.fn().mockResolvedValue({
       createTransactionWithInvite: (...args: unknown[]) => mockCreate(...args),
     }),

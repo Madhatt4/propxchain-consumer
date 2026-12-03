@@ -87,7 +87,7 @@ class FundingDocumentService {
       folder,
     );
 
-    await icpService.initialize();
+    await icpService.ensureActors();
     const storageDocId = await this.registerProof(
       file,
       fileHash,

@@ -195,8 +195,8 @@ class ICPService {
   // Mutex for bootstrapAdmin() to prevent race condition
   private bootstrapAdminLock: Promise<{ success: boolean; message: string }> | null = null;
 
-  // Mutex for initAuth() to prevent race condition during concurrent calls
-  private initAuthLock: Promise<boolean> | null = null;
+  // Mutex for restoreSession() to prevent race condition during concurrent calls
+  private restoreSessionLock: Promise<boolean> | null = null;
 
   // Rate limiting: Cache for getMyProfile (30 seconds minimum)
   private myProfileCache: { data: any; timestamp: number } | null = null;
@@ -211,19 +211,19 @@ class ICPService {
 
   // Internal non-null accessors.
   //
-  // Every call site is preceded by `if (!this.xActor) await this.initialize()`,
+  // Every call site is preceded by `if (!this.xActor) await this.ensureActors()`,
   // but TypeScript cannot carry that narrowing across the `await` — a property
   // access is re-widened once an intervening call could have reassigned it. So
   // the nullable field is read through these, which assert the invariant the
   // guard already relies on.
   //
   // Not merely to satisfy the compiler: these fields were `any`, so a failed
-  // initialize() surfaced as "cannot read properties of null (reading
+  // ensureActors() surfaced as "cannot read properties of null (reading
   // 'getTransaction')" from deep in a call chain. Now it names the canister
   // that is actually unavailable.
   private requireActor<T>(actor: T | null, canister: string): T {
     if (!actor) {
-      throw new Error(`${canister} actor is not initialised — initialize() did not complete`);
+      throw new Error(`${canister} actor is not initialised — ensureActors() did not complete`);
     }
     return actor;
   }
@@ -261,15 +261,15 @@ class ICPService {
   // cannot narrow across the await. Prefer these at call sites that are about
   // to use the actor.
   async requireUserManagement(): Promise<ActorSubclass<UserManagementService>> {
-    if (!this.userManagementActor) await this.initialize();
+    if (!this.userManagementActor) await this.ensureActors();
     return this.umActor;
   }
   async requireTransactionManager(): Promise<ActorSubclass<TransactionManagerService>> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
     return this.txActor;
   }
   async requireDocumentVerification(): Promise<ActorSubclass<DocumentVerificationService>> {
-    if (!this._documentVerificationActor) await this.initialize();
+    if (!this._documentVerificationActor) await this.ensureActors();
     return this.dvActor;
   }
   async requireDocumentStorage(): Promise<ActorSubclass<DocumentStorageService>> {
@@ -302,20 +302,28 @@ class ICPService {
     return this.ledgerManagerActor;
   }
 
+  async initialize(): Promise<void> {
+    return this.ensureActors();
+  }
+
+  async initAuth(): Promise<boolean> {
+    return this.restoreSession();
+  }
+
   /**
    * Initialize the ICP agent and create actors
    * IMPORTANT: This creates an anonymous agent by default
-   * For authenticated calls, use initAuth() or login() first
+   * For authenticated calls, use restoreSession() or login() first
    */
-  async initialize() {
+  async ensureActors(): Promise<void> {
     try {
       // CRITICAL: Only create a new agent if one doesn't exist
       // This prevents overwriting authenticated agents
       if (!this.agent) {
-        logger.info('🔧 initialize: Creating new anonymous agent');
+        logger.info('🔧 ensureActors: Creating new anonymous agent');
         this.agent = new HttpAgent({ host: HOST });
       } else {
-        logger.info('🔧 initialize: Reusing existing agent');
+        logger.info('🔧 ensureActors: Reusing existing agent');
       }
 
       // Create actors for each canister
@@ -406,30 +414,30 @@ class ICPService {
    * Uses mutex pattern to prevent race conditions when called from multiple components
    * Reuses existing AuthClient if already created to prevent delegation chain issues
    */
-  async initAuth(): Promise<boolean> {
-    // If there's already an initAuth in progress, wait for it
-    if (this.initAuthLock) {
-      logger.info('🔍 initAuth: Waiting for existing initialization...');
-      return this.initAuthLock;
+  async restoreSession(): Promise<boolean> {
+    // If there is already a restoreSession in progress, wait for it
+    if (this.restoreSessionLock) {
+      logger.info('🔍 restoreSession: Waiting for existing initialization...');
+      return this.restoreSessionLock;
     }
 
     // Start new initialization with mutex
-    this.initAuthLock = this._doInitAuth();
+    this.restoreSessionLock = this._doRestoreSession();
 
     try {
-      const result = await this.initAuthLock;
+      const result = await this.restoreSessionLock;
       return result;
     } finally {
       // Clear the lock after completion
-      this.initAuthLock = null;
+      this.restoreSessionLock = null;
     }
   }
 
   /**
-   * Internal implementation of initAuth (called with mutex protection)
+   * Internal implementation of restoreSession (called with mutex protection)
    */
-  private async _doInitAuth(): Promise<boolean> {
-    logger.info('🔍 initAuth: Starting authentication check...');
+  private async _doRestoreSession(): Promise<boolean> {
+    logger.info('🔍 restoreSession: Starting authentication check...');
 
     // DEV ONLY: Skip II auth check when running locally with explicit opt-in
     if (
@@ -439,7 +447,7 @@ class ICPService {
       getStorePrincipalId() &&
       getStoreIsAuthenticated()
     ) {
-      logger.info('initAuth: DEV MODE — skipping II, using Zustand principal');
+      logger.info('restoreSession: DEV MODE — skipping II, using Zustand principal');
       if (!this.authClient) {
         this.authClient = new AuthClient({ identityProvider: II_PROVIDER });
       }
@@ -448,30 +456,30 @@ class ICPService {
 
     // If external identity (Supabase) is already set, skip II check
     if (this.isExternalIdentitySet) {
-      logger.info('initAuth: External identity set (Supabase), skipping II check');
+      logger.info('restoreSession: External identity set (Supabase), skipping II check');
       return true;
     }
 
     // SINGLETON PATTERN: Reuse existing AuthClient if available
     // Creating multiple AuthClients causes delegation chain issues
     if (!this.authClient) {
-      logger.info('🔍 initAuth: Creating new AuthClient');
+      logger.info('🔍 restoreSession: Creating new AuthClient');
       this.authClient = new AuthClient({ identityProvider: II_PROVIDER });
     } else {
-      logger.info('🔍 initAuth: Reusing existing AuthClient');
+      logger.info('🔍 restoreSession: Reusing existing AuthClient');
     }
 
     // v7: getIdentity() loads any stored delegation from IndexedDB and is the
     // source of truth. isAuthenticated() reflects that load. Awaiting first.
     const storedIdentity = await this.authClient.getIdentity();
     const isAuthenticated = this.authClient.isAuthenticated();
-    logger.info('🔍 initAuth: isAuthenticated =', isAuthenticated);
+    logger.info('🔍 restoreSession: isAuthenticated =', isAuthenticated);
 
     if (isAuthenticated) {
       const identity = storedIdentity;
       const principal = identity.getPrincipal();
-      logger.info('✅ initAuth: Found authenticated session');
-      logger.info('✅ initAuth: Is Anonymous =', principal.isAnonymous());
+      logger.info('✅ restoreSession: Found authenticated session');
+      logger.info('✅ restoreSession: Is Anonymous =', principal.isAnonymous());
 
       // Only recreate agent if it doesn't exist or is anonymous
       const currentPrincipal = this.agent ? await this.agent.getPrincipal() : null;
@@ -481,21 +489,21 @@ class ICPService {
                            currentPrincipal.toString() !== principal.toString();
 
       if (needsNewAgent) {
-        logger.info('✅ initAuth: Creating new authenticated HttpAgent');
+        logger.info('✅ restoreSession: Creating new authenticated HttpAgent');
         this.agent = new HttpAgent({ identity, host: HOST });
         // Recreate actors with authenticated agent
-        await this.initialize();
-        logger.info('✅ initAuth: Actors recreated with authenticated agent');
+        await this.ensureActors();
+        logger.info('✅ restoreSession: Actors recreated with authenticated agent');
       } else {
-        logger.info('✅ initAuth: Reusing existing authenticated agent');
+        logger.info('✅ restoreSession: Reusing existing authenticated agent');
       }
     } else {
-      logger.info('⚠️ initAuth: No authenticated session found');
-      logger.info('⚠️ initAuth: User needs to complete Internet Identity login');
+      logger.info('⚠️ restoreSession: No authenticated session found');
+      logger.info('⚠️ restoreSession: User needs to complete Internet Identity login');
 
       // Even if not authenticated, check what identity we have
       const principal = storedIdentity.getPrincipal();
-      logger.info('⚠️ initAuth: Is Anonymous =', principal.isAnonymous());
+      logger.info('⚠️ restoreSession: Is Anonymous =', principal.isAnonymous());
     }
 
     return isAuthenticated;
@@ -522,7 +530,7 @@ class ICPService {
     SessionManager.getInstance().clearSession();
 
     // An email login earlier in this tab leaves its key behind as the
-    // "external identity", which initAuth and getUserPrincipal trust ahead
+    // "external identity", which restoreSession and getUserPrincipal trust ahead
     // of Internet Identity. Drop it so this login's principal is the one used.
     this.isExternalIdentitySet = false;
     this.externalIdentity = null;
@@ -531,7 +539,7 @@ class ICPService {
 
     if (!this.authClient) {
       logger.info('🔐 login: Creating AuthClient...');
-      await this.initAuth();
+      await this.restoreSession();
     }
 
     logger.info('🔐 login: Opening Internet Identity popup...');
@@ -557,7 +565,7 @@ class ICPService {
     this.agent = new HttpAgent({ identity, host: HOST });
     logger.info('✅ login: HttpAgent created with authenticated identity');
 
-    await this.initialize();
+    await this.ensureActors();
     logger.info('✅ login: Actors initialized with authenticated agent');
 
     // SECURITY: Fetch CSRF token from backend after successful authentication
@@ -596,7 +604,7 @@ class ICPService {
     this.authClient = null;
     this._documentStorageActor = null;
     this.myProfileCache = null;
-    await this.initialize();
+    await this.ensureActors();
     logger.info('🚪 logout: Reinitialized with anonymous agent');
   }
 
@@ -613,7 +621,7 @@ class ICPService {
         return true;
       }
       if (!this.authClient) {
-        await this.initAuth();
+        await this.restoreSession();
       }
       return await this.authClient!.isAuthenticated();
     } catch (error) {
@@ -631,7 +639,7 @@ class ICPService {
       return this.externalIdentity.getPrincipal().toText();
     }
     if (!this.authClient) {
-      await this.initAuth();
+      await this.restoreSession();
     }
     const identity = await this.authClient!.getIdentity();
     return identity.getPrincipal().toString();
@@ -649,7 +657,7 @@ class ICPService {
     }
 
     if (!this.authClient) {
-      await this.initAuth();
+      await this.restoreSession();
     }
 
     // v7: load storage first, then read isAuthenticated
@@ -766,7 +774,7 @@ class ICPService {
     status: string;
     moduleHash: string | null;
   } | null> {
-    await this.initAuth();
+    await this.restoreSession();
     try {
       const mgmt = this.getManagementCanisterActor();
       const result = await mgmt.canister_status({ canister_id: Principal.fromText(canisterId) });
@@ -800,7 +808,7 @@ class ICPService {
       controllers?: string[];
     }
   ): Promise<void> {
-    await this.initAuth();
+    await this.restoreSession();
     const cacheKey = this.generateSubmissionCacheKey('updateCanisterSettings', {
       canisterId,
       freezingThreshold: settings.freezingThreshold,
@@ -850,7 +858,7 @@ class ICPService {
    */
   async fetchAndStoreCsrfToken(): Promise<void> {
     if (!this.userManagementActor) {
-      await this.initialize();
+      await this.ensureActors();
     }
 
     // Retry logic for CSRF token fetch (canister calls can be flaky immediately after login)
@@ -999,7 +1007,7 @@ class ICPService {
   async getAllCanisterCycles(): Promise<{
     [key: string]: { cycles: bigint; canisterId: string; error?: string };
   }> {
-    await this.initialize();
+    await this.ensureActors();
 
     const results: { [key: string]: { cycles: bigint; canisterId: string; error?: string } } = {};
 
@@ -1070,7 +1078,7 @@ class ICPService {
     propertyType: string;
     description: string;
   }) {
-    if (!this.propertyRegistryActor) await this.initialize();
+    if (!this.propertyRegistryActor) await this.ensureActors();
 
     const propertyId = await this.prActor.registerProperty(
       data.address,
@@ -1088,7 +1096,7 @@ class ICPService {
    */
   async getProperty(id: number) {
     return wrapReadCall(async () => {
-      if (!this.propertyRegistryActor) await this.initialize();
+      if (!this.propertyRegistryActor) await this.ensureActors();
 
       const result = await this.prActor.getProperty(BigInt(id));
       return result[0] || null; // Handle Option type
@@ -1100,7 +1108,7 @@ class ICPService {
    */
   async getAllProperties() {
     return wrapReadCall(async () => {
-      if (!this.propertyRegistryActor) await this.initialize();
+      if (!this.propertyRegistryActor) await this.ensureActors();
 
       const properties = await this.prActor.getAllProperties();
       return properties.map((p) => ({
@@ -1130,7 +1138,7 @@ class ICPService {
    */
   async attestProperty(id: number) {
     return wrapWriteCall(async () => {
-      if (!this.propertyRegistryActor) await this.initialize();
+      if (!this.propertyRegistryActor) await this.ensureActors();
 
       const success = await this.prActor.attestProperty(BigInt(id));
       return { success };
@@ -1142,7 +1150,7 @@ class ICPService {
    */
   async transferProperty(propertyId: number, newOwnerPrincipal: string) {
     return wrapWriteCall(async () => {
-      if (!this.propertyRegistryActor) await this.initialize();
+      if (!this.propertyRegistryActor) await this.ensureActors();
 
       const success = await this.prActor.transferOwnership(
         BigInt(propertyId),
@@ -1161,7 +1169,7 @@ class ICPService {
   async registerUser(data: { name: string; email: string; mobile: string; userType: string }) {
     // CRITICAL: Ensure we have an authenticated agent, not anonymous
     if (!this.userManagementActor) {
-      await this.initAuth(); // Use initAuth, not initialize
+      await this.restoreSession();
     }
 
     // NOTE: CSRF token is NOT used for registerUser because:
@@ -1188,7 +1196,7 @@ class ICPService {
    * via getUserProfile pre-check — registerUser overwrites blindly, so this
    * guard prevents clobbering an established profile.
    *
-   * Caller MUST have invoked setIdentity() (Supabase) or initAuth() (II)
+   * Caller MUST have invoked setIdentity() (Supabase) or restoreSession() (II)
    * first, so msg.caller resolves to the user's principal.
    */
   async ensureUserProfileOnChain(meta: {
@@ -1240,7 +1248,7 @@ class ICPService {
 
     if (!this.userManagementActor) {
       logger.info('👤 getMyProfile: Initializing actors...');
-      await this.initialize();
+      await this.ensureActors();
     }
 
     // CRITICAL: Verify agent principal matches session principal
@@ -1255,7 +1263,7 @@ class ICPService {
         logger.info('⚠️ getMyProfile: Agent is anonymous but principal is stored - checking session...');
         try {
           // Try to restore session via Internet Identity
-          const isAuthenticated = await this.initAuth();
+          const isAuthenticated = await this.restoreSession();
 
           // If session could not be restored (expired/timeout), clear auth and return null
           if (!isAuthenticated) {
@@ -1269,7 +1277,7 @@ class ICPService {
           }
 
           // Session was restored - reinitialize actors with authenticated agent
-          await this.initialize();
+          await this.ensureActors();
 
           // Re-check after restoration
           const restoredPrincipal = await this.agent!.getPrincipal();
@@ -1363,7 +1371,7 @@ class ICPService {
 
     if (!this.userManagementActor) {
       logger.info('👤 getMyProfileFresh: Initializing actors...');
-      await this.initialize();
+      await this.ensureActors();
     }
 
     logger.info('👤 getMyProfileFresh: Calling userManagementActor.getMyProfileUpdate()...');
@@ -1398,7 +1406,7 @@ class ICPService {
    * Get all principals linked to the current caller
    */
   async getMyLinkedPrincipals(): Promise<string[]> {
-    if (!this.userManagementActor) await this.initialize();
+    if (!this.userManagementActor) await this.ensureActors();
     return wrapReadCall(async () => {
       try {
         const principals = await this.umActor.getMyLinkedPrincipals();
@@ -1415,7 +1423,7 @@ class ICPService {
    * Rate limited via wrapReadCall
    */
   async getAllUsers() {
-    if (!this.userManagementActor) await this.initialize();
+    if (!this.userManagementActor) await this.ensureActors();
 
     return wrapReadCall(async () => {
       try {
@@ -1453,7 +1461,7 @@ class ICPService {
    * Get user profile by principal ID
    */
   async getUserProfile(principalId: string) {
-    if (!this.userManagementActor) await this.initialize();
+    if (!this.userManagementActor) await this.ensureActors();
 
     try {
       const { Principal } = await import('@propxchain/core-client');
@@ -1513,7 +1521,7 @@ class ICPService {
 
     // Wrap with rate limiting and retry logic
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       // Get the current agent's principal to use as seller (or use provided seller)
       const sellerPrincipal = data.seller
@@ -1571,7 +1579,7 @@ class ICPService {
 
     // Wrap with rate limiting and retry logic
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       const success = await this.txActor.updateTransactionStatus(
         BigInt(transactionId),
@@ -1587,7 +1595,7 @@ class ICPService {
    */
   async getTransaction(id: number | string) {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       // Convert to string format if it's a number (e.g., 5 -> "TX-5")
       const txId = typeof id === 'string' ? id : `TX-${id}`;
@@ -1604,7 +1612,7 @@ class ICPService {
    */
   async getDelegates(transactionId: string): Promise<Array<[string, string]>> {
     try {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       return delegatePairsOf(await this.txActor.getDelegates(transactionId));
     } catch (err) {
       logger.warn('[ICP] getDelegates failed:', err);
@@ -1620,7 +1628,7 @@ class ICPService {
    */
   async getNextStep(transactionId: string) {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       return this.txActor.getNextStep(transactionId);
     }, { cacheKey: callerKey('getNextStep', transactionId) });
   }
@@ -1635,7 +1643,7 @@ class ICPService {
    */
   async updateTitleNumber(transactionId: string, newTitleNumber: string): Promise<{ ok: string } | { err: string }> {
     return wrapWriteCall(async () => {
-      await this.initAuth();
+      await this.restoreSession();
       return this.txActor.updateTitleNumber(transactionId, newTitleNumber);
     });
   }
@@ -1660,7 +1668,7 @@ class ICPService {
     responseHash: string,
   ): Promise<{ ok: null } | { err: string }> {
     return wrapWriteCall(async () => {
-      await this.initAuth();
+      await this.restoreSession();
       // Guard the canary gap: if the published core-client IDL predates the
       // method, the actor proxy won't expose it. The canister's
       // onDocumentRegistered path still records the milestone when the
@@ -1676,7 +1684,7 @@ class ICPService {
    * Store listing data (property listing JSON) on-chain for a transaction.
    */
   async setListingData(transactionId: string, listing: Record<string, unknown>): Promise<void> {
-    await this.initAuth();
+    await this.restoreSession();
     const json = JSON.stringify(listing);
     logger.warn(`[RM] setListingData: txId=${transactionId}, payload=${json.length} bytes`);
     try {
@@ -1701,7 +1709,7 @@ class ICPService {
    */
   async getListingData(transactionId: string): Promise<Record<string, unknown> | null> {
     return wrapReadCall(async () => {
-      await this.initAuth();
+      await this.restoreSession();
       const result = await this.txActor.getListingData(transactionId);
       if (result && result.length > 0 && result[0]) {
         return JSON.parse(result[0]) as Record<string, unknown>;
@@ -1714,8 +1722,8 @@ class ICPService {
    * Store flow state (completed stages + provider selections) on-chain.
    */
   async setFlowState(transactionId: string, state: { completedStages: Record<string, number>; providerSelections: Record<string, unknown> }): Promise<void> {
-    await this.initAuth();
-    if (!this.transactionManagerActor) await this.initialize();
+    await this.restoreSession();
+    if (!this.transactionManagerActor) await this.ensureActors();
     const json = JSON.stringify(state);
     // Throws on failure so the caller can retry and tell the user the stage
     // was saved locally but not on-chain. Swallowing it hid every failure.
@@ -1735,8 +1743,8 @@ class ICPService {
    */
   async getFlowState(transactionId: string): Promise<{ completedStages: Record<string, number>; providerSelections: Record<string, unknown> } | null> {
     return wrapReadCall(async () => {
-      await this.initAuth();
-      if (!this.transactionManagerActor) await this.initialize();
+      await this.restoreSession();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.getFlowState(transactionId);
       if (result && result.length > 0 && result[0]) {
         return JSON.parse(result[0]) as { completedStages: Record<string, number>; providerSelections: Record<string, unknown> };
@@ -1753,8 +1761,8 @@ class ICPService {
     // Ensure the actor is bound to the authenticated identity. Without this,
     // an anonymous actor (created on first page load) leaks past login and
     // the admin call is treated as anonymous → empty list.
-    await this.initAuth();
-    if (!this.transactionManagerActor) await this.initialize();
+    await this.restoreSession();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     // Initialize debounced version on first call. Captured in a local so it
     // narrows to non-null for the invocation below.
@@ -1797,7 +1805,7 @@ class ICPService {
    * don't reach into ICPService internals.
    */
   async getTransactionInsights(transactionId: string): Promise<unknown> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
     // Deliberately not in the Candid interface: this method is optional on the
     // deployed canister, hence the `?.` chain and the documented undefined
     // fallback above. The cast states that intent — it is a capability probe,
@@ -1915,7 +1923,7 @@ class ICPService {
     sellerSolicitorSignature: string
   ): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.recordContractExchange(
@@ -1949,7 +1957,7 @@ class ICPService {
     signingRole: 'buyer' | 'seller'
   ): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.recordPartySignature(
@@ -1982,7 +1990,7 @@ class ICPService {
     completionStatementHash: string
   ): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         logger.info('🚀 Initiating blockchain completion for transaction:', transactionId);
@@ -2012,7 +2020,7 @@ class ICPService {
   // as txActor. A separate actor because the published core-client IDL does
   // not carry them yet (see completionStatus.ts).
   private async completionActor(): Promise<CompletionActor> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
     return Actor.createActor<CompletionActor>(completionIdlFactory, {
       agent: this.requireActor(this.agent, 'agent'),
       canisterId: CANISTER_IDS.transaction_manager,
@@ -2040,7 +2048,7 @@ class ICPService {
    */
   async getDepositSent(transactionId: string): Promise<DepositSent | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       return fromCandidDepositSent(await this.txActor.getDepositSent(transactionId));
     }, { cacheKey: callerKey('getDepositSent', transactionId) });
   }
@@ -2052,7 +2060,7 @@ class ICPService {
    */
   async getRegistrationStatus(transactionId: string): Promise<RegistrationStatus | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       return fromCandidRegistrationStatus(await this.txActor.getRegistrationStatus(transactionId));
     }, { cacheKey: callerKey('getRegistrationStatus', transactionId) });
   }
@@ -2085,7 +2093,7 @@ class ICPService {
     buyerPrincipal: string
   ): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         logger.info('🔗 Assigning buyer to transaction');
@@ -2115,7 +2123,7 @@ class ICPService {
    */
   async getTransactionByTextId(id: string) {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.getTransaction(id);
@@ -2209,7 +2217,7 @@ class ICPService {
       // Ensure actors are initialized
       await this.ensureDocumentStorageActor();
       if (!this._documentVerificationActor) {
-        await this.initialize();
+        await this.ensureActors();
       }
 
       // Generate SHA-256 hash (file stays local)
@@ -2374,7 +2382,7 @@ class ICPService {
    */
   async getPropertyDocuments(propertyId: number) {
     return wrapReadCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
 
       const documents = await this.dvActor.fetchPropertyDocuments(
         BigInt(propertyId)
@@ -2407,7 +2415,7 @@ class ICPService {
    */
   async verifyDocument(documentId: number) {
     return wrapWriteCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
 
       const success = await this.dvActor.verifyDocument(
         BigInt(documentId)
@@ -2423,7 +2431,7 @@ class ICPService {
    */
   async verifyDocumentWithHash(documentId: number, notes?: string) {
     return wrapWriteCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
 
       const result = await this.dvActor.verifyDocumentWithHash(
         BigInt(documentId),
@@ -2439,7 +2447,7 @@ class ICPService {
    */
   async getDocumentVerifications(documentId: number) {
     return wrapReadCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
 
       const verifications = await this.dvActor.fetchDocumentVerifications(
         BigInt(documentId)
@@ -2454,7 +2462,7 @@ class ICPService {
    */
   async getUnverifiedDocuments(propertyId: number) {
     return wrapReadCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
 
       const documents = await this.dvActor.fetchUnverifiedDocuments(
         BigInt(propertyId)
@@ -2645,7 +2653,7 @@ class ICPService {
    */
   async deleteVerificationDocument(documentId: number): Promise<boolean> {
     return wrapWriteCall(async () => {
-      if (!this.documentVerificationActor) await this.initialize();
+      if (!this.documentVerificationActor) await this.ensureActors();
 
       try {
         const result = await this.dvActor.deleteDocument(BigInt(documentId));
@@ -2698,7 +2706,7 @@ class ICPService {
    */
   async getInviteCode(transactionId: string): Promise<string | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.getTransaction(transactionId);
@@ -2729,7 +2737,7 @@ class ICPService {
    */
   async joinTransactionByInviteCode(inviteCode: string): Promise<any> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       // Validate invite code format (TX-XXXX-XXXX)
       const regex = /^TX-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -2791,7 +2799,7 @@ class ICPService {
    */
   async joinTransactionByInviteCodeAsBuyer(inviteCode: string): Promise<any> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       const regex = /^TX-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
       if (!regex.test(inviteCode.toUpperCase())) {
@@ -2849,8 +2857,8 @@ class ICPService {
   async getMyTransactions(): Promise<any[]> {
     // Bind the actor to the authenticated identity first — an anonymous actor
     // would make the canister filter by the anonymous principal → empty list.
-    await this.initAuth();
-    if (!this.transactionManagerActor) await this.initialize();
+    await this.restoreSession();
+    if (!this.transactionManagerActor) await this.ensureActors();
     return wrapReadCall(async () => {
       try {
         const transactions = await this.txActor.getMyTransactions();
@@ -2917,7 +2925,7 @@ class ICPService {
    */
   async getTransactionByInviteCode(inviteCode: string): Promise<any> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       // Validate invite code format (TX-XXXX-XXXX) - case insensitive
       const regex = /^TX-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
@@ -2975,7 +2983,7 @@ class ICPService {
    */
   async revokeBuyer(transactionId: string, buyerPrincipal: string): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.revokeBuyer(
@@ -3003,7 +3011,7 @@ class ICPService {
     return wrapWriteCall(async () => {
       try {
         if (!this.transactionManagerActor) {
-          await this.initialize();
+          await this.ensureActors();
         }
 
         const result = await this.txActor.deleteTransaction(transactionId);
@@ -3031,7 +3039,7 @@ class ICPService {
     return wrapWriteCall(async () => {
       try {
         if (!this.transactionManagerActor) {
-          await this.initialize();
+          await this.ensureActors();
         }
 
         const result = await this.txActor.adminForceDeleteTransaction(transactionId);
@@ -3057,7 +3065,7 @@ class ICPService {
     return wrapReadCall(async () => {
       try {
         if (!this.transactionManagerActor) {
-          await this.initialize();
+          await this.ensureActors();
         }
 
         return await this.txActor.doesTransactionExist(transactionId);
@@ -3089,7 +3097,7 @@ class ICPService {
    */
   async getEmailNotifications(): Promise<any[]> {
     return wrapReadCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
 
       try {
         const notifications = await this.esActor.getAllNotifications();
@@ -3122,7 +3130,7 @@ class ICPService {
    */
   async getUnprocessedEmailCount(): Promise<number> {
     return wrapReadCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
 
       try {
         const count = await this.esActor.getUnprocessedCount();
@@ -3139,7 +3147,7 @@ class ICPService {
    */
   async markEmailAsProcessed(id: number): Promise<boolean> {
     return wrapWriteCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
 
       try {
         const success = await this.esActor.markAsProcessed(BigInt(id));
@@ -3157,7 +3165,7 @@ class ICPService {
    */
   async getFormattedEmail(id: number): Promise<string | null> {
     return wrapReadCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
 
       try {
         const result = await this.esActor.formatNotificationAsEmail(BigInt(id));
@@ -3191,7 +3199,7 @@ class ICPService {
     totalCostSaved: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
 
       try {
         const metrics = await this.lmActor.getGlobalBlockchainStats();
@@ -3219,7 +3227,7 @@ class ICPService {
    */
   async getMyLedger(): Promise<any[]> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
 
       try {
         const entries = await this.lmActor.getMyLedger();
@@ -3266,7 +3274,7 @@ class ICPService {
     teamMemberCount: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
 
       try {
         const ledger = await this.lmActor.getCompanyLedger(companyAccountId);
@@ -3302,7 +3310,7 @@ class ICPService {
     totalCostSaved: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
 
       try {
         const metrics = await this.lmActor.getBlockchainEfficiencyMetrics(accountId);
@@ -3337,7 +3345,7 @@ class ICPService {
     totalCostSavings: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
 
       try {
         const analytics = await this.lmActor.getLedgerAnalytics(accountId, period);
@@ -3364,7 +3372,7 @@ class ICPService {
    */
   async getTransactionProgress(transactionId: string | number): Promise<any | null> {
     return wrapReadCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const result = await this.umActor.getTransactionProgress(String(transactionId));
@@ -3411,7 +3419,7 @@ class ICPService {
   // never running at all. Both ends now pass the id through as the string it is.
   async getTransactionMembers(transactionId: string | number): Promise<any[]> {
     return wrapReadCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const result = await this.umActor.getTransactionMembers(String(transactionId));
@@ -3446,7 +3454,7 @@ class ICPService {
    */
   async updateMemberDocuments(transactionId: number | string, documentName: string): Promise<boolean> {
     return wrapWriteCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const success = await this.umActor.updateMemberDocuments(
@@ -3473,7 +3481,7 @@ class ICPService {
     documentsToRemove: string[]
   ): Promise<boolean> {
     return wrapWriteCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const success = await this.umActor.updateTransactionMemberRequiredDocs(
@@ -3526,7 +3534,7 @@ class ICPService {
     read: boolean;
   }>> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const notifications = await this.txActor.getMyNotifications();
@@ -3553,7 +3561,7 @@ class ICPService {
    */
   async getUnreadNotificationCount(): Promise<number> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const count = await this.txActor.getUnreadNotificationCount();
@@ -3570,7 +3578,7 @@ class ICPService {
    */
   async markNotificationRead(notificationId: number): Promise<boolean> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.markNotificationRead(BigInt(notificationId));
@@ -3587,7 +3595,7 @@ class ICPService {
    */
   async markAllNotificationsRead(): Promise<number> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const count = await this.txActor.markAllNotificationsRead();
@@ -3614,7 +3622,7 @@ class ICPService {
     read: boolean;
   }>> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
 
       try {
         const result = await this.txActor.getTransactionNotifications(transactionId);
@@ -3646,7 +3654,7 @@ class ICPService {
    */
   async verifyEmail(token: string): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const result = await this.umActor.verifyEmail(token, await this.userManagementCsrfToken());
@@ -3667,7 +3675,7 @@ class ICPService {
    */
   async resendVerificationEmail(): Promise<{ success: boolean; message: string }> {
     return wrapWriteCall(async () => {
-      if (!this.userManagementActor) await this.initialize();
+      if (!this.userManagementActor) await this.ensureActors();
 
       try {
         const result = await this.umActor.resendVerificationEmail(await this.userManagementCsrfToken());
@@ -3710,7 +3718,7 @@ class ICPService {
       const bootstrapPromise = (async () => {
         try {
           if (!this.userManagementActor) {
-            await this.initialize();
+            await this.ensureActors();
           }
 
           const result = await this.umActor.bootstrapAdmin(name, email);
@@ -3802,7 +3810,7 @@ class ICPService {
     role: string,
     isPrimary: boolean
   ): Promise<import('../types/multiParty.types').TransactionParty> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const result = await wrapWriteCall<CandidResult<unknown>>(() =>
       this.txActor.addParty(transactionId, name, email, role, isPrimary)
@@ -3822,7 +3830,7 @@ class ICPService {
    * @param partyPrincipal The principal of the party to remove
    */
   async removeParty(transactionId: string, partyPrincipal: string): Promise<void> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const principal = Principal.fromText(partyPrincipal);
     const result = await wrapWriteCall<CandidResult<unknown>>(() =>
@@ -3847,7 +3855,7 @@ class ICPService {
    * generic-leave case).
    */
   async leaveTransaction(transactionId: string): Promise<string> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const result = await wrapWriteCall<CandidResult<string>>(() =>
       this.txActor.leaveTransaction(transactionId)
@@ -3870,7 +3878,7 @@ class ICPService {
     partyPrincipal: string,
     docType: 'proof_of_identity' | 'proof_of_address'
   ): Promise<import('../types/multiParty.types').TransactionParty> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const principal = Principal.fromText(partyPrincipal);
     const result = await wrapWriteCall<CandidResult<unknown>>(() =>
@@ -3891,7 +3899,7 @@ class ICPService {
   async getPartyProgress(
     transactionId: string
   ): Promise<import('../types/multiParty.types').TransactionPartyProgress> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const result = await wrapReadCall<CandidResult<PartyProgressRaw>>(() =>
       this.txActor.getPartyProgress(transactionId)
@@ -3931,7 +3939,7 @@ class ICPService {
     buyers: import('../types/multiParty.types').TransactionParty[];
     sellers: import('../types/multiParty.types').TransactionParty[];
   }> {
-    if (!this.transactionManagerActor) await this.initialize();
+    if (!this.transactionManagerActor) await this.ensureActors();
 
     const result = await wrapReadCall<CandidResult<{ buyers?: unknown[]; sellers?: unknown[] }>>(() =>
       this.txActor.getTransactionParties(transactionId)
@@ -3959,7 +3967,7 @@ class ICPService {
     environment: { sandbox: null } | { production: null };
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         // Candid `opt` — indexing a `[] | [T]` yields `T | undefined`, so
         // normalise the empty case to null to match the declared return.
@@ -3974,7 +3982,7 @@ class ICPService {
 
   async getPendingLRSubmissions(companyId: string): Promise<unknown[]> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         return await this.lriActor.get_all_pending_land_registry_submissions(companyId);
       } catch (error) {
@@ -3992,7 +4000,7 @@ class ICPService {
     failed: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         return await this.lriActor.get_land_registry_stats(companyId, period);
       } catch (error) {
@@ -4004,7 +4012,7 @@ class ICPService {
 
   async validateLandRegistryConnection(): Promise<{ ok: boolean } | { err: string }> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         return await this.lriActor.validate_land_registry_connection();
       } catch (error) {
@@ -4016,7 +4024,7 @@ class ICPService {
 
   async checkLandRegistryTransactionStatus(transactionId: string): Promise<unknown | null> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         const result = await this.lriActor.check_land_registry_status(transactionId);
         return result[0] ?? null;
@@ -4029,7 +4037,7 @@ class ICPService {
 
   async getAllLandRegistryTransactions(): Promise<Array<[string, unknown]>> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         return await this.lriActor.get_all_transactions();
       } catch (error) {
@@ -4047,7 +4055,7 @@ class ICPService {
 
   async getCredentialStatus(): Promise<{ status: string; lastChecked: bigint } | null> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         const s = await this.lriActor.getCredentialStatus();
         return {
@@ -4069,7 +4077,7 @@ class ICPService {
     Array<{ endpoint: string; callsToday: number; callsThisHour: number; resetTime: bigint }>
   > {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         const pairs = await this.lriActor.getRateLimitStatus();
         return pairs.map(([endpoint, info]) => ({
@@ -4087,7 +4095,7 @@ class ICPService {
 
   async getNotificationPollingStatus(): Promise<unknown | null> {
     return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.initialize();
+      if (!this.landRegistryIntegrationActor) await this.ensureActors();
       try {
         return await this.lriActor.getNotificationPollingStatus();
       } catch (error) {
@@ -4101,7 +4109,7 @@ class ICPService {
 
   async getOutstandingRequisitions(): Promise<Array<[string, { requisitionId: string; description: string; isResolved: boolean; category: string; raisedAt: bigint }]>> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       try {
         return await this.txActor.getOutstandingRequisitions();
       } catch (error) {
@@ -4113,7 +4121,7 @@ class ICPService {
 
   async getExpiringSearches(withinDays: number): Promise<unknown[]> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       try {
         return await this.txActor.getExpiringSearches(BigInt(withinDays));
       } catch (error) {
@@ -4127,7 +4135,7 @@ class ICPService {
 
   async getDailyLRSpend(): Promise<number | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
       try {
         // Returns a bare `nat`, not a Result. The old `'ok' in result` threw
         // ("Cannot use 'in' operator to search for 'ok' in 0") straight into the
@@ -4142,7 +4150,7 @@ class ICPService {
 
   async getMonthlyLRSpend(): Promise<number | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
       try {
         // Bare `nat`, not a Result — same latent bug as getDailyLRSpend.
         return Number(await this.lmActor.getMonthlyLRSpend());
@@ -4159,7 +4167,7 @@ class ICPService {
     canAfford: boolean;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
       try {
         // Returns BudgetStatus directly, not a Result — the old `'ok' in result`
         // was always false, so this method always resolved to null and the admin
@@ -4182,7 +4190,7 @@ class ICPService {
 
   async getLRCostsForTransaction(transactionId: string): Promise<Record<string, number> | null> {
     return wrapReadCall(async () => {
-      if (!this.ledgerManagerActor) await this.initialize();
+      if (!this.ledgerManagerActor) await this.ensureActors();
       try {
         // Returns a vec of cost entries, not a Result — `'ok' in result` was
         // always false on an array, so this always resolved to null. Aggregated
@@ -4204,7 +4212,7 @@ class ICPService {
 
   async getUnprocessedNotifications(): Promise<unknown[]> {
     return wrapReadCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
       try {
         return await this.esActor.getUnprocessedNotifications();
       } catch (error) {
@@ -4216,7 +4224,7 @@ class ICPService {
 
   async getLandRegistryNotifications(transactionId: string): Promise<unknown[]> {
     return wrapReadCall(async () => {
-      if (!this.emailServiceActor) await this.initialize();
+      if (!this.emailServiceActor) await this.ensureActors();
       try {
         return await this.esActor.getLandRegistryNotifications(transactionId);
       } catch (error) {
@@ -4258,7 +4266,7 @@ class ICPService {
     failed: number;
   } | null> {
     return wrapReadCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
       try {
         const stats = await this.dvActor.getStats();
         // The canister exposes totalDocuments / verifiedDocuments / totalVerifications
@@ -4283,7 +4291,7 @@ class ICPService {
 
   async getVerificationAuditLogs(): Promise<unknown[]> {
     return wrapReadCall(async () => {
-      if (!this._documentVerificationActor) await this.initialize();
+      if (!this._documentVerificationActor) await this.ensureActors();
       try {
         return await this.dvActor.getAuditLogs();
       } catch (error) {
@@ -4301,7 +4309,7 @@ class ICPService {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     solicitorRecord: any
   ): Promise<{ ok: null } | { err: string }> {
-    await this.initialize();
+    await this.ensureActors();
     return this.txActor.assignSolicitorRecord(transactionId, solicitorRecord);
   }
 
@@ -4313,7 +4321,7 @@ class ICPService {
     newStatus: any,
     evidenceDocId: [] | [string]
   ): Promise<{ ok: null } | { err: string }> {
-    await this.initialize();
+    await this.ensureActors();
     return this.txActor.updateSolicitorTaskStatus(
       transactionId,
       taskType,
@@ -4326,7 +4334,7 @@ class ICPService {
     transactionId: string,
     side: { buyer: null } | { seller: null }
   ): Promise<{ ok: null } | { err: string }> {
-    await this.initialize();
+    await this.ensureActors();
     return this.txActor.removeSolicitor(transactionId, side);
   }
 
@@ -4334,7 +4342,7 @@ class ICPService {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     { ok: { buyerSolicitor: [] | [any]; sellerSolicitor: [] | [any] } } | { err: string }
   > {
-    await this.initialize();
+    await this.ensureActors();
     return this.txActor.getSolicitorStatus(transactionId);
   }
 
@@ -4343,7 +4351,7 @@ class ICPService {
     side: { buyer: null } | { seller: null },
     verified: boolean
   ): Promise<{ ok: null } | { err: string }> {
-    await this.initialize();
+    await this.ensureActors();
     return this.txActor.updateSolicitorVerification(transactionId, side, verified);
   }
 
@@ -4358,7 +4366,7 @@ class ICPService {
     data: import('../types/ta6.types').TA6PropertyInformation
   ): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.updateTA6(txId, toCandidTA6(data));
       if ('err' in result) throw new Error(result.err);
     });
@@ -4372,7 +4380,7 @@ class ICPService {
     txId: string
   ): Promise<import('../types/ta6.types').TA6PropertyInformation | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.getTA6(txId);
       if ('err' in result) throw new Error(result.err);
       if (result.ok.length === 0 || result.ok[0] == null) return null;
@@ -4386,7 +4394,7 @@ class ICPService {
    */
   async runCrossReference(txId: string): Promise<number> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.runCrossReference(txId);
       if ('err' in result) throw new Error(result.err);
       return Number(result.ok);
@@ -4399,7 +4407,7 @@ class ICPService {
    */
   async getAnomalies(txId: string): Promise<TA6Anomaly[]> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.getAnomalies(txId);
       if ('err' in result) throw new Error(result.err);
       return (result.ok as CandidAnomaly[]).map(fromCandidAnomaly);
@@ -4411,7 +4419,7 @@ class ICPService {
    */
   async acknowledgeTA6Wording(txId: string): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.acknowledgeTA6Wording(txId);
       if ('err' in result) throw new Error(result.err);
     });
@@ -4423,7 +4431,7 @@ class ICPService {
    */
   async hasAcknowledgedTA6Wording(txId: string): Promise<boolean> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       return Boolean(await this.txActor.hasAcknowledgedTA6Wording(txId));
     });
   }
@@ -4436,7 +4444,7 @@ class ICPService {
     data: import('../types/ta10.types').TA10FittingsAndContents
   ): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const candid = {
         rooms: data.rooms.map((room) => ({
           roomName: room.roomName,
@@ -4473,7 +4481,7 @@ class ICPService {
     txId: string
   ): Promise<import('../types/ta10.types').TA10FittingsAndContents | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.getTA10(txId);
       if ('err' in result) throw new Error(result.err);
       if (result.ok.length === 0 || result.ok[0] == null) return null;
@@ -4511,7 +4519,7 @@ class ICPService {
     data: import('../types/ta7.types').TA7LeaseholdInformation
   ): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const candid = {
         leaseTermYears: BigInt(data.leaseTermYears),
         leaseStartDate: data.leaseStartDate,
@@ -4547,7 +4555,7 @@ class ICPService {
     txId: string
   ): Promise<import('../types/ta7.types').TA7LeaseholdInformation | null> {
     return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.getTA7(txId);
       if ('err' in result) throw new Error(result.err);
       if (result.ok.length === 0 || result.ok[0] == null) return null;
@@ -4587,7 +4595,7 @@ class ICPService {
     fileName: string
   ): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.recordFormUpload(txId, formType, fileHash, fileName);
       if ('err' in result) throw new Error(result.err);
     });
@@ -4605,7 +4613,7 @@ class ICPService {
     sourceFileHash: string
   ): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.recordDocumentFact(txId, factKey, value, sourceFileHash);
       if ('err' in result) throw new Error(result.err);
     });
@@ -4618,7 +4626,7 @@ class ICPService {
    */
   async unrecordFormUpload(txId: string, formType: 'ta6' | 'ta10' | 'ta7'): Promise<void> {
     return wrapWriteCall(async () => {
-      if (!this.transactionManagerActor) await this.initialize();
+      if (!this.transactionManagerActor) await this.ensureActors();
       const result = await this.txActor.unrecordFormUpload(txId, formType);
       if ('err' in result) throw new Error(result.err);
     });

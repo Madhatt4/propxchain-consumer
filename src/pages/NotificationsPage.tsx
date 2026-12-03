@@ -76,7 +76,7 @@ const NotificationsPage: React.FC = () => {
       }
 
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         const profile = await icpService.getMyProfile();
         setUser(profile);
         const notifs = await icpService.getMyNotifications();

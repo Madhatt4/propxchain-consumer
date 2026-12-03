@@ -182,8 +182,7 @@ function App() {
         // Initialize auth store (handles both Supabase + II session restore)
         await useAuthStore.getState().initialize();
 
-        // Initialize ICP service (anonymous agent for public reads)
-        await icpService.initialize();
+        await icpService.ensureActors();
       } catch (err) {
         logger.error('Failed to initialize app:', err);
       }

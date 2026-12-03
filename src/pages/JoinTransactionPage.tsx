@@ -24,7 +24,7 @@ import { normaliseInviteCode } from '@/utils/inviteCode';
 async function sellerInviteTransactionId(code: string): Promise<string | null> {
   try {
     const { icpService } = await import('../services/icp.service');
-    await icpService.initialize();
+    await icpService.ensureActors();
     const tx = (await icpService.getTransactionByInviteCode(normaliseInviteCode(code) ?? code)) as { id?: unknown } | null;
     return tx && tx.id !== undefined && tx.id !== null ? String(tx.id) : null;
   } catch (err) {

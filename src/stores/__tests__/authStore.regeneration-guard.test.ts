@@ -53,7 +53,7 @@ vi.mock('../../services/icp.service', () => ({
     setIdentity: vi.fn(),
     ensureUserProfileOnChain: vi.fn(),
     getMyProfile: vi.fn().mockResolvedValue(null),
-    initialize: vi.fn(),
+    ensureActors: vi.fn(),
   },
 }));
 

@@ -34,7 +34,7 @@ const mockUnrecord = vi.fn();
 
 vi.mock('../icp.service', () => ({
   icpService: {
-    initialize: async () => undefined,
+    ensureActors: async () => undefined,
     ensureDocumentStorageActor: async () => undefined,
     getDocumentStorageCsrfToken: async () => 'csrf',
     documentStorageActor: {

@@ -22,7 +22,7 @@ describe('icpService.setFlowState', () => {
   const setFlowState = vi.fn();
 
   beforeEach(() => {
-    vi.spyOn(icpService, 'initAuth').mockResolvedValue(true);
+    vi.spyOn(icpService, 'restoreSession').mockResolvedValue(true);
     setFlowState.mockReset();
     (icpService as unknown as Privates).transactionManagerActor = { setFlowState };
   });

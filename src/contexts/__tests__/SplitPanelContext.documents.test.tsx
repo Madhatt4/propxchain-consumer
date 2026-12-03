@@ -12,7 +12,7 @@ vi.mock('../../services/icp.service', () => ({
     fetchTransactionDocuments: (...a: unknown[]) => fetchTransactionDocuments(...a),
     getDocumentStatus: (...a: unknown[]) => getDocumentStatus(...a),
     getMyTransactions: async (): Promise<unknown[]> => [],
-    initialize: async (): Promise<void> => undefined,
+    ensureActors: async (): Promise<void> => undefined,
   },
 }));
 

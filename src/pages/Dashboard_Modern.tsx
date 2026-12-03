@@ -113,7 +113,7 @@ const DashboardModern: React.FC = () => {
       // Initialize ICP service with authenticated identity
       logger.info('Dashboard: Initializing ICP service with auth...');
       const { icpService } = await import('../services/icp.service');
-      await icpService.initAuth();
+      await icpService.restoreSession();
       logger.info('Dashboard: ICP service authenticated');
 
       // Check if user has a profile
@@ -518,7 +518,7 @@ const DashboardModern: React.FC = () => {
     if (!confirmRevoke) return;
 
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
       const result = await icpService.revokeBuyer(selectedTransaction.id, buyerPrincipal);
 
       if (result) {

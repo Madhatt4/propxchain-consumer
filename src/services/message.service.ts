@@ -185,7 +185,7 @@ class MessageService {
     }
 
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
 
       // Use the authenticated agent so canister calls identify the correct caller
       const authAgent = await icpService.getAuthenticatedAgent();

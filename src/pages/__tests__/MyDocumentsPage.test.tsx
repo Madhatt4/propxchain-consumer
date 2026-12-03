@@ -20,7 +20,7 @@ vi.mock('../../services/vaultDocument.service', () => ({
 }));
 vi.mock('../../services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     getUserPrincipal: vi.fn().mockResolvedValue('principal-abc'),
   },
 }));

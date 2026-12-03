@@ -977,7 +977,7 @@ class HmlrTitleService {
     storageLocation: string;
     messageId: string;
   }): Promise<number> {
-    await icpService.initialize();
+    await icpService.ensureActors();
     await icpService.ensureDocumentStorageActor();
 
     if (!icpService.documentStorageActor) {

@@ -112,7 +112,7 @@ const DashboardPage: React.FC = () => {
     const loadDocs = async (): Promise<void> => {
       try {
         const { icpService } = await import('../services/icp.service');
-        await icpService.initialize();
+        await icpService.ensureActors();
         const docs: TxDocument[] = (await icpService.getDocumentsByTransaction(transactionId)) || [];
         // The list leaves out what this viewer cannot open, such as a title
         // uploaded by their agent, but the progress below must still count it.

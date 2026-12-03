@@ -22,7 +22,7 @@ vi.mock('../../../../lib/supabase', () => ({
 
 vi.mock('../../../../services/icp.service', () => ({
   icpService: {
-    initialize: async () => undefined,
+    ensureActors: async () => undefined,
     ensureDocumentStorageActor: async () => undefined,
     getDocumentStorageCsrfToken: async () => 'csrf',
     documentStorageActor: {

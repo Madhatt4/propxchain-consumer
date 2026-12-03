@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 vi.mock('@/services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     getUserPrincipal: vi.fn().mockResolvedValue('test-principal'),
     entitlementActor: { hasActiveEntitlement: vi.fn() },
   },

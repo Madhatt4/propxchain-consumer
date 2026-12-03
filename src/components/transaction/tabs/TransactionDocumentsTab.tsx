@@ -56,7 +56,7 @@ export function TransactionDocumentsTab({ transactionId }: TransactionTabProps):
     let active = true;
     void (async () => {
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         const p = await icpService.getUserPrincipal();
         // Completion lifecycle first (decision 8): schedule/sweep before we read grants.
         const lifecycle = await applyCompletionLifecycle(transactionId);

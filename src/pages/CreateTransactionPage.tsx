@@ -28,7 +28,7 @@ const CreateTransactionPage: React.FC = () => {
   const principalId = usePrincipalId();
 
   const handleSubmit = async (details: PropertyDetails): Promise<{ transactionId: string; inviteCode: string }> => {
-    const isAuth = await icpService.initAuth();
+    const isAuth = await icpService.restoreSession();
     if (!isAuth) {
       throw new Error('Authentication required. Please log in again.');
     }

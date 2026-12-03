@@ -14,7 +14,7 @@ vi.mock('@/services/vaultDocument.service', () => ({
 
 vi.mock('@/services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn(async () => undefined),
+    ensureActors: vi.fn(async () => undefined),
     getUserPrincipal: vi.fn(async () => 'me-principal'),
   },
 }));

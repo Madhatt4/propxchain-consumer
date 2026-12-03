@@ -17,7 +17,7 @@ export function useMobileTransactions() {
   return useQuery<Transaction[]>({
     queryKey: ['mobile', 'my-transactions'],
     queryFn: async () => {
-      await icpService.initAuth();
+      await icpService.restoreSession();
       return (await icpService.getMyTransactions()) as Transaction[];
     },
     staleTime: 30_000,

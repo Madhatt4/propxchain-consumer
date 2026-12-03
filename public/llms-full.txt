@@ -1732,7 +1732,7 @@ Stamp Duty Land Tax (SDLT) is separate and paid to HMRC, not to PropXchain. Stan
 Centralized canister communication layer. Creates HTTP agent and Actor instances for all canisters.
 ```typescript
 import { icpService } from '@/services/icp.service';
-await icpService.initialize();
+await icpService.ensureActors();
 const profile = await icpService.getMyProfile();
 const transactions = await icpService.getAllTransactions();
 ```

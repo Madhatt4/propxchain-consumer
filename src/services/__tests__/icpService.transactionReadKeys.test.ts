@@ -30,7 +30,7 @@ describe('icpService transaction reads share one call per caller and deal', () =
   beforeEach(() => {
     readConfigs.length = 0;
     useAuthStore.setState({ principalId: 'alice' });
-    vi.spyOn(icpService, 'initAuth').mockResolvedValue(true);
+    vi.spyOn(icpService, 'restoreSession').mockResolvedValue(true);
     internals.transactionManagerActor = actor;
   });
 

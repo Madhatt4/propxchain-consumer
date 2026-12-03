@@ -13,7 +13,7 @@ const mockGetDepositSent = vi.fn();
 const mockGetRegistrationStatus = vi.fn();
 vi.mock('@/services/icp.service', () => ({
   icpService: {
-    initialize: (...a: unknown[]) => mockInitialize(...a),
+    ensureActors: (...a: unknown[]) => mockInitialize(...a),
     getTransactionByTextId: (...a: unknown[]) => mockGetTransaction(...a),
     getDepositSent: (...a: unknown[]) => mockGetDepositSent(...a),
     getRegistrationStatus: (...a: unknown[]) => mockGetRegistrationStatus(...a),

@@ -20,7 +20,7 @@ vi.mock('@propxchain/core-client', async (importOriginal) => {
 
 vi.mock('../icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     getAuthenticatedAgent: (...a: unknown[]) => getAuthenticatedAgent(...a),
   },
 }));

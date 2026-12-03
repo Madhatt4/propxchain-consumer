@@ -227,7 +227,7 @@ export const useAuthStore = create<AuthState>()(
             const principal = identity.getPrincipal();
             const principalId = principal.toText();
 
-            await icpService.initAuth();
+            await icpService.restoreSession();
 
             set({
               authClient,
@@ -443,7 +443,7 @@ export const useAuthStore = create<AuthState>()(
           const principal = identity.getPrincipal();
           const principalId = principal.toText();
 
-          await icpService.initAuth();
+          await icpService.restoreSession();
 
           set({
             isAuthenticated: true,
@@ -529,7 +529,7 @@ export const useAuthStore = create<AuthState>()(
 
       fetchProfile: async () => {
         try {
-          await icpService.initialize();
+          await icpService.ensureActors();
           const profile = await icpService.getMyProfile();
 
           if (profile) {

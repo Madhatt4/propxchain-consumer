@@ -39,7 +39,7 @@ export default function MyDocumentsPage(): JSX.Element {
     let active = true;
     void (async () => {
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         const p = await icpService.getUserPrincipal();
         const docs = await vaultDocumentService.listMyDocuments();
         if (!active) return;
