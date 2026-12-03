@@ -15,13 +15,19 @@ vi.mock('../../services/icp.service', () => ({
   icpService: { logout: () => mockIcpLogout(), initialize: vi.fn() },
 }));
 
-vi.mock('../../services/message.service', () => ({
-  messageService: { reinitialize: () => mockReinitialize() },
-}));
+vi.mock('../../services/message.service', async () => {
+  const { onSignOut } = await import('../signOutRegistry');
+  const messageService = { reinitialize: () => mockReinitialize() };
+  onSignOut('messaging reset', () => messageService.reinitialize());
+  return { messageService };
+});
 
-vi.mock('@/lib/queryClient', () => ({
-  queryClient: { clear: () => mockQueryClear() },
-}));
+vi.mock('@/lib/queryClient', async () => {
+  const { onSignOut } = await import('../signOutRegistry');
+  const queryClient = { clear: () => mockQueryClear() };
+  onSignOut('query cache clear', () => queryClient.clear());
+  return { queryClient };
+});
 
 vi.mock('../../services/supabase.auth.service', () => ({
   supabaseAuthService: { signOut: () => mockSignOut() },
@@ -31,6 +37,8 @@ vi.mock('@/utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
+import '../../services/message.service';
+import '@/lib/queryClient';
 import { useAuthStore } from '../authStore';
 
 describe('authStore.logout resets per-user singletons', () => {
@@ -56,6 +64,15 @@ describe('authStore.logout resets per-user singletons', () => {
 
     expect(mockReinitialize).toHaveBeenCalledTimes(1);
     expect(mockQueryClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('should still clear cached queries when the messaging reset fails', async () => {
+    mockReinitialize.mockRejectedValue(new Error('agent unavailable'));
+
+    await useAuthStore.getState().logout();
+
+    expect(mockQueryClear).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
   it('should still clear local auth state when resetting a service fails', async () => {

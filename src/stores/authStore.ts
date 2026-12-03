@@ -10,6 +10,7 @@ import { supabaseAuthService } from '../services/supabase.auth.service';
 import { removeDevicePushToken } from '../services/devicePushToken.service';
 import { clearDealStorage, rememberSignedInPrincipal } from '@/utils/clearDealStorage';
 import { logger } from '@/utils/logger';
+import { runSignOutHandlers } from './signOutRegistry';
 
 interface UserProfile {
   principal: Principal;
@@ -41,18 +42,7 @@ async function resetPerUserSingletons(): Promise<void> {
   } catch (err) {
     logger.error('Sign-out: ICP service reset failed', err);
   }
-  try {
-    const { messageService } = await import('../services/message.service');
-    await messageService.reinitialize();
-  } catch (err) {
-    logger.error('Sign-out: messaging reset failed', err);
-  }
-  try {
-    const { queryClient } = await import('@/lib/queryClient');
-    queryClient.clear();
-  } catch (err) {
-    logger.error('Sign-out: query cache clear failed', err);
-  }
+  await runSignOutHandlers();
 }
 
 interface AuthState {

@@ -10,6 +10,7 @@ import {
 } from './threadCrypto.service';
 import { notifyNewMessage } from './messageNotice.service';
 import { getStorePrincipalId } from '../stores/authStore';
+import { onSignOut } from '../stores/signOutRegistry';
 import { logger } from '@/utils/logger';
 import { CANISTER_IDS } from '@/config/canisterIds';
 import {
@@ -553,3 +554,5 @@ class MessageService {
 }
 
 export const messageService = new MessageService();
+
+onSignOut('messaging reset', () => messageService.reinitialize());

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { QueryClient } from '@tanstack/react-query';
+import { onSignOut } from '@/stores/signOutRegistry';
 
 // Default stale time (data considered fresh for this duration)
 const DEFAULT_STALE_TIME = 5 * 60 * 1000; // 5 minutes
@@ -37,6 +38,8 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+onSignOut('query cache clear', () => queryClient.clear());
 
 // Query key factory for type-safe query keys
 export const queryKeys = {
