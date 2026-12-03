@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TransactionInvite from '@/components/TransactionInvite';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,12 +6,15 @@ import { Key, Loader2 } from 'lucide-react';
 import { Transaction } from '@/types/transaction.types';
 import { Logo } from '@/components/brand/Logo';
 import { usePrincipalId } from '@/stores/authStore';
+import { useClearSelectedRole, useUserRole } from '@/stores/userRole';
 import { markUserOnboarded } from '@/services/onboardingStatus';
 
 export default function OnboardingJoinPage(): JSX.Element {
   const navigate = useNavigate();
   const principalId = usePrincipalId();
-  const role = localStorage.getItem('onboardingRole');
+  const role = useUserRole();
+  const clearSelectedRole = useClearSelectedRole();
+  const hasJoinedRef = useRef(false);
 
   // ProtectedRoute handles auth — just guard for missing principal
   if (!principalId) {
@@ -20,13 +24,14 @@ export default function OnboardingJoinPage(): JSX.Element {
       </div>
     );
   }
-  if (role !== 'buyer') {
+  if (role !== 'buyer' && !hasJoinedRef.current) {
     navigate('/onboarding/role');
     return <></>;
   }
 
   const handleJoinSuccess = (_transaction: Transaction): void => {
-    localStorage.removeItem('onboardingRole');
+    hasJoinedRef.current = true;
+    clearSelectedRole();
     void markUserOnboarded();
     navigate('/dashboard');
   };

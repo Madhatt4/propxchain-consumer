@@ -113,7 +113,7 @@ const RegisterPage: React.FC = () => {
   };
 
   const handleIIRoleComplete = (): void => {
-    localStorage.setItem('userType', iiRole);
+    useAuthStore.getState().selectRole(iiRole);
     navigate(inviteCode ? joinRouteFor(inviteCode) : '/dashboard');
   };
 

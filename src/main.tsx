@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import { useAuthStore } from './stores/authStore'
 import { registerWebMcpTools } from './lib/webmcp'
+import { clearLegacyRoleKeys } from './utils/legacyOnboardingKeys'
 import './styles/index.css'
 
 // DEV ONLY: Bypass Internet Identity login for local development
@@ -25,6 +26,8 @@ if (
     }
   }
 }
+
+clearLegacyRoleKeys()
 
 // WebMCP: expose public site actions to in-browser agents. No-op without
 // navigator.modelContext; tools are unregistered when the page is hidden.

@@ -14,6 +14,13 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@/components/brand/Logo', () => ({ Logo: () => null }));
 vi.mock('@/stores/authStore', () => ({ usePrincipalId: () => 'principal-test' }));
 
+let mockRole: string | null = 'buyer';
+const mockClearSelectedRole = vi.fn();
+vi.mock('@/stores/userRole', () => ({
+  useUserRole: () => mockRole,
+  useClearSelectedRole: () => mockClearSelectedRole,
+}));
+
 const mockMarkOnboarded = vi.fn().mockResolvedValue(undefined);
 vi.mock('@/services/onboardingStatus', () => ({ markUserOnboarded: () => mockMarkOnboarded() }));
 
@@ -27,8 +34,7 @@ import OnboardingJoinPage from '../OnboardingJoinPage';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  localStorage.clear();
-  localStorage.setItem('onboardingRole', 'buyer');
+  mockRole = 'buyer';
 });
 
 describe('OnboardingJoinPage', () => {
@@ -39,5 +45,29 @@ describe('OnboardingJoinPage', () => {
 
     expect(mockMarkOnboarded).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('should clear the role chosen this session once the buyer has joined', () => {
+    render(<MemoryRouter><OnboardingJoinPage /></MemoryRouter>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'join' }));
+
+    expect(mockClearSelectedRole).toHaveBeenCalledTimes(1);
+  });
+
+  it('should send a non-buyer back to role selection', () => {
+    mockRole = 'seller';
+
+    render(<MemoryRouter><OnboardingJoinPage /></MemoryRouter>);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/onboarding/role');
+  });
+
+  it('should send a user with no role yet back to role selection', () => {
+    mockRole = null;
+
+    render(<MemoryRouter><OnboardingJoinPage /></MemoryRouter>);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/onboarding/role');
   });
 });

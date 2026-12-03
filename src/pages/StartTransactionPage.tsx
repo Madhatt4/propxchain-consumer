@@ -9,6 +9,7 @@ import AppTopBar from '@/components/navigation/AppTopBar';
 import { usePortalKinds } from '@/components/navigation/usePortalSections';
 import AgentStartGate from '@/components/estate-agent/AgentStartGate';
 import { ROLE_PRICE_COPY } from '@/components/auth/roleCards.config';
+import { useSelectRole } from '@/stores/userRole';
 
 type Role = 'buyer' | 'seller';
 
@@ -23,13 +24,10 @@ type Role = 'buyer' | 'seller';
 export default function StartTransactionPage(): JSX.Element {
   const navigate = useNavigate();
   const isAgent = usePortalKinds().includes('agent');
+  const selectRole = useSelectRole();
 
   const handleRole = (role: Role): void => {
-    // Chosen per transaction. Do NOT shortcut on onboardingRole: authStore
-    // rewrites that key from the account's user_metadata.role on every login,
-    // so a buyer-role account would skip this question.
-    localStorage.setItem('onboardingRole', role);
-    localStorage.setItem('userType', role);
+    selectRole(role);
     navigate(role === 'seller' ? '/create-transaction' : '/join');
   };
 
