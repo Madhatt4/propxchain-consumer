@@ -22,7 +22,7 @@ const mockEnsureDocumentStorage = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('../icp.service', () => ({
   icpService: {
-    initialize: (...args: unknown[]) => mockInitialize(...args),
+    ensureActors: (...args: unknown[]) => mockInitialize(...args),
     ensureDocumentStorageActor: (...args: unknown[]) => mockEnsureDocumentStorage(...args),
     transactionManager: {
       getTransaction: (...args: unknown[]) => mockGetTransaction(...args),

@@ -130,7 +130,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
 
     try {
       // Initialize ICP service
-      await icpService.initialize();
+      await icpService.ensureActors();
 
       setUploadState((prev) => ({ ...prev, progress: 30 }));
 

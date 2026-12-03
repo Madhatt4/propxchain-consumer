@@ -439,7 +439,7 @@ export function sanitizeText(text: string): string {
 async function prepareAuditActors(): Promise<void> {
   try {
     if (!icpService.transactionManager || !icpService.ledgerManager) {
-      await icpService.initialize();
+      await icpService.ensureActors();
     }
     await icpService.ensureDocumentStorageActor();
   } catch (err) {

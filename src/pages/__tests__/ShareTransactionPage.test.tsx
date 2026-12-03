@@ -16,7 +16,7 @@ const mockGetTransactionSummary = vi.fn();
 const mockGetAllTransactions = vi.fn();
 vi.mock('../../services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn(async () => undefined),
+    ensureActors: vi.fn(async () => undefined),
     getTransactionSummary: (...a: unknown[]) => mockGetTransactionSummary(...a),
     getAllTransactions: (...a: unknown[]) => mockGetAllTransactions(...a),
   },

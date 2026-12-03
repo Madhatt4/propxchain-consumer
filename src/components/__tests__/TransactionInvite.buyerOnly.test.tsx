@@ -18,7 +18,7 @@ const mockPlainJoin = vi.fn();
 const mockGetByCode = vi.fn();
 vi.mock('../../services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     getTransactionByInviteCode: (...args: unknown[]) => mockGetByCode(...args),
     joinTransactionByInviteCodeAsBuyer: (...args: unknown[]) => mockJoinAsBuyer(...args),
     joinTransactionByInviteCode: (...args: unknown[]) => mockPlainJoin(...args),

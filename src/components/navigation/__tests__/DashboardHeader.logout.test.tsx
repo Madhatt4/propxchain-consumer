@@ -16,7 +16,7 @@ vi.mock('../../../services/supabase.auth.service', () => ({
 }));
 
 vi.mock('../../../services/icp.service', () => ({
-  icpService: { logout: () => mockIcpLogout(), initialize: vi.fn() },
+  icpService: { logout: () => mockIcpLogout(), ensureActors: vi.fn() },
 }));
 
 vi.mock('../../../services/message.service', () => ({

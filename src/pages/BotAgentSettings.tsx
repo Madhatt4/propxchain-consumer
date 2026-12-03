@@ -96,7 +96,7 @@ const BotAgentSettings: React.FC = () => {
 
   const loadTransactions = useCallback(async (): Promise<void> => {
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
       const txns = await icpService.getMyTransactions();
       setTransactions(txns.map((tx: Record<string, unknown>) => ({
         id: tx.id as string,

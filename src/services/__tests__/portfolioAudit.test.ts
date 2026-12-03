@@ -21,7 +21,7 @@ vi.mock('../icp.service', () => ({
       getEventsByTransaction: (...args: unknown[]) => mockGetEventsByTransaction(...args),
     },
     getAllTransactions: (...args: unknown[]) => mockGetAllTransactions(...args),
-    initialize: (...args: unknown[]) => mockInitialize(...args),
+    ensureActors: (...args: unknown[]) => mockInitialize(...args),
   },
 }));
 

@@ -21,8 +21,8 @@ describe('icpService.recordHmlrFetched', () => {
 
   beforeEach(() => {
     recordHmlrFetched.mockReset();
-    // initAuth touches AuthClient/HttpAgent — stub it out for an isolated unit test.
-    vi.spyOn(icpService, 'initAuth').mockResolvedValue(true);
+    // restoreSession touches AuthClient/HttpAgent — stub it out for an isolated unit test.
+    vi.spyOn(icpService, 'restoreSession').mockResolvedValue(true);
     (icpService as unknown as Internals).transactionManagerActor = { recordHmlrFetched };
   });
 

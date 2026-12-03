@@ -18,7 +18,7 @@ vi.mock('../../services/icp.service', () => ({
     setIdentity: () => mockSetIdentity(),
     ensureUserProfileOnChain: (a: unknown) => mockEnsureProfile(a),
     getMyProfile: () => mockGetMyProfile(),
-    initialize: () => mockIcpInitialize(),
+    ensureActors: () => mockIcpInitialize(),
   },
 }));
 

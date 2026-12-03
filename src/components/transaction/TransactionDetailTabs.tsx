@@ -135,7 +135,7 @@ const TransactionDetailTabs: React.FC<TransactionDetailTabsProps> = ({
   useEffect(() => {
     const loadPartyInfo = async () => {
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
 
         // Get seller info
         if (transaction.seller || transaction.createdBy) {
@@ -186,7 +186,7 @@ const TransactionDetailTabs: React.FC<TransactionDetailTabsProps> = ({
     setLoading(true);
     setDocumentsFailed(false);
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
       const txDocs = await icpService.getDocumentsByTransaction(transactionId);
       if (!isCurrent()) return;
       setDocuments(txDocs || []);
@@ -344,7 +344,7 @@ const TransactionDetailTabs: React.FC<TransactionDetailTabsProps> = ({
     // Reload documents from blockchain to get updated list with storage IDs and hashes
     // This triggers the blockchain activity log to refresh (via useEffect dependency)
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
       const txDocs = await icpService.getDocumentsByTransaction(transaction.id);
       setDocuments(txDocs || []);
       void refreshHiddenStatus(txDocs || []);
@@ -362,7 +362,7 @@ const TransactionDetailTabs: React.FC<TransactionDetailTabsProps> = ({
     if (!confirmDelete) return;
 
     try {
-      await icpService.initialize();
+      await icpService.ensureActors();
       await icpService.ensureDocumentStorageActor();
 
       // Delete from document_storage canister

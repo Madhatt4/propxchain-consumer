@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { notifyNewMessage } = vi.hoisted(() => ({ notifyNewMessage: vi.fn() }));
 vi.mock('../messageNotice.service', () => ({ notifyNewMessage }));
-vi.mock('../icp.service', () => ({ icpService: { initialize: vi.fn(), getAuthenticatedAgent: vi.fn() } }));
+vi.mock('../icp.service', () => ({ icpService: { ensureActors: vi.fn(), getAuthenticatedAgent: vi.fn() } }));
 vi.mock('../../stores/authStore', () => ({ getStorePrincipalId: () => 'me' }));
 vi.mock('@/utils/logger', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() } }));
 

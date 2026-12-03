@@ -10,7 +10,7 @@ const { mockIcpLogout, mockSignOut } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../services/icp.service', () => ({
-  icpService: { logout: () => mockIcpLogout(), initialize: vi.fn(), getAuthenticatedAgent: vi.fn() },
+  icpService: { logout: () => mockIcpLogout(), ensureActors: vi.fn(), getAuthenticatedAgent: vi.fn() },
 }));
 
 vi.mock('../../services/messageNotice.service', () => ({ notifyNewMessage: vi.fn() }));

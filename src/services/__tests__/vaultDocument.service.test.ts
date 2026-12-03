@@ -11,7 +11,7 @@ vi.mock('../../utils/hashGenerator', () => ({
 const registerDocumentProof = vi.fn();
 vi.mock('../icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     ensureDocumentStorageActor: vi.fn().mockResolvedValue(undefined),
     getDocumentStorageCsrfToken: vi.fn().mockResolvedValue('csrf-token'),
     documentStorageActor: {

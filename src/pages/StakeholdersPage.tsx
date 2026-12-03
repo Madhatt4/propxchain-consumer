@@ -50,7 +50,7 @@ const StakeholdersPage: React.FC = () => {
 
       try {
         // Load user's transactions from canister
-        await icpService.initialize();
+        await icpService.ensureActors();
         // getMyTransactions() filters server-side by caller (including via invite code) —
         // getAllTransactions is admin-only and returns [] for everyone else.
         const userTransactions = await icpService.getMyTransactions();

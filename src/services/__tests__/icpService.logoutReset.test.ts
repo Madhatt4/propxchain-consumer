@@ -21,7 +21,7 @@ const privates = (): Privates => icpService as unknown as Privates;
 
 describe('icpService.logout', () => {
   beforeEach(() => {
-    vi.spyOn(icpService, 'initialize').mockResolvedValue(undefined);
+    vi.spyOn(icpService, 'ensureActors').mockResolvedValue(undefined);
     Object.assign(privates(), {
       isExternalIdentitySet: true,
       externalIdentity: { getPrincipal: () => ({ toText: () => 'previous-user' }) },

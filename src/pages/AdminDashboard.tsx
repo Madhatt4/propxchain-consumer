@@ -66,10 +66,10 @@ const AdminDashboard: React.FC = () => {
 
     const checkAdminAccess = async (): Promise<void> => {
       try {
-        const isAuth = await icpService.initAuth();
+        const isAuth = await icpService.restoreSession();
         if (!isAuth) { navigate('/login'); return; }
 
-        if (!icpService.userManagement) await icpService.initialize();
+        if (!icpService.userManagement) await icpService.ensureActors();
 
         // Single source of truth: user_management `admins` stable map. There is
         // deliberately no client-side allowlist: anything baked into the bundle

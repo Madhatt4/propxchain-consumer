@@ -205,8 +205,7 @@ export const SplitPanelProvider: React.FC<SplitPanelProviderProps> = ({
     dispatch({ type: 'SET_TRANSACTIONS_LOADING', payload: true });
 
     try {
-      // Use initAuth() to ensure authenticated agent (not anonymous)
-      await icpService.initAuth();
+      await icpService.restoreSession();
       // getMyTransactions() filters server-side by msg.caller — no client-side filter needed
       const userTxs = await icpService.getMyTransactions();
 

@@ -33,7 +33,7 @@ type LoadState =
 const MUTED = 'text-sm text-gray-600 dark:text-slate-300';
 
 async function loadExchange(transactionId: string): Promise<ExchangeStatus | null> {
-  await icpService.initialize();
+  await icpService.ensureActors();
   const tx = await icpService.getTransactionByTextId(transactionId);
   return tx ? toExchangeStatus(tx as ExchangeRecordInput) : null;
 }

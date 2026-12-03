@@ -14,10 +14,10 @@ const mockInitAuth = vi.fn().mockResolvedValue(true);
 const mockGetMyProfile = vi.fn().mockResolvedValue(null); // no on-chain profile
 vi.mock('../../../services/icp.service', () => ({
   icpService: {
-    initAuth: () => mockInitAuth(),
+    restoreSession: () => mockInitAuth(),
     getMyProfile: () => mockGetMyProfile(),
     registerUser: vi.fn(),
-    initialize: vi.fn(),
+    ensureActors: vi.fn(),
   },
 }));
 

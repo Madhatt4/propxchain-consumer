@@ -87,7 +87,7 @@ export async function registerFormProof(
   transactionId: string,
   docType: string,
 ): Promise<string> {
-  await icpService.initialize();
+  await icpService.ensureActors();
   await icpService.ensureDocumentStorageActor();
   if (!icpService.documentStorageActor) {
     throw new Error('document_storage actor not available');

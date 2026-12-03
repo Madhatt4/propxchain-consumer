@@ -28,10 +28,10 @@ const mockProfile = {
 const mockRegisterUser = vi.fn().mockResolvedValue({ success: true });
 vi.mock('../../../services/icp.service', () => ({
   icpService: {
-    initAuth: vi.fn().mockResolvedValue(true),
+    restoreSession: vi.fn().mockResolvedValue(true),
     getMyProfile: vi.fn(async () => ({ ...mockProfile })),
     registerUser: (arg: unknown) => mockRegisterUser(arg),
-    initialize: vi.fn(),
+    ensureActors: vi.fn(),
   },
 }));
 

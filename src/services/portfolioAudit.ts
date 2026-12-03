@@ -224,7 +224,7 @@ export async function fetchPortfolioAudit(): Promise<PortfolioAudit> {
   const generatedAt = new Date().toISOString();
 
   if (!icpService.ledgerManager) {
-    await icpService.initialize();
+    await icpService.ensureActors();
   }
 
   const ledger = icpService.ledgerManager as LedgerLike | null;

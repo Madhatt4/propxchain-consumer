@@ -93,7 +93,7 @@ const TransactionDashboardPage: React.FC = () => {
         setUser(parsedUser);
 
         // Initialize ICP service and get user's transactions
-        await icpService.initialize();
+        await icpService.ensureActors();
         // getMyTransactions() filters server-side by caller (buyer, seller, creator or
         // accessList) — getAllTransactions is admin-only and returns [] for everyone else.
         const userTxs = await icpService.getMyTransactions();

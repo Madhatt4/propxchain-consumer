@@ -100,7 +100,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
 
     try {
       // Initialize ICP service
-      await icpService.initialize();
+      await icpService.ensureActors();
 
       // Get transaction by invite code from the canister
       const transaction = await icpService.getTransactionByInviteCode(canonicalCode);
@@ -284,7 +284,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
         // 1. Create on-chain transaction with developer as seller, buyer = caller.
         //    Passing `seller` makes the canister set buyer/seller to distinct
         //    principals — no separate assignBuyer round-trip needed.
-        await icpService.initialize();
+        await icpService.ensureActors();
         const txResult = await icpService.createTransaction({
           propertyId: plot.id,
           propertyAddress,

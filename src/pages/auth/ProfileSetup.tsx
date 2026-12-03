@@ -70,7 +70,7 @@ const ProfileSetup: React.FC = () => {
       // CRITICAL: Restore Internet Identity session before fetching profile
       try {
         logger.info('ProfileSetup: Restoring Internet Identity session...');
-        const isAuthenticated = await icpService.initAuth();
+        const isAuthenticated = await icpService.restoreSession();
 
         // Check if session was restored successfully
         if (!isAuthenticated) {
@@ -157,7 +157,7 @@ const ProfileSetup: React.FC = () => {
 
     try {
       // Verify session is still valid before submitting
-      const isAuthenticated = await icpService.initAuth();
+      const isAuthenticated = await icpService.restoreSession();
       if (!isAuthenticated) {
         toast({
           variant: 'destructive',

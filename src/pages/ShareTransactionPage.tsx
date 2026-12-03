@@ -81,7 +81,7 @@ const ShareTransactionPage: React.FC = () => {
       try {
         // Load transaction from blockchain. Direct read first — it works for
         // any party; getAllTransactions() is an admin listing (empty otherwise).
-        await icpService.initialize();
+        await icpService.ensureActors();
         let foundTransaction: unknown = null;
         try {
           foundTransaction = await icpService.getTransactionSummary(id);

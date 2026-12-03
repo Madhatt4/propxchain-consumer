@@ -27,7 +27,7 @@ const updateMemberDocuments = vi.fn();
 const ensureDocumentStorageActor = vi.fn();
 vi.mock('../icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     ensureDocumentStorageActor: () => ensureDocumentStorageActor(),
     getDocumentStorageCsrfToken: vi.fn().mockResolvedValue('csrf-token'),
     documentStorageActor: { registerDocumentProof: (...a: unknown[]) => registerDocumentProof(...a) },

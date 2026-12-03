@@ -34,7 +34,7 @@ function optPrincipalToString(v: unknown): string | null {
 export const botConnectionService = {
   /** Disconnect a bot from a transaction. */
   async disconnectBot(transactionId: string, botPrincipal: string): Promise<void> {
-    await icpService.initialize();
+    await icpService.ensureActors();
     const actor = await icpService.requireTransactionManager();
 
     const result = await actor.disconnectBot(
@@ -49,7 +49,7 @@ export const botConnectionService = {
 
   /** Get all bots connected to a transaction. */
   async getTransactionBots(transactionId: string): Promise<BotConnectionInfo[]> {
-    await icpService.initialize();
+    await icpService.ensureActors();
     const actor = await icpService.requireTransactionManager();
 
     const result = await actor.getTransactionBots(transactionId);

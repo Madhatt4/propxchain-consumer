@@ -131,7 +131,7 @@ async function registerProof(
   storageLocation: string,
   transactionId: string,
 ): Promise<string> {
-  await icpService.initialize();
+  await icpService.ensureActors();
   await icpService.ensureDocumentStorageActor();
   if (!icpService.documentStorageActor) {
     throw new Error('document_storage actor not available');

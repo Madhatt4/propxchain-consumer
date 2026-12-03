@@ -53,7 +53,7 @@ const AdminTestingPanel: React.FC = () => {
     // (single source of truth, orthogonal to userType).
     const checkAdminAccess = async () => {
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         const isAdmin = await (await icpService.requireUserManagement()).amIAdmin();
 
         if (!isAdmin) {

@@ -273,7 +273,7 @@ export async function getMyLogbooks(): Promise<MyLogbooksResult> {
   const canisterId = envId === undefined ? MAINNET_LOGBOOK_CANISTER_ID : envId;
   if (!canisterId) return { status: 'unavailable' };
   try {
-    await icpService.initialize();
+    await icpService.ensureActors();
     // getMyLogbooks is caller-scoped, so reuse the authenticated agent
     // (II delegation or Supabase-derived key) rather than a fresh anon one.
     const authAgent = await icpService.getAuthenticatedAgent();

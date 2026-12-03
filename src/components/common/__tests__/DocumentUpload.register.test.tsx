@@ -12,7 +12,7 @@ const { registerDocumentProof } = vi.hoisted(() => ({
 
 vi.mock('../../../services/icp.service', () => ({
   icpService: {
-    initialize: vi.fn().mockResolvedValue(undefined),
+    ensureActors: vi.fn().mockResolvedValue(undefined),
     getUserPrincipal: vi.fn().mockResolvedValue('aaaaa-aa'),
     ensureDocumentStorageActor: vi.fn().mockResolvedValue(undefined),
     getDocumentStorageCsrfToken: vi.fn().mockResolvedValue('csrf-token'),

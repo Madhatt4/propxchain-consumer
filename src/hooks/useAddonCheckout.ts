@@ -53,7 +53,7 @@ export function useAddonCheckout(
     let cancelled = false;
     void (async () => {
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         const userPrincipalText = await icpService.getUserPrincipal();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const entitlementActor = (icpService as any).entitlementActor;

@@ -385,7 +385,7 @@ const Dashboard_PremiumContent: React.FC = () => {
   const loadUserProfile = async () => {
     try {
       const { icpService } = await import('../services/icp.service');
-      await icpService.initialize();
+      await icpService.ensureActors();
       const profile = await icpService.getMyProfile();
       if (profile) {
         setUser((prev) => prev ? ({
@@ -553,7 +553,7 @@ const Dashboard_PremiumContent: React.FC = () => {
     setDeleteError(null);
     try {
       const { icpService } = await import('../services/icp.service');
-      await icpService.initialize();
+      await icpService.ensureActors();
       const result = await icpService.deleteTransactionFromCanister(deleteTargetTransaction.id);
       if (result.ok) {
         setShowDeleteConfirmModal(false);
@@ -585,7 +585,7 @@ const Dashboard_PremiumContent: React.FC = () => {
     setLeaveError(null);
     try {
       const { icpService } = await import('../services/icp.service');
-      await icpService.initialize();
+      await icpService.ensureActors();
       await icpService.leaveTransaction(leaveTargetTransaction.id);
       // A buyer leaving a developer plot's deal frees the plot with them.
       // Best-effort: the developer can still release it from their plot list.

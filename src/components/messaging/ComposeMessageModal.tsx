@@ -76,7 +76,7 @@ export const ComposeMessageModal: React.FC<ComposeMessageModalProps> = ({
 
       setIsLoadingTransactions(true);
       try {
-        await icpService.initialize();
+        await icpService.ensureActors();
         // getAllTransactions is admin-gated → returns empty for regular users.
         // getMyTransactions filters server-side via hasAccess (createdBy/buyer/seller/accessList).
         const userTxs = await icpService.getMyTransactions();
