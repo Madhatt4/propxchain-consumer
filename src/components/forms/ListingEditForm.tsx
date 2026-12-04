@@ -17,6 +17,7 @@ interface Props {
     agentUrl: string | null | undefined,
   ) => void;
   onCancel: () => void;
+  priceLabel?: string;
 }
 
 type FormState = Omit<PropertyListing, 'provenance' | 'url' | 'listingId' | 'source' | 'images' | 'keyFeatures'> & {
@@ -43,7 +44,7 @@ const toFormState = (l: PropertyListing): FormState => ({
   propertyPhrase: l.propertyPhrase,
 });
 
-const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel }) => {
+const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel, priceLabel = 'Price (£)' }) => {
   const [form, setForm] = useState<FormState>(toFormState(listing));
   const showAgentUrl = agentUrl !== undefined;
   const [agentUrlRaw, setAgentUrlRaw] = useState<string>(agentUrl ?? '');
@@ -115,7 +116,7 @@ const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel 
           />
         </div>
         <div>
-          <L htmlFor="price">Price (£)</L>
+          <L htmlFor="price">{priceLabel}</L>
           <input
             id="price"
             type="number"

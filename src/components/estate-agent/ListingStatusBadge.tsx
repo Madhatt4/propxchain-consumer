@@ -15,6 +15,9 @@ export const STATUS_LABELS: Record<AgentListingStatus, string> = {
   exchanged: 'Exchanged',
   completed: 'Completed',
   withdrawn: 'Withdrawn',
+  to_let: 'To let',
+  let_agreed: 'Let agreed',
+  let: 'Let',
 };
 
 const STATUS_STYLES: Record<AgentListingStatus, string> = {
@@ -27,6 +30,9 @@ const STATUS_STYLES: Record<AgentListingStatus, string> = {
   exchanged: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
   completed: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
   withdrawn: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  to_let: 'bg-[#84A98C]/20 text-[#5F8A68] dark:text-[#84A98C]',
+  let_agreed: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+  let: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
 };
 
 export interface ListingStatusBadgeProps {

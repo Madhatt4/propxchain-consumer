@@ -57,6 +57,8 @@ import { startSaleService, type StartSaleProgress } from '../startSale.service';
 
 function fakeListing(overrides: Partial<AgentListingRow['listing']> = {}): AgentListingRow {
   return {
+    market: 'sale',
+    jurisdiction: null,
     id: 'listing-1',
     organisation_id: 'org-1',
     slug: null,

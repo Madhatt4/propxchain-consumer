@@ -20,6 +20,11 @@ describe('ListingEditForm', () => {
     expect(screen.getByLabelText('Price (£)')).toHaveValue(425000);
   });
 
+  it('should label the price as a monthly rent when the caller asks', () => {
+    render(<ListingEditForm listing={{ ...baseListing, price: 1250 }} priceLabel="Rent (£ a month)" onSave={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByLabelText('Rent (£ a month)')).toHaveValue(1250);
+  });
+
   it('calls onSave with edited values and user provenance for changed fields', () => {
     const onSave = vi.fn();
     render(<ListingEditForm listing={baseListing} onSave={onSave} onCancel={vi.fn()} />);

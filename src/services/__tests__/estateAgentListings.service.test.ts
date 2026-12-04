@@ -41,6 +41,8 @@ vi.mock('@/lib/supabase', () => ({
 
 function fakeRow(overrides: Partial<AgentListingRow> = {}): AgentListingRow {
   return {
+    market: 'sale',
+    jurisdiction: null,
     id: 'abcdef12-3456-7890-abcd-ef1234567890',
     organisation_id: 'org-1',
     slug: null,
@@ -368,6 +370,17 @@ describe('estateAgentListingsService.publish', () => {
     (supabase.from as ReturnType<typeof vi.fn>).mockImplementation(() => ({ select: mockSelect, update: mockUpdate }));
 
     await expect(estateAgentListingsService.publish('id-1', 'Acme Estates')).rejects.toThrow('Take the instruction before putting this property on the market');
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should refuse to publish a property to let, which has no public page yet', async () => {
+    mockSingle.mockResolvedValue({ data: fakeRow({ market: 'let', status: 'instructed' }), error: null });
+    mockEq.mockReturnValueOnce({ single: mockSingle });
+    mockSelect.mockReturnValue({ eq: mockEq });
+    const { supabase } = await import('@/lib/supabase');
+    (supabase.from as ReturnType<typeof vi.fn>).mockImplementation(() => ({ select: mockSelect, update: mockUpdate }));
+
+    await expect(estateAgentListingsService.publish('id-1', 'Acme Estates')).rejects.toThrow('A property to let cannot go on a public page yet');
     expect(mockUpdate).not.toHaveBeenCalled();
   });
 
