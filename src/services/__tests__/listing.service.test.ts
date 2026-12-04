@@ -127,6 +127,20 @@ describe('scrapeListing', () => {
     expect(JSON.parse(call[1].body).url).toBe('https://www.rightmove.co.uk/properties/123');
   });
 
+  it('should pass on the market the worker read from the page', async () => {
+    (global.fetch as any).mockResolvedValueOnce(new Response(JSON.stringify({
+      listing: { url: 'https://www.rightmove.co.uk/properties/43', price: 1250 }, provenance: {}, market: 'let',
+    }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    expect((await scrapeListing('https://www.rightmove.co.uk/properties/43')).market).toBe('let');
+  });
+
+  it('should leave the market unset when the worker sends something unexpected', async () => {
+    (global.fetch as any).mockResolvedValueOnce(new Response(JSON.stringify({
+      listing: { url: 'https://www.rightmove.co.uk/properties/43', price: 1250 }, provenance: {}, market: 'auction',
+    }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    expect((await scrapeListing('https://www.rightmove.co.uk/properties/43')).market).toBeUndefined();
+  });
+
   it('returns listing + provenance on 200', async () => {
     const r = await scrapeListing('https://www.rightmove.co.uk/properties/123');
     expect(r.listing.price).toBe(425000);

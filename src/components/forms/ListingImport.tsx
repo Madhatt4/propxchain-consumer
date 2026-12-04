@@ -2,12 +2,14 @@ import React, { useState, useCallback } from 'react';
 import { Link2, X, Home, Loader2, Pencil } from 'lucide-react';
 import { scrapeListing, isValidListingUrl } from '@/services/listing.service';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
+import type { ListingMarket } from '@/types/estateAgentListing.types';
 import { REQUIRED_FIELDS } from '@/types/listing.types';
 import ListingPreviewCard from './ListingPreviewCard';
 import ListingEditForm from './ListingEditForm';
 
 interface Props {
   onImport: (listing: PropertyListing) => void;
+  market?: ListingMarket;
 }
 
 const REQUIRED_LABELS: Record<string, string> = {
@@ -15,8 +17,13 @@ const REQUIRED_LABELS: Record<string, string> = {
   propertyType: 'property type', bedrooms: 'bedrooms', tenure: 'tenure',
 };
 
-function missingRequired(listing: PropertyListing, prov: ProvenanceMap): string[] {
-  return REQUIRED_FIELDS.filter((f) => {
+const MARKET_MISMATCH: Record<ListingMarket, string> = {
+  sale: 'This link is a property to let. Choose To let at the top to add it as a let.',
+  let: 'This link is a property for sale. Choose For sale at the top to add it as a sale.',
+};
+
+function missingRequired(listing: PropertyListing, prov: ProvenanceMap, market: ListingMarket): string[] {
+  return REQUIRED_FIELDS.filter((f) => f !== 'tenure' || market === 'sale').filter((f) => {
     if (prov[f] === 'missing') return true;
     const v = listing[f as keyof PropertyListing];
     if (v === undefined || v === null) return true;
@@ -26,12 +33,13 @@ function missingRequired(listing: PropertyListing, prov: ProvenanceMap): string[
   }).map((f) => REQUIRED_LABELS[f] || f);
 }
 
-const ListingImport: React.FC<Props> = ({ onImport }) => {
+const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
   const [url, setUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listing, setListing] = useState<PropertyListing | null>(null);
   const [provenance, setProvenance] = useState<ProvenanceMap | null>(null);
+  const [pageMarket, setPageMarket] = useState<ListingMarket | undefined>(undefined);
   const [editing, setEditing] = useState(false);
 
   const runScrape = useCallback(async (target: string): Promise<void> => {
@@ -39,10 +47,12 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
     setError(null);
     setListing(null);
     setProvenance(null);
+    setPageMarket(undefined);
     try {
       const result = await scrapeListing(target);
       setListing(result.listing);
       setProvenance(result.provenance);
+      setPageMarket(result.market);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to import listing');
     } finally {
@@ -66,7 +76,7 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
   }, [runScrape]);
 
   const handleClear = useCallback((): void => {
-    setUrl(''); setListing(null); setProvenance(null); setError(null); setEditing(false);
+    setUrl(''); setListing(null); setProvenance(null); setPageMarket(undefined); setError(null); setEditing(false);
   }, []);
 
   const handleSaveEdit = useCallback((updated: PropertyListing, newProv: ProvenanceMap): void => {
@@ -75,9 +85,10 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
     setEditing(false);
   }, []);
 
-  const missing = listing && provenance ? missingRequired(listing, provenance) : [];
+  const missing = listing && provenance ? missingRequired(listing, provenance, market) : [];
   const hasMissing = missing.length > 0;
-  const canUse = listing !== null && provenance !== null && !hasMissing;
+  const isWrongMarket = pageMarket !== undefined && pageMarket !== market;
+  const canUse = listing !== null && provenance !== null && !hasMissing && !isWrongMarket;
 
   return (
     <div className="mb-6">
@@ -123,6 +134,9 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
 
       {listing && provenance && (
         <div className="mt-4 space-y-3">
+          {isWrongMarket && (
+            <p role="alert" className="p-3 bg-amber-50 border border-amber-300 rounded-md text-sm text-amber-900">{MARKET_MISMATCH[market]}</p>
+          )}
           {hasMissing && (
             <div className="p-3 bg-amber-50 border border-amber-300 rounded-md flex items-start justify-between gap-3">
               <p className="text-sm text-amber-900">
@@ -137,7 +151,7 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
           )}
 
           {editing ? (
-            <ListingEditForm listing={listing} onSave={handleSaveEdit} onCancel={() => setEditing(false)} />
+            <ListingEditForm listing={listing} priceLabel={market === 'let' ? 'Rent (£ a month)' : undefined} onSave={handleSaveEdit} onCancel={() => setEditing(false)} />
           ) : (
             <>
               <ListingPreviewCard listing={listing} provenance={provenance} />
@@ -155,7 +169,7 @@ const ListingImport: React.FC<Props> = ({ onImport }) => {
                   className="flex-1 h-11 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <Home className="w-4 h-4" />
-                  {canUse ? 'Use This Property' : 'Complete required fields'}
+                  {hasMissing ? 'Complete required fields' : 'Use This Property'}
                 </button>
               </div>
             </>

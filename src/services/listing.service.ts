@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
+import type { ListingMarket } from '@/types/estateAgentListing.types';
 
 const WORKER_URL = import.meta.env.VITE_RIGHTMOVE_WORKER_URL;
 if (!WORKER_URL && import.meta.env.PROD) {
@@ -9,6 +10,7 @@ if (!WORKER_URL && import.meta.env.PROD) {
 export interface ScrapeResponse {
   listing: PropertyListing;
   provenance: ProvenanceMap;
+  market?: ListingMarket;
 }
 
 /** A listing portal the worker has an adapter for. */
@@ -139,7 +141,8 @@ export async function scrapeListing(url: string): Promise<ScrapeResponse> {
   const parsed = body as ScrapeResponse | null;
   if (!parsed?.listing) throw new Error("Couldn't read this listing. Paste details manually?");
 
-  return { listing: normaliseListing(parsed.listing), provenance: parsed.provenance ?? {} };
+  const market = parsed.market === 'let' || parsed.market === 'sale' ? parsed.market : undefined;
+  return { listing: normaliseListing(parsed.listing), provenance: parsed.provenance ?? {}, market };
 }
 
 export const listingService = { scrapeListing, isValidListingUrl, detectPortal };

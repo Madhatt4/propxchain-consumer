@@ -11,6 +11,7 @@ interface PropertyListingCardProps {
   /** @deprecated Invite code is now surfaced by BuyerInviteCard. Prop kept
    *  for backward compat with existing call sites; value is ignored. */
   inviteCode?: string;
+  priceSuffix?: string;
 }
 
 function formatPrice(price: number): string {
@@ -21,7 +22,7 @@ function capitalise(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-export function PropertyListingCard({ listing }: PropertyListingCardProps): ReactElement | null {
+export function PropertyListingCard({ listing, priceSuffix }: PropertyListingCardProps): ReactElement | null {
   const [activeImage, setActiveImage] = useState(0);
 
   if (!listing) return null;
@@ -121,7 +122,7 @@ export function PropertyListingCard({ listing }: PropertyListingCardProps): Reac
       )}
 
       <p className="text-2xl font-black mt-3 text-teal-700 dark:text-teal-300">
-        {listing.priceQualifier ? `${listing.priceQualifier} ` : ''}{formatPrice(listing.price)}
+        {listing.priceQualifier ? `${listing.priceQualifier} ` : ''}{formatPrice(listing.price)}{priceSuffix ? ` ${priceSuffix}` : ''}
       </p>
 
       {/* Specs */}

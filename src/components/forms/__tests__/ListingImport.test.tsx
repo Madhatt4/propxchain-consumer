@@ -115,3 +115,47 @@ describe('ListingImport', () => {
     await waitFor(() => screen.getByText(/import limit/i));
   });
 });
+
+describe('ListingImport on a property to let', () => {
+  beforeEach(() => vi.clearAllMocks());
+  const letListing = { ...fullListing, price: 1250, tenure: 'unknown' as const };
+  const letProv: ProvenanceMap = { ...fullProv, tenure: 'missing' };
+
+  async function importUrl(): Promise<void> {
+    fireEvent.change(screen.getByPlaceholderText(/paste/i), { target: { value: 'https://www.rightmove.co.uk/properties/43' } });
+    fireEvent.click(screen.getByText('Import'));
+    await waitFor(() => screen.getByRole('button', { name: /use this property|complete required fields/i }));
+  }
+
+  it('should not ask for tenure on a let', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: letListing, provenance: letProv, market: 'let' });
+    const onImport = vi.fn();
+    render(<ListingImport onImport={onImport} market="let" />);
+    await importUrl();
+    expect(screen.queryByText(/couldn't find/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Use This Property'));
+    expect(onImport).toHaveBeenCalledWith(letListing);
+  });
+
+  it('should stop a rental link being added as a sale', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: { ...letListing, tenure: 'freehold' }, provenance: fullProv, market: 'let' });
+    render(<ListingImport onImport={vi.fn()} market="sale" />);
+    await importUrl();
+    expect(screen.getByRole('alert')).toHaveTextContent('This link is a property to let. Choose To let at the top');
+    expect(screen.getByRole('button', { name: /use this property/i })).toBeDisabled();
+  });
+
+  it('should stop a sale link being added as a let', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: fullListing, provenance: fullProv, market: 'sale' });
+    render(<ListingImport onImport={vi.fn()} market="let" />);
+    await importUrl();
+    expect(screen.getByRole('alert')).toHaveTextContent('This link is a property for sale. Choose For sale at the top');
+  });
+
+  it('should allow either choice when the import cannot tell', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: fullListing, provenance: fullProv });
+    render(<ListingImport onImport={vi.fn()} market="let" />);
+    await importUrl();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

@@ -32,11 +32,11 @@ describe('useListingCreateFlow', () => {
     expect(flow.navigate).not.toHaveBeenCalled();
   });
 
-  it('should go straight to the listing after adding a property to let, which never starts a sale', async () => {
+  it('should go straight to the landlords on the listing after adding a property to let, which never starts a sale', async () => {
     flow.create.mockResolvedValue({ id: 'l2', market: 'let' });
     const { result } = renderHook(() => useListingCreateFlow('org-1'), { wrapper });
     act(() => result.current.mutation.mutate(INPUT));
-    await waitFor(() => expect(flow.navigate).toHaveBeenCalledWith('/pro/estate-agent/listings/l2'));
+    await waitFor(() => expect(flow.navigate).toHaveBeenCalledWith('/pro/estate-agent/listings/l2?tab=sellers'));
     expect(flow.openModal).not.toHaveBeenCalled();
   });
 });
