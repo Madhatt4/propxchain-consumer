@@ -143,3 +143,16 @@ describe('Google Drive picker hosts', () => {
     expect(frames).not.toContain('https://content.googleapis.com')
   })
 })
+
+describe('listing photo hosts', () => {
+  const imgSrc = (CONTENT_SECURITY_POLICY.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src ')) ?? '').split(/\s+/).slice(1)
+
+  it('should show photos imported from any agency website over https', () => {
+    expect(imgSrc).toContain('https:')
+  })
+
+  it('should not allow photos over plain http', () => {
+    expect(imgSrc).not.toContain('http:')
+    expect(imgSrc).not.toContain('*')
+  })
+})
