@@ -53,9 +53,7 @@ const CSP_DIRECTIVES = {
     'blob:',
     'https://*.google-analytics.com',
     'https://*.googletagmanager.com',
-    'https://media.rightmove.co.uk',
-    'https://*.onthemarket.com',
-    'https://*.purplebricks.co.uk',
+    'https:',
     'https://*.basemaps.cartocdn.com',
     // Map tiles (#400): CARTO serves the bare host, OSM is the no-key fallback.
     'https://basemaps.cartocdn.com',
