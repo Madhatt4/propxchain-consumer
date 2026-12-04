@@ -174,4 +174,26 @@ describe('<RegisterEstateAgentPage>', () => {
     expect(localStorage.getItem('propxchain_pending_invite_url')).toBeNull();
     expect(localStorage.getItem('propxchain_pending_agent_invite')).toBeNull();
   });
+
+  it('should send the agency website as a bare host', async () => {
+    signUp.mockResolvedValue({ error: null });
+    renderPage();
+    fillRequiredBusinessFields();
+    fireEvent.change(screen.getByLabelText(/agency website/i), { target: { value: 'https://www.AcmeHomes.co.uk/' } });
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    fireEvent.change(screen.getByLabelText(/^email/i), { target: { value: 'a@b.co' } });
+    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'longenough1' } });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'longenough1' } });
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+    await waitFor(() => expect(signUp).toHaveBeenCalled());
+    expect(signUp.mock.calls[0][2][PENDING_ESTATE_AGENT_ORG_KEY].website_host).toBe('acmehomes.co.uk');
+  });
+
+  it('should stop at step 1 when the website is not a web address', () => {
+    renderPage();
+    fillRequiredBusinessFields();
+    fireEvent.change(screen.getByLabelText(/agency website/i), { target: { value: 'not a site' } });
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    expect(screen.getByText("That doesn't look like a website address. Check it or leave it blank.")).toBeInTheDocument();
+  });
 });

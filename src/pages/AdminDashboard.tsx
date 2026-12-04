@@ -236,6 +236,9 @@ const AdminDashboard: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => navigate('/admin/buyer-reset')}>
               Reset a buyer
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/admin/agency-websites')}>
+              Agency websites
+            </Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/admin/audit')}>
               Portfolio Audit
             </Button>

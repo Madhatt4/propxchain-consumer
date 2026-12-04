@@ -118,6 +118,16 @@ describe('scrapeListing', () => {
   });
   afterEach(() => { global.fetch = originalFetch; });
 
+  it('should send an agency website link when any website is allowed', async () => {
+    await scrapeListing('https://www.smithandco.co.uk/p/1', { allowAnyWebsite: true });
+    expect(JSON.parse((global.fetch as any).mock.calls[0][1].body).url).toBe('https://www.smithandco.co.uk/p/1');
+  });
+
+  it('should refuse a non-portal link without calling the worker when only portals are allowed', async () => {
+    await expect(scrapeListing('https://www.smithandco.co.uk/p/1')).rejects.toThrow('Please enter a valid URL');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   it('sends Bearer token and URL payload', async () => {
     await scrapeListing('https://www.rightmove.co.uk/properties/123');
     expect(global.fetch).toHaveBeenCalled();
@@ -211,7 +221,7 @@ describe('scrapeListing', () => {
         { status: 200, headers: { 'content-type': 'application/json' } },
       ));
 
-      await expect(scrapeListing('https://www.rightmove.co.uk/properties/123')).rejects.toThrow(/Paste details manually/);
+      await expect(scrapeListing('https://www.rightmove.co.uk/properties/123')).rejects.toThrow(/Add the details by hand/);
     });
   });
 });

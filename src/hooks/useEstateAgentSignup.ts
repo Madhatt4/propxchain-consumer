@@ -13,6 +13,7 @@ import {
   normalizeCompanyNumber,
   type CompaniesHouseCompany,
 } from '../services/companies-house.service';
+import { normalizeWebsiteHost } from '../lib/websiteHost';
 import type { EstateAgentBusinessDetails } from '../components/estate-agent/RegisterEstateAgentBusinessStep';
 
 export type EstateAgentSignupStep = 'business' | 'account' | 'check-email';
@@ -20,6 +21,7 @@ export type EstateAgentSignupStep = 'business' | 'account' | 'check-email';
 const EMPTY_BUSINESS_DETAILS: EstateAgentBusinessDetails = {
   agencyName: '',
   branch: '',
+  websiteAddress: '',
   redressScheme: '',
   redressNumber: '',
   redressPending: false,
@@ -31,6 +33,9 @@ const EMPTY_BUSINESS_DETAILS: EstateAgentBusinessDetails = {
 function validateEstateAgentBusinessDetails(details: EstateAgentBusinessDetails): string | null {
   if (!details.agencyName.trim()) return 'Agency name is required';
   if (!details.branch.trim()) return 'Branch is required';
+  if (details.websiteAddress.trim() && normalizeWebsiteHost(details.websiteAddress) === null) {
+    return "That doesn't look like a website address. Check it or leave it blank.";
+  }
   if (!details.redressScheme) return 'Choose your redress scheme';
   if (!details.redressPending && !details.redressNumber.trim()) {
     return 'Membership number is required — or tick "membership pending" if you are waiting for it';
@@ -74,6 +79,7 @@ async function submitEstateAgentSignup(
       companies_house_number: normalizeCompanyNumber(businessDetails.companyNumber) ?? null,
       companies_house_verified: businessDetails.verified,
       companies_house_data: businessDetails.chData,
+      website_host: normalizeWebsiteHost(businessDetails.websiteAddress),
     };
 
     const result = await supabaseAuthService.signUp(email, password, {

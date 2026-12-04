@@ -69,6 +69,7 @@ export interface PendingEstateAgentOrg {
   companies_house_number: string | null;
   companies_house_verified: boolean;
   companies_house_data: CompaniesHouseCompany | null;
+  website_host?: string | null;
 }
 
 export interface EmailRegistration {
@@ -404,6 +405,12 @@ export const supabaseAuthService = {
     }
   },
 
+  async _saveAgencyWebsite(organisationId: string | undefined, websiteHost: string | null | undefined): Promise<void> {
+    if (!organisationId || !websiteHost) return;
+    const { error } = await supabase.from('organisations').update({ website_host: websiteHost }).eq('id', organisationId);
+    if (error) console.error('Failed to save the agency website:', error.message);
+  },
+
   /** Clear both pending estate agent org metadata keys. */
   async _clearPendingEstateAgentOrg(): Promise<void> {
     await supabase.auth.updateUser({
@@ -453,6 +460,7 @@ export const supabaseAuthService = {
         console.error('create-estate-agent-org edge function failed:', error);
         return false;
       }
+      await this._saveAgencyWebsite(data.organisation.id, pending.website_host);
       await this._clearPendingEstateAgentOrg();
       return true;
     } catch (err) {
