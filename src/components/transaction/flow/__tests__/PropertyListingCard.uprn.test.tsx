@@ -40,3 +40,15 @@ describe('PropertyListingCard — UPRN line', () => {
     expect(screen.queryByText('UPRN')).not.toBeInTheDocument();
   });
 });
+
+describe('PropertyListingCard — price suffix', () => {
+  it('should add pcm after the price for a property to let', () => {
+    render(<PropertyListingCard listing={{ ...baseListing, price: 1250 }} priceSuffix="pcm" />);
+    expect(screen.getByText('£1,250 pcm')).toBeInTheDocument();
+  });
+
+  it('should show the price alone when there is no suffix', () => {
+    render(<PropertyListingCard listing={baseListing} />);
+    expect(screen.getByText('£425,000')).toBeInTheDocument();
+  });
+});

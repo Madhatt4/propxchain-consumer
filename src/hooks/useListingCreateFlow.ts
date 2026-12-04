@@ -21,6 +21,7 @@ import type { StartSaleResult } from '@/services/startSale.service';
 import type { AgentListingRow } from '@/types/estateAgentListing.types';
 
 const LISTINGS_PATH = '/pro/estate-agent/listings';
+const LANDLORDS_TAB = 'sellers';
 
 export interface UseListingCreateFlowResult {
   mutation: UseMutationResult<AgentListingRow, Error, CreateAgentListingInput>;
@@ -46,7 +47,11 @@ export function useListingCreateFlow(organisationId: string | null): UseListingC
     onSuccess: (row) => {
       // No principal means the modal cannot run; the detail page can retry it
       // once the session is back, so land there rather than on a dead end.
-      if (!agentPrincipal || row.market === 'let') {
+      if (row.market === 'let') {
+        navigate(`${LISTINGS_PATH}/${row.id}?tab=${LANDLORDS_TAB}`);
+        return;
+      }
+      if (!agentPrincipal) {
         navigate(`${LISTINGS_PATH}/${row.id}`);
         return;
       }
