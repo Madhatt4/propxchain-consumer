@@ -15,6 +15,8 @@ export interface ListingImage {
 
 export type Tenure = 'freehold' | 'leasehold' | 'shareOfFreehold' | 'unknown';
 
+export type LetFurnishing = 'furnished' | 'unfurnished' | 'part_furnished';
+
 export interface PropertyListing {
   url: string;
   listingId: string;
@@ -64,6 +66,10 @@ export interface PropertyListing {
   agentLogoUrl: string | null;
   councilTaxBand: string | null;
   propertyPhrase: string;
+
+  furnished?: LetFurnishing;
+  petsAllowed?: boolean;
+  availableFrom?: string;
 
   provenance: ProvenanceMap;
 }
