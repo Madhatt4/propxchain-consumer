@@ -158,4 +158,25 @@ describe('ListingImport on a property to let', () => {
     await importUrl();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('should let an agent import from any web link and say so', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: fullListing, provenance: fullProv });
+    render(<ListingImport onImport={vi.fn()} allowAnyWebsite />);
+    expect(screen.getByText('Import from a property link')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/your own website/i), { target: { value: 'smithandco.co.uk/p/1' } });
+    fireEvent.click(screen.getByText('Import'));
+    expect(screen.getByText('Please paste a full link starting with https://')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/your own website/i), { target: { value: 'https://www.smithandco.co.uk/p/1' } });
+    fireEvent.click(screen.getByText('Import'));
+    await waitFor(() => expect(scrapeListing).toHaveBeenCalledWith('https://www.smithandco.co.uk/p/1', { allowAnyWebsite: true }));
+  });
+
+  it('should keep a seller to portal links by default', async () => {
+    (scrapeListing as any).mockResolvedValue({ listing: fullListing, provenance: fullProv });
+    render(<ListingImport onImport={vi.fn()} />);
+    expect(screen.getByText('Import from a Rightmove listing URL')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/paste/i), { target: { value: 'https://www.rightmove.co.uk/properties/1' } });
+    fireEvent.click(screen.getByText('Import'));
+    await waitFor(() => expect(scrapeListing).toHaveBeenCalledWith('https://www.rightmove.co.uk/properties/1', { allowAnyWebsite: false }));
+  });
 });

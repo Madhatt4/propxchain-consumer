@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
 import type { ListingMarket } from '@/types/estateAgentListing.types';
+import { isHttpUrl } from '@/lib/websiteHost';
 
 const WORKER_URL = import.meta.env.VITE_RIGHTMOVE_WORKER_URL;
 if (!WORKER_URL && import.meta.env.PROD) {
@@ -112,8 +113,13 @@ function normaliseListing(listing: PropertyListing): PropertyListing {
   };
 }
 
-export async function scrapeListing(url: string): Promise<ScrapeResponse> {
-  if (!isValidListingUrl(url)) throw new Error('Please enter a valid URL');
+export interface ScrapeOptions {
+  allowAnyWebsite?: boolean;
+}
+
+export async function scrapeListing(url: string, options: ScrapeOptions = {}): Promise<ScrapeResponse> {
+  const isAcceptable = options.allowAnyWebsite ? isHttpUrl(url) : isValidListingUrl(url);
+  if (!isAcceptable) throw new Error('Please enter a valid URL');
 
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -139,7 +145,7 @@ export async function scrapeListing(url: string): Promise<ScrapeResponse> {
   }
 
   const parsed = body as ScrapeResponse | null;
-  if (!parsed?.listing) throw new Error("Couldn't read this listing. Paste details manually?");
+  if (!parsed?.listing) throw new Error("We couldn't read this page. Add the details by hand.");
 
   const market = parsed.market === 'let' || parsed.market === 'sale' ? parsed.market : undefined;
   return { listing: normaliseListing(parsed.listing), provenance: parsed.provenance ?? {}, market };

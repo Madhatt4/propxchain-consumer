@@ -8,6 +8,7 @@ import type { CompaniesHouseCompany } from '../../services/companies-house.servi
 export interface EstateAgentBusinessDetails {
   agencyName: string;
   branch: string;
+  websiteAddress: string;
   redressScheme: '' | 'PRS' | 'TPO';
   redressNumber: string;
   /** Applied to the scheme but no membership number yet. */
@@ -220,6 +221,7 @@ const RegisterEstateAgentBusinessStep: React.FC<RegisterEstateAgentBusinessStepP
   const leadingTextFields: (EstateAgentBusinessTextFieldProps & { id: string })[] = [
     { id: 'ea-agency-name', label: 'Agency name', value: value.agencyName, onChange: (v) => update({ agencyName: v }) },
     { id: 'ea-branch', label: 'Branch', value: value.branch, onChange: (v) => update({ branch: v }) },
+    { id: 'ea-website', label: 'Agency website (optional)', value: value.websiteAddress, onChange: (v) => update({ websiteAddress: v }) },
   ];
 
   return (

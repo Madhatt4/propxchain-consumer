@@ -121,6 +121,7 @@ const MyLogbooksPage = lazy(() => import('./pages/MyLogbooksPage'));
 const SagasPage = lazy(() => import('./pages/admin/SagasPage'));
 const SupportDeskPage = lazy(() => import('./pages/admin/SupportDeskPage'));
 const BuyerResetPage = lazy(() => import('./pages/admin/BuyerResetPage'));
+const AgencyWebsitesPage = lazy(() => import('./pages/admin/AgencyWebsitesPage'));
 const DelegatePage = lazy(() => import('./pages/DelegatePage'));
 // PropXchain Pro: the private trade workspaces, or a stub in public builds (config/pro-slot.ts).
 const ProApp = lazy(() => import('@pro-slot'));
@@ -346,6 +347,7 @@ function App() {
               <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SagasPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/admin/support" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SupportDeskPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/admin/buyer-reset" element={<ProtectedRoute><RequirePrincipal><RequireProfile><BuyerResetPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/agency-websites" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AgencyWebsitesPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/conveyancer" element={<ConveyancerRedirect />} />
               {/* Pro applies its own guards per route: the conveyancer join page opens signed out. */}
               <Route path="/pro/*" element={<Suspense fallback={<LoadingFallback />}><ProApp /></Suspense>} />

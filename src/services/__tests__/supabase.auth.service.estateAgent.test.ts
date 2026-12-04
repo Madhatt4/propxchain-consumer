@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { User, Session } from '@supabase/supabase-js';
 
-const { invoke, updateUser } = vi.hoisted(() => ({
-  invoke: vi.fn(),
-  updateUser: vi.fn().mockResolvedValue({ data: null, error: null }),
-}));
+const { invoke, updateUser, from, update, eq } = vi.hoisted(() => {
+  const eq = vi.fn().mockResolvedValue({ error: null });
+  const update = vi.fn(() => ({ eq }));
+  return { invoke: vi.fn(), updateUser: vi.fn().mockResolvedValue({ data: null, error: null }), from: vi.fn(() => ({ update })), update, eq };
+});
 vi.mock('@/lib/supabase', () => ({
-  supabase: { functions: { invoke }, auth: { updateUser } },
+  supabase: { functions: { invoke }, auth: { updateUser }, from },
 }));
 
 import {
@@ -64,5 +65,22 @@ describe('_maybeCreatePendingEstateAgentOrg', () => {
     );
     expect(ok).toBe(false);
     expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it('should save the agency website on the new org when one was given at signup', async () => {
+    invoke.mockResolvedValue({ data: { organisation: { id: 'o1' } }, error: null });
+    await supabaseAuthService._maybeCreatePendingEstateAgentOrg(
+      userWith({ [PENDING_ESTATE_AGENT_ORG_KEY]: { ...pending, website_host: 'acmehomes.co.uk' } }), session,
+    );
+    expect(from).toHaveBeenCalledWith('organisations');
+    expect(update).toHaveBeenCalledWith({ website_host: 'acmehomes.co.uk' });
+    expect(eq).toHaveBeenCalledWith('id', 'o1');
+  });
+
+  it('should not write a website when none was given', async () => {
+    from.mockClear();
+    invoke.mockResolvedValue({ data: { organisation: { id: 'o1' } }, error: null });
+    await supabaseAuthService._maybeCreatePendingEstateAgentOrg(userWith({ [PENDING_ESTATE_AGENT_ORG_KEY]: pending }), session);
+    expect(from).not.toHaveBeenCalled();
   });
 });

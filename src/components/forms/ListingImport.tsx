@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Link2, X, Home, Loader2, Pencil } from 'lucide-react';
 import { scrapeListing, isValidListingUrl } from '@/services/listing.service';
+import { isHttpUrl } from '@/lib/websiteHost';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
 import type { ListingMarket } from '@/types/estateAgentListing.types';
 import { REQUIRED_FIELDS } from '@/types/listing.types';
@@ -10,7 +11,22 @@ import ListingEditForm from './ListingEditForm';
 interface Props {
   onImport: (listing: PropertyListing) => void;
   market?: ListingMarket;
+  allowAnyWebsite?: boolean;
 }
+
+const PORTAL_COPY = {
+  label: 'Import from a Rightmove listing URL',
+  placeholder: 'Paste a Rightmove property URL...',
+  empty: 'Please paste a Rightmove listing URL',
+  invalid: 'Please paste a rightmove.co.uk property URL',
+};
+
+const AGENCY_COPY = {
+  label: 'Import from a property link',
+  placeholder: 'Paste a Rightmove, OnTheMarket or your own website link...',
+  empty: 'Please paste a link to the property',
+  invalid: 'Please paste a full link starting with https://',
+};
 
 const REQUIRED_LABELS: Record<string, string> = {
   address: 'address', postcode: 'postcode', price: 'price',
@@ -33,7 +49,9 @@ function missingRequired(listing: PropertyListing, prov: ProvenanceMap, market: 
   }).map((f) => REQUIRED_LABELS[f] || f);
 }
 
-const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
+const ListingImport: React.FC<Props> = ({ onImport, market = 'sale', allowAnyWebsite = false }) => {
+  const copy = allowAnyWebsite ? AGENCY_COPY : PORTAL_COPY;
+  const isImportable = allowAnyWebsite ? isHttpUrl : isValidListingUrl;
   const [url, setUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +67,7 @@ const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
     setProvenance(null);
     setPageMarket(undefined);
     try {
-      const result = await scrapeListing(target);
+      const result = await scrapeListing(target, { allowAnyWebsite });
       setListing(result.listing);
       setProvenance(result.provenance);
       setPageMarket(result.market);
@@ -58,22 +76,22 @@ const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [allowAnyWebsite]);
 
   const handleImport = useCallback((): void => {
     const trimmed = url.trim();
-    if (!trimmed) { setError('Please paste a Rightmove listing URL'); return; }
-    if (!isValidListingUrl(trimmed)) { setError('Please paste a rightmove.co.uk property URL'); return; }
+    if (!trimmed) { setError(copy.empty); return; }
+    if (!isImportable(trimmed)) { setError(copy.invalid); return; }
     runScrape(trimmed);
-  }, [url, runScrape]);
+  }, [url, runScrape, copy, isImportable]);
 
   const handlePaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>): void => {
     const pasted = e.clipboardData.getData('text').trim();
-    if (isValidListingUrl(pasted)) {
+    if (isImportable(pasted)) {
       setUrl(pasted);
       setTimeout(() => runScrape(pasted), 0);
     }
-  }, [runScrape]);
+  }, [runScrape, isImportable]);
 
   const handleClear = useCallback((): void => {
     setUrl(''); setListing(null); setProvenance(null); setPageMarket(undefined); setError(null); setEditing(false);
@@ -97,7 +115,7 @@ const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
           htmlFor="listing-import-url"
           className="flex items-center gap-2 text-sm font-medium text-green-900 mb-2"
         >
-          <Link2 className="w-4 h-4" /> Import from a Rightmove listing URL
+          <Link2 className="w-4 h-4" /> {copy.label}
         </label>
         <div className="flex gap-2">
           <input
@@ -110,7 +128,7 @@ const ListingImport: React.FC<Props> = ({ onImport, market = 'sale' }) => {
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleImport())}
             disabled={isLoading}
             className="flex-1 h-11 px-3 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 bg-white text-gray-900"
-            placeholder="Paste a Rightmove property URL..."
+            placeholder={copy.placeholder}
           />
           {listing ? (
             <button type="button" onClick={handleClear}
