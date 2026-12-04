@@ -3,6 +3,7 @@ import SearchPackageBuilder from './SearchPackageBuilder';
 import OneSearchPackageBuilder from './OneSearchPackageBuilder';
 import OneSearchProductListCard from './OneSearchProductListCard';
 import GroundsureBundlePicker from './GroundsureBundlePicker';
+import groundsureLogo from '@/assets/brand/partners/groundsure-logo.png';
 import oneSearchLogoOnDark from '@/assets/brand/partners/onesearch-logo-on-dark.svg';
 import oneSearchLogo from '@/assets/brand/partners/onesearch-logo.svg';
 import tmGroupLogoOnDark from '@/assets/brand/partners/tmgroup-logo-on-dark.png';
@@ -1563,6 +1564,7 @@ export function SearchesPanel({
       {/* Groundsure — PropXchain-branded, collapsed */}
       <CollapsibleProviderCard
         logo="GS"
+        logoImage={{ light: groundsureLogo }}
         name="Groundsure"
         tagline="Bundles and singles at RRP, ordered via PropXchain"
         turnaround="24-48 hrs"
