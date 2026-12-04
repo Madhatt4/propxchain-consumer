@@ -10,8 +10,6 @@ export type AgentListingStatus =
   | 'to_let' | 'let_agreed' | 'let';
 export type ListingMarket = 'sale' | 'let';
 export type LettingJurisdiction = 'england' | 'wales';
-export const SHARED_STATUSES: readonly AgentListingStatus[] = ['valuation', 'valuation_lost', 'instructed', 'withdrawn'] as const;
-export const LET_STATUSES: readonly AgentListingStatus[] = ['to_let', 'let_agreed', 'let'] as const;
 export const PRE_MARKET_STATUSES: readonly AgentListingStatus[] = ['valuation', 'valuation_lost', 'instructed'] as const;
 export const PUBLIC_STATUSES: readonly AgentListingStatus[] =
   ['for_sale', 'under_offer', 'sold_stc', 'exchanged', 'completed', 'withdrawn'] as const;
