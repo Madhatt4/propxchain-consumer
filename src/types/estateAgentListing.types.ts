@@ -6,7 +6,12 @@ import type { MaterialInfo } from './materialInfo.types';
 
 export type AgentListingStatus =
   | 'valuation' | 'valuation_lost' | 'instructed'
-  | 'for_sale' | 'under_offer' | 'sold_stc' | 'exchanged' | 'completed' | 'withdrawn';
+  | 'for_sale' | 'under_offer' | 'sold_stc' | 'exchanged' | 'completed' | 'withdrawn'
+  | 'to_let' | 'let_agreed' | 'let';
+export type ListingMarket = 'sale' | 'let';
+export type LettingJurisdiction = 'england' | 'wales';
+export const SHARED_STATUSES: readonly AgentListingStatus[] = ['valuation', 'valuation_lost', 'instructed', 'withdrawn'] as const;
+export const LET_STATUSES: readonly AgentListingStatus[] = ['to_let', 'let_agreed', 'let'] as const;
 export const PRE_MARKET_STATUSES: readonly AgentListingStatus[] = ['valuation', 'valuation_lost', 'instructed'] as const;
 export const PUBLIC_STATUSES: readonly AgentListingStatus[] =
   ['for_sale', 'under_offer', 'sold_stc', 'exchanged', 'completed', 'withdrawn'] as const;
@@ -27,6 +32,8 @@ export interface AgentListingRow {
   provenance: ProvenanceMap;
   material_info: MaterialInfo;
   transaction_id: string | null;
+  market: ListingMarket;
+  jurisdiction: LettingJurisdiction | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;

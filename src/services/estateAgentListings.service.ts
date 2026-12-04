@@ -10,6 +10,8 @@ import type {
   AgentListingRow,
   AgentListingSource,
   AgentListingStatus,
+  LettingJurisdiction,
+  ListingMarket,
   PublicAgentListing,
 } from '@/types/estateAgentListing.types';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
@@ -37,6 +39,8 @@ export interface CreateAgentListingInput {
   source_url: string | null;
   listing: PropertyListing;
   provenance: ProvenanceMap;
+  market?: ListingMarket;
+  jurisdiction?: LettingJurisdiction | null;
 }
 
 /** Public listing record, joined with the agency's display details. */
@@ -98,7 +102,7 @@ export const estateAgentListingsService = {
   /** Partial-update a listing's editable fields. */
   async update(
     id: string,
-    patch: Partial<Pick<AgentListingRow, 'listing' | 'provenance' | 'material_info' | 'source_url' | 'agent_url'>>,
+    patch: Partial<Pick<AgentListingRow, 'listing' | 'provenance' | 'material_info' | 'source_url' | 'agent_url' | 'jurisdiction'>>,
   ): Promise<AgentListingRow> {
     const { data, error } = await supabase.from('agent_listings').update(patch).eq('id', id).select().single();
 
@@ -184,6 +188,7 @@ export const estateAgentListingsService = {
   async publish(id: string, agencyName: string): Promise<string> {
     const row = await this.getById(id);
     if (!row) throw new Error('Listing not found');
+    if (row.market === 'let') throw new Error('A property to let cannot go on a public page yet');
     const slug = row.slug ?? generateListingSlug(agencyName, row.listing.postcode, row.id);
     if (row.status === 'valuation' || row.status === 'valuation_lost') {
       throw new Error('Take the instruction before putting this property on the market');

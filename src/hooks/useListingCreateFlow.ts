@@ -46,7 +46,7 @@ export function useListingCreateFlow(organisationId: string | null): UseListingC
     onSuccess: (row) => {
       // No principal means the modal cannot run; the detail page can retry it
       // once the session is back, so land there rather than on a dead end.
-      if (!agentPrincipal) {
+      if (!agentPrincipal || row.market === 'let') {
         navigate(`${LISTINGS_PATH}/${row.id}`);
         return;
       }
