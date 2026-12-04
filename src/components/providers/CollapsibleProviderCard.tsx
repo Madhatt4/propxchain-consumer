@@ -62,7 +62,12 @@ export default function CollapsibleProviderCard({
         aria-expanded={expanded}
       >
         {logoImage ? (
-          <div className="flex h-12 w-28 shrink-0 items-center justify-center rounded-lg bg-white px-2 dark:bg-white/5">
+          <div
+            className={[
+              'flex h-12 w-28 shrink-0 items-center justify-center rounded-lg bg-white px-2',
+              logoImage.dark ? 'dark:bg-white/5' : '',
+            ].join(' ')}
+          >
             <img
               src={logoImage.light}
               alt={`${name} logo`}

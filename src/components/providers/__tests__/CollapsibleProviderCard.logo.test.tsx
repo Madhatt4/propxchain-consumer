@@ -33,6 +33,14 @@ describe('CollapsibleProviderCard logo', () => {
     expect(logo.getAttribute('src')).toBe('/tm-light.png');
   });
 
+  it('should keep a white tile in dark mode when the logo has no dark version', () => {
+    renderCard({ light: '/gs.png' });
+
+    const tile = screen.getByRole('img', { name: 'tmGroup logo' }).parentElement;
+    expect(tile?.className).toContain('bg-white');
+    expect(tile?.className).not.toContain('dark:bg-white/5');
+  });
+
   it('should render a separate dark-theme logo that only shows in dark mode', () => {
     renderCard({ light: '/tm-light.png', dark: '/tm-dark.png' });
 
