@@ -16,7 +16,8 @@
  *   supplied, link to tmgroup.co.uk approved.
  * - Optimus — permission granted 2026-09-22; FY26 logo pack (positive and
  *   negative) supplied, link to optimus-move.co.uk requested in the ask.
- * Awaiting: Groundsure, OneSearch.
+ * - Groundsure — permission granted 2026-09-14; one logo supplied, link to groundsure.com approved.
+ * - OneSearch — added 2026-12-04 on the founder's instruction while permission is still awaited; pull it if they object.
  *
  * HM Land Registry is the exception and is NOT covered by the above. It was
  * added 2026-09-11 on the founder's explicit instruction, without written
@@ -27,7 +28,10 @@
  * Recorded here so this reads as a decision taken with the risk known, not as
  * an oversight — and so it is easy to find and pull if HMLR ever object.
  */
+import groundsureLogo from '@/assets/brand/partners/groundsure-logo.png';
 import hmlrLogo from '@/assets/brand/partners/hmlr-logo.png';
+import oneSearchLogoOnDark from '@/assets/brand/partners/onesearch-logo-on-dark.svg';
+import oneSearchLogo from '@/assets/brand/partners/onesearch-logo.svg';
 import optimusLogoOnDark from '@/assets/brand/partners/optimus-logo-on-dark.svg';
 import optimusLogo from '@/assets/brand/partners/optimus-logo.svg';
 import tmGroupLogoOnDark from '@/assets/brand/partners/tmgroup-logo-on-dark.png';
@@ -67,6 +71,20 @@ export const PARTNERS: Partner[] = [
     logo: tmGroupLogo,
     logoOnDark: tmGroupLogoOnDark,
     href: 'https://www.tmgroup.co.uk/',
+  },
+  {
+    name: 'OneSearch',
+    category: 'Searches',
+    logo: oneSearchLogo,
+    logoOnDark: oneSearchLogoOnDark,
+    href: 'https://onesearch.direct/',
+  },
+  {
+    name: 'Groundsure',
+    category: 'Searches',
+    logo: groundsureLogo,
+    onWhitePlate: true,
+    href: 'https://www.groundsure.com/',
   },
   {
     name: 'HM Land Registry',
