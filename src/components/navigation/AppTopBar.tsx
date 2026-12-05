@@ -262,7 +262,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             {isMenuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full z-50 mt-1 w-60 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+                className="absolute right-0 top-full z-50 mt-1 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
               >
                 <div className="flex items-center gap-3 px-4 py-3">
                   {avatar}
