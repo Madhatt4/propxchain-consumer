@@ -49,6 +49,15 @@ describe('AppTopBar admin menu', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/pro/estate-agent');
   });
 
+  it('should cap the menu at the screen height and let it scroll so Log out stays reachable on a phone', () => {
+    openMenu(true);
+
+    const menu = screen.getByRole('menu');
+    expect(menu.className).toContain('max-h-[calc(100dvh-5rem)]');
+    expect(menu.className).toContain('overflow-y-auto');
+    expect(menu.className).not.toContain('overflow-hidden');
+  });
+
   it('should hide the admin portals from non-admins', () => {
     openMenu(false);
 
