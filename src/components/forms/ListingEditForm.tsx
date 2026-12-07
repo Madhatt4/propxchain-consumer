@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
 import { normaliseExternalUrl } from '@/utils/externalUrl';
+import ListingAgentFields from './ListingAgentFields';
+import { NO_AGENT_DETAILS, normaliseAgentListingDetails } from './listingAgentDetails';
+import type { AgentListingDetails, RenderPropertyTypeField } from './listingAgentDetails';
 
 interface Props {
   listing: PropertyListing;
@@ -8,6 +11,8 @@ interface Props {
    *  (even as `null`) renders the field; omitting it leaves the form exactly
    *  as it was — the seller-side import flow has no agency site to link to. */
   agentUrl?: string | null;
+  agentDetails?: AgentListingDetails;
+  renderPropertyTypeField?: RenderPropertyTypeField;
   /** `agentUrl` is `undefined` when this form isn't managing the field —
    *  distinct from `null`, which means the agent deliberately cleared it. A
    *  caller that doesn't render the field must not appear to have blanked it. */
@@ -15,6 +20,7 @@ interface Props {
     updated: PropertyListing,
     provenance: ProvenanceMap,
     agentUrl: string | null | undefined,
+    agentDetails?: AgentListingDetails,
   ) => void;
   onCancel: () => void;
   priceLabel?: string;
@@ -44,8 +50,11 @@ const toFormState = (l: PropertyListing): FormState => ({
   propertyPhrase: l.propertyPhrase,
 });
 
-const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel, priceLabel = 'Price (£)' }) => {
+const ListingEditForm: React.FC<Props> = ({
+  listing, agentUrl, agentDetails, renderPropertyTypeField, onSave, onCancel, priceLabel = 'Price (£)',
+}) => {
   const [form, setForm] = useState<FormState>(toFormState(listing));
+  const [details, setDetails] = useState<AgentListingDetails>(agentDetails ?? NO_AGENT_DETAILS);
   const showAgentUrl = agentUrl !== undefined;
   const [agentUrlRaw, setAgentUrlRaw] = useState<string>(agentUrl ?? '');
   const [agentUrlError, setAgentUrlError] = useState<string | null>(null);
@@ -85,7 +94,7 @@ const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel,
     if (keyFeatures.join('|') !== listing.keyFeatures.join('|')) {
       newProv.keyFeatures = 'user';
     }
-    onSave(updated, newProv, normalisedAgentUrl);
+    onSave(updated, newProv, normalisedAgentUrl, agentDetails && normaliseAgentListingDetails(details));
   };
 
   const L = ({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }): React.ReactElement => (
@@ -136,12 +145,21 @@ const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel,
         </div>
         <div>
           <L htmlFor="propertyType">Property type</L>
-          <input
-            id="propertyType"
-            className={inputClass}
-            value={form.propertyType}
-            onChange={(e) => update('propertyType', e.target.value)}
-          />
+          {renderPropertyTypeField ? (
+            renderPropertyTypeField({
+              id: 'propertyType',
+              className: inputClass,
+              value: details.propertyTypeCode,
+              onChange: (code) => setDetails((d) => ({ ...d, propertyTypeCode: code })),
+            })
+          ) : (
+            <input
+              id="propertyType"
+              className={inputClass}
+              value={form.propertyType}
+              onChange={(e) => update('propertyType', e.target.value)}
+            />
+          )}
         </div>
         <div>
           <L htmlFor="bedrooms">Bedrooms</L>
@@ -203,6 +221,7 @@ const ListingEditForm: React.FC<Props> = ({ listing, agentUrl, onSave, onCancel,
             onChange={(e) => update('agentBranch', e.target.value)}
           />
         </div>
+        {agentDetails && <ListingAgentFields value={details} onChange={setDetails} inputClass={inputClass} />}
         <div className="sm:col-span-2">
           <L htmlFor="description">Description</L>
           <textarea
