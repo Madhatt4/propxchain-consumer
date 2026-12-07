@@ -3,6 +3,8 @@
 
 import type { ReactNode } from 'react';
 
+import type { AgentListingRow } from '@/types/estateAgentListing.types';
+
 export const SUMMARY_MAX_LENGTH = 1000;
 export const DISPLAY_ADDRESS_MAX_LENGTH = 120;
 
@@ -30,5 +32,15 @@ export function normaliseAgentListingDetails(details: AgentListingDetails): Agen
     propertyTypeCode: details.propertyTypeCode,
     summary: blankToNull(details.summary),
     displayAddress: blankToNull(details.displayAddress),
+  };
+}
+
+export type AgentDetailsColumns = Pick<AgentListingRow, 'property_type_code' | 'summary' | 'display_address'>;
+
+export function agentDetailsColumns(details: AgentListingDetails): AgentDetailsColumns {
+  return {
+    property_type_code: details.propertyTypeCode,
+    summary: details.summary,
+    display_address: details.displayAddress,
   };
 }
