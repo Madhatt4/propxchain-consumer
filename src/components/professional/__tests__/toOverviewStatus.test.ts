@@ -10,7 +10,7 @@ import { toOverviewStatus } from '../toOverviewStatus';
  * genuinely pre-exchange states.
  */
 describe('toOverviewStatus', () => {
-  it('should map an exchanged listing or plot to exchanged', () => {
+  it('should map an exchanged plot to exchanged', () => {
     expect(toOverviewStatus('exchanged')).toBe('exchanged');
   });
 
@@ -23,6 +23,8 @@ describe('toOverviewStatus', () => {
     'for_sale',
     'under_offer',
     'sold_stc',
+    'sold_stcm',
+    'reserved',
     'withdrawn',
   ])('should treat the pre-exchange agent status %s as active', (status) => {
     expect(toOverviewStatus(status)).toBe('active');

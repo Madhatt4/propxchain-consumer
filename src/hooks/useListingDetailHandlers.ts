@@ -12,6 +12,8 @@ import type { UseMutationResult } from '@tanstack/react-query';
 
 import { buildMaterialInfo } from '@/utils/materialInfo';
 import { estateAgentListingsService } from '@/services/estateAgentListings.service';
+import { agentDetailsColumns } from '@/components/forms/listingAgentDetails';
+import type { AgentListingDetails } from '@/components/forms/listingAgentDetails';
 import type { MaterialInfo, MaterialInfoOverrides, PublicRecordFacts, SellerPartB } from '@/types/materialInfo.types';
 import type { PropertyListing, ProvenanceMap } from '@/types/listing.types';
 import type { EpcCertificate } from '@/services/epc.service';
@@ -23,6 +25,7 @@ export interface UseListingDetailHandlersResult {
     updated: PropertyListing,
     provenance: ProvenanceMap,
     agentUrl: string | null | undefined,
+    agentDetails?: AgentListingDetails,
   ) => void;
   handleMaterialInfoSave: () => void;
 }
@@ -36,7 +39,7 @@ export function useListingDetailHandlers(
   records: PublicRecordFacts = {},
 ): UseListingDetailHandlersResult {
   const handleDetailsSave = useCallback(
-    (updated: PropertyListing, provenance: ProvenanceMap, agentUrl: string | null | undefined): void => {
+    (updated: PropertyListing, provenance: ProvenanceMap, agentUrl: string | null | undefined, agentDetails?: AgentListingDetails): void => {
       // Rebuild material_info from the just-edited listing rather than
       // saving the stale merged view — otherwise the saved panel can lag
       // an edit to price/tenure/etc. until the agent separately hits
@@ -50,6 +53,7 @@ export function useListingDetailHandlers(
         provenance,
         material_info: rebuiltInfo,
         ...(agentUrl === undefined ? {} : { agent_url: agentUrl }),
+        ...(agentDetails ? agentDetailsColumns(agentDetails) : {}),
       });
     },
     [updateMutation, epc, overrides, seller, records],

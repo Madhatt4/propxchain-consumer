@@ -51,6 +51,22 @@ export interface PublicListingRecord extends PublicAgentListing {
 
 const NOT_FOUND_CODE = 'PGRST116';
 
+type StoredAgentListingRow = Omit<AgentListingRow, 'property_type_code' | 'summary' | 'display_address'> &
+  Partial<Pick<AgentListingRow, 'property_type_code' | 'summary' | 'display_address'>>;
+
+export type AgentListingPatch = Partial<Pick<AgentListingRow,
+  'listing' | 'provenance' | 'material_info' | 'source_url' | 'agent_url' | 'jurisdiction'
+  | 'property_type_code' | 'summary' | 'display_address'>>;
+
+export function withPortalFieldDefaults(row: StoredAgentListingRow): AgentListingRow {
+  return {
+    ...row,
+    property_type_code: row.property_type_code ?? null,
+    summary: row.summary ?? null,
+    display_address: row.display_address ?? null,
+  };
+}
+
 /**
  * Generate a URL-safe slug for a public listing:
  * `${slug(agencyName)}-${slug(postcode)}-${id.slice(0,6)}`.
@@ -71,7 +87,7 @@ export const estateAgentListingsService = {
     if (error) {
       throw new Error(`Failed to fetch listings: ${error.message}`);
     }
-    return (data ?? []) as AgentListingRow[];
+    return ((data ?? []) as StoredAgentListingRow[]).map(withPortalFieldDefaults);
   },
 
   /** Fetch a single listing by ID. Returns null when not found. */
@@ -82,7 +98,7 @@ export const estateAgentListingsService = {
       if (error.code === NOT_FOUND_CODE) return null;
       throw new Error(`Failed to fetch listing: ${error.message}`);
     }
-    return data as AgentListingRow;
+    return withPortalFieldDefaults(data as StoredAgentListingRow);
   },
 
   /** Create a new listing as a draft with empty material info. */
@@ -96,20 +112,17 @@ export const estateAgentListingsService = {
     if (error) {
       throw new Error(`Failed to create listing: ${error.message}`);
     }
-    return data as AgentListingRow;
+    return withPortalFieldDefaults(data as StoredAgentListingRow);
   },
 
   /** Partial-update a listing's editable fields. */
-  async update(
-    id: string,
-    patch: Partial<Pick<AgentListingRow, 'listing' | 'provenance' | 'material_info' | 'source_url' | 'agent_url' | 'jurisdiction'>>,
-  ): Promise<AgentListingRow> {
+  async update(id: string, patch: AgentListingPatch): Promise<AgentListingRow> {
     const { data, error } = await supabase.from('agent_listings').update(patch).eq('id', id).select().single();
 
     if (error) {
       throw new Error(`Failed to update listing: ${error.message}`);
     }
-    return data as AgentListingRow;
+    return withPortalFieldDefaults(data as StoredAgentListingRow);
   },
 
   /**

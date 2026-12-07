@@ -6,13 +6,13 @@ import type { MaterialInfo } from './materialInfo.types';
 
 export type AgentListingStatus =
   | 'valuation' | 'valuation_lost' | 'instructed'
-  | 'for_sale' | 'under_offer' | 'sold_stc' | 'exchanged' | 'completed' | 'withdrawn'
+  | 'for_sale' | 'under_offer' | 'sold_stc' | 'sold_stcm' | 'reserved' | 'completed' | 'withdrawn'
   | 'to_let' | 'let_agreed' | 'let';
 export type ListingMarket = 'sale' | 'let';
 export type LettingJurisdiction = 'england' | 'wales';
 export const PRE_MARKET_STATUSES: readonly AgentListingStatus[] = ['valuation', 'valuation_lost', 'instructed'] as const;
 export const PUBLIC_STATUSES: readonly AgentListingStatus[] =
-  ['for_sale', 'under_offer', 'sold_stc', 'exchanged', 'completed', 'withdrawn'] as const;
+  ['for_sale', 'under_offer', 'sold_stc', 'sold_stcm', 'reserved', 'completed', 'withdrawn'] as const;
 export type AgentListingSource = 'rightmove' | 'website' | 'manual';
 
 export interface AgentListingRow {
@@ -27,6 +27,9 @@ export interface AgentListingRow {
   /** The agency's own listing page for this property, agent-entered. */
   agent_url: string | null;
   listing: PropertyListing;
+  property_type_code: number | null;
+  summary: string | null;
+  display_address: string | null;
   provenance: ProvenanceMap;
   material_info: MaterialInfo;
   transaction_id: string | null;
