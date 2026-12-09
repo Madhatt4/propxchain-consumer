@@ -37,7 +37,9 @@ export function useListingCreateFlow(organisationId: string | null): UseListingC
   const [createdRow, setCreatedRow] = useState<AgentListingRow | null>(null);
 
   const onStarted = useCallback(
-    (result: StartSaleResult): void => navigate(`/transaction/${result.transactionId}/flow`),
+    (result: StartSaleResult): void => {
+      navigate(`/transaction/${result.transactionId}/flow`);
+    },
     [navigate],
   );
   const startSale = useListingStartSale(createdRow?.id, organisationId, onStarted);
