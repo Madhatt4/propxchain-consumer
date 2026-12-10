@@ -97,6 +97,8 @@ const EstateAgentRedressPendingField: React.FC<EstateAgentRedressPendingFieldPro
 
 interface EstateAgentCompaniesHouseStatusProps {
   chData: CompaniesHouseCompany | null;
+  agencyName: string;
+  onUseRegisteredName: () => void;
   chLookupRan: boolean;
   companyNumber: string;
   isDissolved: boolean;
@@ -105,6 +107,8 @@ interface EstateAgentCompaniesHouseStatusProps {
 /** Result cards below the Companies House input: match, no-match, or dissolved. */
 const EstateAgentCompaniesHouseStatus: React.FC<EstateAgentCompaniesHouseStatusProps> = ({
   chData,
+  agencyName,
+  onUseRegisteredName,
   chLookupRan,
   companyNumber,
   isDissolved,
@@ -117,6 +121,18 @@ const EstateAgentCompaniesHouseStatus: React.FC<EstateAgentCompaniesHouseStatusP
           <p className="mt-1 font-[DM_Sans] text-sm text-[#5F8A68]">
             {chData.isActive ? 'Active' : chData.status} since {chData.incorporatedOn.slice(0, 4)}
           </p>
+        )}
+        {chData.isActive && agencyName.trim() !== chData.name && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 font-[DM_Sans] text-sm text-[#1A1A1A]">
+            <span>Your agency name doesn&apos;t match the registered name.</span>
+            <button
+              type="button"
+              onClick={onUseRegisteredName}
+              className="rounded-md border border-[#0D9488] px-3 py-1 font-medium text-[#0D9488] hover:bg-[#0D9488] hover:text-white"
+            >
+              Use {chData.name}
+            </button>
+          </div>
         )}
       </div>
     )}
@@ -142,6 +158,8 @@ const EstateAgentCompaniesHouseStatus: React.FC<EstateAgentCompaniesHouseStatusP
 
 interface EstateAgentCompaniesHouseFieldProps {
   companyNumber: string;
+  agencyName: string;
+  onUseRegisteredName: () => void;
   onChange: (value: string) => void;
   chLookupLoading: boolean;
   chLookupRan: boolean;
@@ -152,6 +170,8 @@ interface EstateAgentCompaniesHouseFieldProps {
 /** Optional Companies House number input, with live-lookup status below it. */
 const EstateAgentCompaniesHouseField: React.FC<EstateAgentCompaniesHouseFieldProps> = ({
   companyNumber,
+  agencyName,
+  onUseRegisteredName,
   onChange,
   chLookupLoading,
   chLookupRan,
@@ -178,6 +198,8 @@ const EstateAgentCompaniesHouseField: React.FC<EstateAgentCompaniesHouseFieldPro
     </div>
     <EstateAgentCompaniesHouseStatus
       chData={chData}
+      agencyName={agencyName}
+      onUseRegisteredName={onUseRegisteredName}
       chLookupRan={chLookupRan}
       companyNumber={companyNumber}
       isDissolved={isDissolved}
@@ -236,7 +258,7 @@ const RegisterEstateAgentBusinessStep: React.FC<RegisterEstateAgentBusinessStepP
           <EstateAgentBusinessTextField id="ea-membership-number" label="Membership number" value={value.redressNumber} onChange={(v) => update({ redressNumber: v })} />
         )}
         <EstateAgentRedressPendingField checked={value.redressPending} onChange={(v) => update({ redressPending: v, redressNumber: '' })} />
-        <EstateAgentCompaniesHouseField companyNumber={value.companyNumber} onChange={(v) => update({ companyNumber: v })} chLookupLoading={chLookupLoading} chLookupRan={chLookupRan} chData={value.chData} isDissolved={isDissolved} />
+        <EstateAgentCompaniesHouseField companyNumber={value.companyNumber} agencyName={value.agencyName} onUseRegisteredName={() => update({ agencyName: value.chData?.name ?? value.agencyName })} onChange={(v) => update({ companyNumber: v })} chLookupLoading={chLookupLoading} chLookupRan={chLookupRan} chData={value.chData} isDissolved={isDissolved} />
         {error && <div className="rounded-md border border-[#DC2626]/30 bg-[#FEF2F2] p-3 font-[DM_Sans] text-sm text-[#DC2626]">{error}</div>}
       </div>
 

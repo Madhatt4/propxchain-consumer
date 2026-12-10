@@ -153,7 +153,11 @@ function useEstateAgentBusinessState(): EstateAgentBusinessState {
   const [businessDetails, setBusinessDetails] = useState<EstateAgentBusinessDetails>(EMPTY_BUSINESS_DETAILS);
   const [businessError, setBusinessError] = useState<string | null>(null);
   const handleChLookupResult = useCallback((result: CompaniesHouseCompany | null): void => {
-    setBusinessDetails((prev) => ({ ...prev, chData: result, verified: result != null && result.isActive }));
+    setBusinessDetails((prev) => {
+      const isVerified = result != null && result.isActive;
+      const agencyName = isVerified && !prev.agencyName.trim() ? result.name : prev.agencyName;
+      return { ...prev, chData: result, verified: isVerified, agencyName };
+    });
   }, []);
   const { chLookupLoading, chLookupRan } = useCompaniesHouseLookup(businessDetails.companyNumber, handleChLookupResult);
   const isDissolved = businessDetails.chData != null && !businessDetails.chData.isActive;
