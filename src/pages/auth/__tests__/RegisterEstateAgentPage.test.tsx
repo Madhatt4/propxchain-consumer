@@ -121,6 +121,43 @@ describe('<RegisterEstateAgentPage>', () => {
     expect(signUp).not.toHaveBeenCalled();
   });
 
+  it('should fill an empty agency name with the Companies House registered name', async () => {
+    lookupCompany.mockResolvedValue({
+      companyNumber: '12345678', name: 'ACME HOMES LIMITED', status: 'active',
+      incorporatedOn: '2015-03-01', address: {}, isActive: true,
+    });
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/companies house number/i), { target: { value: '12345678' } });
+    await waitFor(() => expect(screen.getByLabelText(/agency name/i)).toHaveValue('ACME HOMES LIMITED'), { timeout: 2000 });
+    expect(screen.queryByRole('button', { name: /use acme homes limited/i })).not.toBeInTheDocument();
+  });
+
+  it('should keep a typed agency name and offer the registered name when they differ', async () => {
+    lookupCompany.mockResolvedValue({
+      companyNumber: '12345678', name: 'ACME HOMES LIMITED', status: 'active',
+      incorporatedOn: '2015-03-01', address: {}, isActive: true,
+    });
+    renderPage();
+    fillRequiredBusinessFields();
+    fireEvent.change(screen.getByLabelText(/companies house number/i), { target: { value: '12345678' } });
+    const useName = await screen.findByRole('button', { name: /use acme homes limited/i }, { timeout: 2000 });
+    expect(screen.getByLabelText(/agency name/i)).toHaveValue('Acme Homes');
+    fireEvent.click(useName);
+    expect(screen.getByLabelText(/agency name/i)).toHaveValue('ACME HOMES LIMITED');
+    expect(screen.queryByRole('button', { name: /use acme homes limited/i })).not.toBeInTheDocument();
+  });
+
+  it('should not fill the agency name from a dissolved company', async () => {
+    lookupCompany.mockResolvedValue({
+      companyNumber: '12345678', name: 'OLD ESTATES LTD', status: 'dissolved',
+      incorporatedOn: '2001-01-01', address: {}, isActive: false,
+    });
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/companies house number/i), { target: { value: '12345678' } });
+    await waitFor(() => expect(screen.getAllByText(/dissolved/i).length).toBeGreaterThan(0), { timeout: 2000 });
+    expect(screen.getByLabelText(/agency name/i)).toHaveValue('');
+  });
+
   it('blocks continue and shows an error for a non-empty invalid Companies House number', () => {
     renderPage();
     fillRequiredBusinessFields();
