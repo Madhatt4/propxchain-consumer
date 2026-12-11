@@ -61,19 +61,25 @@ describe('decideRoute', () => {
     expect(result.path).toBe('/pro/conveyancer');
   });
 
-  it('should keep an agent or developer on the shared /dashboard', () => {
-    expect(decideRoute({ ...baseArgs(), portalKinds: ['agent'] }).path).toBe('/dashboard');
+  it('should send an estate agent to the estate agent portal', () => {
+    expect(decideRoute({ ...baseArgs(), portalKinds: ['agent'] }).path).toBe('/pro/estate-agent');
+  });
+
+  it('should keep a developer on the shared /dashboard', () => {
     expect(decideRoute({ ...baseArgs(), portalKinds: ['developer'] }).path).toBe('/dashboard');
   });
 
-  it('should send a conveyancer who is also an agent to the shared /dashboard', () => {
-    // Mirrors Dashboard_Premium: an agent who is also a conveyancer is an agent first.
-    expect(decideRoute({ ...baseArgs(), portalKinds: ['agent', 'conveyancer'] }).path).toBe('/dashboard');
+  it('should send an agent who is also a conveyancer or developer to the estate agent portal', () => {
+    expect(decideRoute({ ...baseArgs(), portalKinds: ['agent', 'conveyancer'] }).path).toBe('/pro/estate-agent');
+    expect(decideRoute({ ...baseArgs(), portalKinds: ['agent', 'developer'] }).path).toBe('/pro/estate-agent');
   });
 
   it('should send a conveyancer who is also a developer to the conveyancer workspace', () => {
-    // Only agency outranks conveyancing; builder pages stay in the side menu.
     expect(decideRoute({ ...baseArgs(), portalKinds: ['developer', 'conveyancer'] }).path).toBe('/pro/conveyancer');
+  });
+
+  it('should still send an estate agent in the phone app to /app', () => {
+    expect(decideRoute({ ...baseArgs(), native: true, portalKinds: ['agent'] }).path).toBe('/app');
   });
 
   it('should still send a conveyancer in the phone app to /app', () => {
