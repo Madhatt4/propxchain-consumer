@@ -19,6 +19,7 @@ import SignInDialog from '@/components/auth/SignInDialog';
 import { HeroSection } from '@/components/landing/marketing/HeroSection';
 import { AudienceCards } from '@/components/landing/marketing/AudienceCards';
 import { PartnerStrip } from '@/components/landing/marketing/PartnerStrip';
+import { MediaStrip } from '@/components/landing/marketing/MediaStrip';
 import { ProblemSection } from '@/components/landing/marketing/ProblemSection';
 import { HowItWorksSection } from '@/components/landing/marketing/HowItWorksSection';
 import { AssistantsSection } from '@/components/landing/marketing/AssistantsSection';
@@ -73,6 +74,7 @@ const LandingPage: FC = () => {
       <main id="pg" ref={contentRef} className="px-pg">
         <AudienceCards onScrollTo={scrollTo} />
         <PartnerStrip />
+        <MediaStrip />
         <ProblemSection />
         <HowItWorksSection />
         <AssistantsSection />
