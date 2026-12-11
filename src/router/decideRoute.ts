@@ -4,18 +4,18 @@
 /**
  * Post-login routing decision.
  *
- * Pure function: no side effects, no I/O. Everyone who is signed in and
- * verified lands on the same dashboard (in the phone app, its home screen at
- * /app). An agent's or developer's own pages (listings and pipeline, builder
- * sites) are extra items in that dashboard's side menu, not separate front
- * doors. A conveyancer is the exception: their work is matters, not their own
- * deals, so they land in the conveyancer workspace at /pro/conveyancer, with
- * the shared dashboard one menu item away.
+ * Pure function: no side effects, no I/O. A consumer or developer who is
+ * signed in and verified lands on the shared dashboard (in the phone app, its
+ * home screen at /app). An estate agent lands in the estate agent portal at
+ * /pro/estate-agent, and a conveyancer in the conveyancer workspace at
+ * /pro/conveyancer: their work is listings and matters, not their own deals.
+ * The shared dashboard stays one menu item away.
  */
 
 import type { PortalKind } from '@/components/navigation/portalSections';
 
 export const CONVEYANCER_WORKSPACE_PATH = '/pro/conveyancer';
+export const ESTATE_AGENT_PORTAL_PATH = '/pro/estate-agent';
 
 export type OrganisationType =
   | 'consumer'
@@ -67,11 +67,11 @@ export function decideRoute(args: DecideRouteArgs): RouteDecision {
     return { path: '/app', reason: 'signed in: phone app home' };
   }
 
-  // An agent who is also a conveyancer is an agent first (same rule as the
-  // shared dashboard's isConveyancer). Only agency outranks conveyancing: a
-  // developer that is also a conveyancer lands here, builder pages one menu
-  // item away.
-  if (portalKinds.includes('conveyancer') && !portalKinds.includes('agent')) {
+  if (portalKinds.includes('agent')) {
+    return { path: ESTATE_AGENT_PORTAL_PATH, reason: 'signed in: estate agent portal' };
+  }
+
+  if (portalKinds.includes('conveyancer')) {
     return { path: CONVEYANCER_WORKSPACE_PATH, reason: 'signed in: conveyancer workspace' };
   }
 
