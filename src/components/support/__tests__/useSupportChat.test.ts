@@ -46,6 +46,16 @@ function ticketReply(id: string): InvokeResult {
   return { data: { ticket: { id } }, error: null };
 }
 
+function deferredInvoke(): { resolve: (value: InvokeResult) => void } {
+  let resolve: (value: InvokeResult) => void = () => undefined;
+  mockInvoke.mockReturnValueOnce(
+    new Promise<InvokeResult>((settle) => {
+      resolve = settle;
+    }),
+  );
+  return { resolve: (value) => resolve(value) };
+}
+
 function callsTo(fn: string): unknown[][] {
   return mockInvoke.mock.calls.filter((call) => call[0] === fn);
 }
@@ -102,6 +112,28 @@ describe('useSupportChat', () => {
       expect(result.current.sending).toBe(false);
     });
 
+    it('should keep the first answer when send runs from a render that was still waiting for it', async () => {
+      const answer = deferredInvoke();
+      const result = renderChat();
+      act(() => result.current.setDraft('First question'));
+      let firstSend: Promise<void> = Promise.resolve();
+      act(() => {
+        firstSend = result.current.send();
+      });
+      act(() => result.current.setDraft('Second question'));
+      const sendWhileWaiting = result.current.send;
+      await act(async () => {
+        answer.resolve(CHAT_REPLY);
+        await firstSend;
+      });
+
+      await act(() => sendWhileWaiting());
+
+      expect(callsTo('support-chat')).toHaveLength(1);
+      expect(result.current.turns.map((turn) => turn.role)).toEqual(['user', 'assistant']);
+      expect(result.current.draft).toBe('Second question');
+    });
+
     it('should send a second question after the first is answered', async () => {
       const result = renderChat();
 
@@ -137,6 +169,29 @@ describe('useSupportChat', () => {
       expect(callsTo('support-ticket')).toHaveLength(1);
       expect(ids).toEqual(['ticket-1', null]);
       expect(result.current.creatingTicket).toBe(false);
+    });
+
+    it('should not raise a second ticket from a render that was still waiting for the first', async () => {
+      const result = renderChat();
+      await ask(result, 'I want a person');
+      const ticket = deferredInvoke();
+      let firstTicket: Promise<string | null> = Promise.resolve(null);
+      act(() => {
+        firstTicket = result.current.openTicket();
+      });
+      const openTicketWhileWaiting = result.current.openTicket;
+      await act(async () => {
+        ticket.resolve(ticketReply('ticket-1'));
+        await firstTicket;
+      });
+
+      let secondId: string | null = 'unset';
+      await act(async () => {
+        secondId = await openTicketWhileWaiting();
+      });
+
+      expect(secondId).toBeNull();
+      expect(callsTo('support-ticket')).toHaveLength(1);
     });
 
     it('should raise the ticket on a retry after a failed attempt', async () => {

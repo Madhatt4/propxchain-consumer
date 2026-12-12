@@ -79,7 +79,7 @@ export function useSupportChat(context: ChatContext): SupportChat {
 
   const send = useCallback(async (): Promise<void> => {
     const text = draft.trim();
-    if (!text || isSendInFlight.current) return;
+    if (!text || sending || isSendInFlight.current) return;
     isSendInFlight.current = true;
     const asked = makeTurn({ role: 'user', text });
     const history = [...turns, asked];
@@ -103,10 +103,10 @@ export function useSupportChat(context: ChatContext): SupportChat {
       isSendInFlight.current = false;
       setSending(false);
     }
-  }, [context, draft, makeTurn, setDraft, turns]);
+  }, [context, draft, makeTurn, sending, setDraft, turns]);
 
   const openTicket = useCallback(async (): Promise<string | null> => {
-    if (isTicketInFlight.current || turns.length === 0) return null;
+    if (creatingTicket || isTicketInFlight.current || turns.length === 0) return null;
     isTicketInFlight.current = true;
     setCreatingTicket(true);
     setTicketError(null);
@@ -135,7 +135,7 @@ export function useSupportChat(context: ChatContext): SupportChat {
       isTicketInFlight.current = false;
       setCreatingTicket(false);
     }
-  }, [context, turns]);
+  }, [context, creatingTicket, turns]);
 
   return {
     turns,
