@@ -562,8 +562,10 @@
 .px-landing .px-media-card {
   display: grid;
   gap: 0.3rem;
+  align-content: start;
   width: 22rem;
   max-width: 100%;
+  height: 100%;
   padding: 1rem 1.25rem;
   text-decoration: none;
 }
