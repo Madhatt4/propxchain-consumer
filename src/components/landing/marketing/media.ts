@@ -26,6 +26,27 @@ export const MEDIA_ITEMS: MediaItem[] = [
     href: 'https://clc-uk.org/wp-content/uploads/2026/11/Smart-Property-Data-2026-Final-for-publication.pdf',
     publishedOn: '2026-11-23',
   },
+  {
+    outlet: "Today's Conveyancer",
+    kind: 'Article',
+    title: "Hackathon 'proves home-moving data can be shared securely in real-time'",
+    href: 'https://todaysconveyancer.co.uk/hackathons-proves-home-moving-data-can-shared-securely-real-time/',
+    publishedOn: '2026-06-16',
+  },
+  {
+    outlet: 'The Intermediary',
+    kind: 'Article',
+    title: 'OPDA collaborates with proptech firms to test seamless data sharing',
+    href: 'https://theintermediary.co.uk/2026/06/opda-collaborates-with-proptech-firms-to-test-seamless-data-sharing/',
+    publishedOn: '2026-06-11',
+  },
+  {
+    outlet: 'IFA Magazine',
+    kind: 'Article',
+    title: 'Property data breakthrough could speed up homebuying process',
+    href: 'https://ifamagazine.com/property-data-sharing-project-aims-to-speed-up/',
+    publishedOn: '2026-06-11',
+  },
 ];
 
 function toCalendarDate(date: Date): string {

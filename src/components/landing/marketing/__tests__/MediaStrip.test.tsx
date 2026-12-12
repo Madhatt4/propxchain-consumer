@@ -11,27 +11,29 @@ function setToday(isoDateTime: string): void {
   vi.setSystemTime(new Date(isoDateTime));
 }
 
+const UPCOMING_ARTICLE_TITLE = '"Not known": the TA6\'s favourite hiding place';
+
 describe('landing media strip', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('should show both items once the article publish date has arrived', () => {
+  it('should show every item once the article publish date has arrived', () => {
     setToday('2026-12-18T12:00:00');
 
     render(<MediaStrip />);
 
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getAllByRole('link')).toHaveLength(5);
   });
 
-  it('should show only the report before the article publish date', () => {
+  it('should hold back the upcoming article before its publish date', () => {
     setToday('2026-12-11T12:00:00');
 
     render(<MediaStrip />);
 
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getAllByRole('link')).toHaveLength(4);
     expect(screen.getByText('Smart Property Data 2026')).toBeInTheDocument();
-    expect(screen.queryByText("Today's Conveyancer")).not.toBeInTheDocument();
+    expect(screen.queryByText(UPCOMING_ARTICLE_TITLE)).not.toBeInTheDocument();
   });
 
   it('should show the article on its publish date', () => {
@@ -39,7 +41,7 @@ describe('landing media strip', () => {
 
     render(<MediaStrip />);
 
-    expect(screen.getByText("Today's Conveyancer")).toBeInTheDocument();
+    expect(screen.getByText(UPCOMING_ARTICLE_TITLE)).toBeInTheDocument();
   });
 
   it('should list the newest item first', () => {
@@ -48,8 +50,11 @@ describe('landing media strip', () => {
     render(<MediaStrip />);
 
     const links = screen.getAllByRole('link');
-    expect(links[0]).toHaveTextContent("Today's Conveyancer");
+    expect(links[0]).toHaveTextContent(UPCOMING_ARTICLE_TITLE);
     expect(links[1]).toHaveTextContent('Smart Property Data 2026');
+    expect(links[2]).toHaveTextContent("Today's Conveyancer");
+    expect(links[3]).toHaveTextContent('The Intermediary');
+    expect(links[4]).toHaveTextContent('IFA Magazine');
   });
 
   it('should render nothing when nothing is published', () => {
@@ -77,6 +82,9 @@ describe('landing media strip', () => {
     expect(hrefs).toEqual([
       'https://todaysconveyancer.co.uk/not-known-ta6s-favourite-hidingplace/',
       'https://clc-uk.org/wp-content/uploads/2026/11/Smart-Property-Data-2026-Final-for-publication.pdf',
+      'https://todaysconveyancer.co.uk/hackathons-proves-home-moving-data-can-shared-securely-real-time/',
+      'https://theintermediary.co.uk/2026/06/opda-collaborates-with-proptech-firms-to-test-seamless-data-sharing/',
+      'https://ifamagazine.com/property-data-sharing-project-aims-to-speed-up/',
     ]);
     for (const link of screen.getAllByRole('link')) {
       expect(link).toHaveAttribute('target', '_blank');
