@@ -47,6 +47,12 @@ function rec(over: Partial<NextStepRecommendation> = {}): NextStepRecommendation
   } as NextStepRecommendation;
 }
 
+async function pressEscapeOnceFocusIsTrapped(): Promise<void> {
+  const card = await screen.findByTestId('next-step-card');
+  await waitFor(() => expect(card).toHaveFocus());
+  fireEvent.keyDown(window, { key: 'Escape' });
+}
+
 describe('NextStepCard — minimise', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -205,23 +211,20 @@ describe('NextStepCard — overlay presentation', () => {
 
   it('should minimise on Escape so the modal is not a keyboard trap', async () => {
     render(<NextStepCard txId="tx-1" presentation="overlay" />);
-    await screen.findByTestId('next-step-card');
-    fireEvent.keyDown(window, { key: 'Escape' });
+    await pressEscapeOnceFocusIsTrapped();
     expect(await screen.findByTestId('next-step-minimised')).toBeInTheDocument();
   });
 
   it('should leave the minimised icon in the flow, not floating', async () => {
     render(<NextStepCard txId="tx-1" presentation="overlay" />);
-    await screen.findByTestId('next-step-card');
-    fireEvent.keyDown(window, { key: 'Escape' });
+    await pressEscapeOnceFocusIsTrapped();
     await screen.findByTestId('next-step-minimised');
     expect(screen.queryByTestId('next-step-overlay')).not.toBeInTheDocument();
   });
 
   it('should float again when the blocker changes', async () => {
     const { unmount } = render(<NextStepCard txId="tx-1" presentation="overlay" />);
-    await screen.findByTestId('next-step-card');
-    fireEvent.keyDown(window, { key: 'Escape' });
+    await pressEscapeOnceFocusIsTrapped();
     await screen.findByTestId('next-step-minimised');
     unmount();
 
@@ -243,7 +246,8 @@ describe('NextStepCard — overlay focus handling', () => {
 
   it('should move focus into the card when it floats', async () => {
     render(<NextStepCard txId="tx-1" presentation="overlay" />);
-    expect(await screen.findByTestId('next-step-card')).toHaveFocus();
+    const card = await screen.findByTestId('next-step-card');
+    await waitFor(() => expect(card).toHaveFocus());
   });
 
   it('should not steal focus when inline', async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { render, screen, within, type RenderResult } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -16,6 +16,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 const OPEN = 'false';
 const CLOSED = 'true';
+const COLD_IMPORT_TIMEOUT_MS = 60_000;
 
 /** Loads a module fresh against a given maintenance-mode value. */
 async function withFlag<T>(maintenance: string, load: () => Promise<T>): Promise<T> {
@@ -43,6 +44,14 @@ function audience({ container }: RenderResult, id: string): HTMLElement {
 }
 
 const noop = (): void => {};
+
+async function payColdImportCostOutsideTestBudgets(): Promise<void> {
+  await import('../MarketingNav');
+  await import('../AudienceSections');
+  await import('../HeroSection');
+}
+
+beforeAll(payColdImportCostOutsideTestBudgets, COLD_IMPORT_TIMEOUT_MS);
 
 describe('landing CTAs when sign-ups are open', () => {
   afterEach(() => {
