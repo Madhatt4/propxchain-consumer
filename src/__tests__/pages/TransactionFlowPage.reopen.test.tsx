@@ -128,6 +128,7 @@ describe('TransactionFlowPage — reopening a completed stage', () => {
     flow.role = 'seller';
     flow.stages = [stage('seller-3', 3, 'Property Info Forms', 'seller')];
     renderPage();
+    fireEvent.click(await screen.findByRole('tab', { name: /Property Info Forms/ }));
 
     expect(await screen.findByText('Property information forms submitted')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Review or update' }));
@@ -141,6 +142,7 @@ describe('TransactionFlowPage — reopening a completed stage', () => {
     flow.stages = [stage('seller-3', 3, 'Property Info Forms', 'seller')];
     flow.editing = ['seller-3'];
     renderPage();
+    fireEvent.click(await screen.findByRole('tab', { name: /Property Info Forms/ }));
 
     // The uploaded TA6 can be replaced; the forms can be opened online again.
     expect(await screen.findAllByRole('button', { name: 'Replace upload' })).toHaveLength(2);

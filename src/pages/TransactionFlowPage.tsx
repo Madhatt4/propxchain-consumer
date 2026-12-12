@@ -12,6 +12,7 @@ import { useMoveNarrator } from '../hooks/useMoveNarrator';
 import { TopBar } from '../components/transaction/flow/TopBar';
 import { StageCard } from '../components/transaction/flow/StageCard';
 import { StageTabs, BUYER_SIDE_TAB_ID, SALES_PACK_TAB_ID } from '../components/transaction/flow/StageTabs';
+import { resolveActiveStageId } from '../components/transaction/flow/resolveActiveStageId';
 import { ConveyancerDirectConfirm } from '../components/transaction/flow/ConveyancerDirectConfirm';
 import { OtherPartyProgressCard } from '../components/transaction/flow/OtherPartyProgressCard';
 import { CostFooterMobile } from '../components/transaction/flow/CostFooterMobile';
@@ -32,20 +33,16 @@ import { SurveyPanel } from '../components/providers/SurveyPanel';
 import { SurveyReferralStatusCard } from '../components/providers/SurveyReferralStatusCard';
 import { BuyerInviteCard } from '../components/transaction/flow/BuyerInviteCard';
 import BotPanelCard from '../components/transaction/BotPanelCard';
-import NextStepCard from '../components/common/NextStepCard';
 import { conveyancerMatterPath, NO_CONVEYANCERS, type DealConveyancers } from '@/lib/dealConveyancers';
 import { OfferExpiryLine } from '../components/transaction/flow/OfferExpiryLine';
 import { SearchAgeLine } from '../components/transaction/flow/SearchAgeLine';
 import { MandateBanners } from '../components/transaction/flow/MandateBanners';
 import { AddEstateAgentPanel } from '../components/transaction/flow/AddEstateAgentPanel';
-import { TOPBAR_ACTION_SLOT_ID } from '../components/navigation/AppTopBar';
-import { flashNextStepTarget } from '../utils/nextStepHighlight';
 import MoveNarratorBanner from '../components/transaction/MoveNarratorBanner';
 import { SalesPackTab } from '../components/transaction/tabs/SalesPackTab';
 import { usePackReadiness, useRefreshPackReadiness } from '../hooks/usePackReadiness';
 import { useTitlePullResumeRedirect } from '../hooks/useTitlePullResumeRedirect';
 import MoveNarratorPreviewButton from '../components/transaction/MoveNarratorPreviewButton';
-import { useMoveNarratorNotifications } from '../hooks/useMoveNarratorNotifications';
 import RestorePill from '../components/common/RestorePill';
 import { ConfirmEditDialog } from '../components/common/ConfirmEditDialog';
 import { icpService } from '../services/icp.service';
@@ -84,7 +81,6 @@ import type { Tenure } from '../types/listing.types';
 import type { StructuredAddress } from '../services/pafAddress';
 import type { StageConfig, JourneyRole } from '../types/stage.types';
 import type { DealSide } from '../lib/dealAccess';
-import { resolveNextStepDestination } from '../utils/nextStepDestination';
 import { accessFor, accessForId, canAct } from '@/lib/dealAccess';
 import { ViewOnlyFrame } from '@/components/transaction/ViewOnlyFrame';
 import { canReopenStage, reopenNeedsConfirm } from '@/components/transaction/flow/stageReopen';
@@ -545,12 +541,6 @@ export default function TransactionFlowPage(): ReactElement {
     refreshKey: invalidationKey,
   });
 
-  // The AI card supersedes the NextStepCard (they say the same thing). Show it
-  // once one has been delivered for this transaction; until then fall back to
-  // the NextStepCard so nobody is left without next-step guidance.
-  const { notifications: aiNotifs } = useMoveNarratorNotifications();
-  const hasAiCard = aiNotifs.some((n) => n.txId === id);
-
   const completeStage = (stageId: string): void => {
     const el = stageRefs.current.get(stageId);
     if (el) {
@@ -578,14 +568,10 @@ export default function TransactionFlowPage(): ReactElement {
     setDetailOpen(true);
   }, [activeJourney]);
 
-  const resolvedStageId = useMemo(() => {
-    if (activeStageId === SALES_PACK_TAB_ID) return activeStageId;
-    if (activeStageId === BUYER_SIDE_TAB_ID && activeJourney === 'seller') return activeStageId;
-    if (activeStageId && visibleStages.some((s) => s.id === activeStageId)) return activeStageId;
-    return (
-      visibleStages.find((s) => s.status === 'active')?.id ?? visibleStages[0]?.id ?? null
-    );
-  }, [activeStageId, visibleStages, activeJourney]);
+  const resolvedStageId = useMemo(
+    () => resolveActiveStageId(activeStageId, activeJourney, visibleStages),
+    [activeStageId, visibleStages, activeJourney],
+  );
 
   // Back from paying for a title pull with Stage 1 done: open the pack once.
   const openSalesPack = useCallback(() => setActiveStageId(SALES_PACK_TAB_ID), []);
@@ -655,36 +641,6 @@ export default function TransactionFlowPage(): ReactElement {
     setDetailOpen(true);
   };
 
-  /**
-   * Send the user to the stage where a next-step action actually happens.
-   *
-   * The mapping lives in utils/nextStepDestination so every action can be
-   * tested against both journeys without mounting this page. Resolved here
-   * rather than inside NextStepCard because only this page knows the journey
-   * role and owns stage selection and the scroll refs.
-   *
-   * Previously this fell back to `setDetailOpen(true)` for anything it could
-   * not map — and detailOpen already defaults to true, so those clicks did
-   * nothing whatsoever. Four of the six actions were dead for a buyer. The
-   * resolver now guarantees a destination whenever any stage exists.
-   */
-  const handleNextStepAction = (action: string): void => {
-    const journey: JourneyRole = activeJourney === 'seller' ? 'seller' : 'buyer';
-    const destination = resolveNextStepDestination(action, journey, visibleStages);
-    if (!destination) return;
-
-    selectStage(destination.stageId);
-    // Let the stage mount before scrolling to it.
-    const target = destination.stageId;
-    requestAnimationFrame(() => {
-      const el = stageRefs.current.get(target);
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Ring it once the scroll has settled, so the marker is not already
-      // fading by the time the user's eye arrives.
-      window.setTimeout(() => flashNextStepTarget(el), 400);
-    });
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#060b18] relative overflow-hidden transition-colors">
       {/* Ambient orbs */}
@@ -734,9 +690,6 @@ export default function TransactionFlowPage(): ReactElement {
           overviewTop={(
             <>
 
-        {/* Lead with the next action. An anxious, once-a-decade seller should
-            see what to do before any progress dashboards. AI assistance lives
-            in the sidebar, so the next-step card stands alone here. */}
         {/* Admin-only: fire the Move Narrator on demand against the current
             state so the AI card appears in seconds, without needing a real
             blocker change. For testing / demoing the push. */}
@@ -755,21 +708,6 @@ export default function TransactionFlowPage(): ReactElement {
             toast) the moment one is delivered, so the user sees it in context,
             not only in the notification bell. */}
         {id && <MoveNarratorBanner txId={id} className="mb-4" />}
-
-        {/* Once an AI card has arrived the banner above replaces this; before
-            that, show the NextStepCard. */}
-        {id && !hasAiCard && (
-          <div className="mb-4 [&>*]:!mb-0">
-            <NextStepCard
-              txId={id}
-              variant="full"
-              presentation="overlay"
-              refreshKey={invalidationKey}
-              onAction={handleNextStepAction}
-              minimisedPortalId={TOPBAR_ACTION_SLOT_ID}
-            />
-          </div>
-        )}
 
         {id && <SearchAgeLine transactionId={id} refreshKey={invalidationKey} className="mb-4" />}
         {/* Mortgage offer expiry: every party sees it once the buyer's offer is within a month of running out. */}
