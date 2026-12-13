@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
+import { LookPicker } from '../components/settings/LookPicker';
 import { useTheme } from '../contexts/ThemeContext';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
@@ -20,7 +21,7 @@ interface SettingsUser {
 const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isDark, setTheme } = useTheme();
+  const { isDark, setTheme, look, setLook } = useTheme();
   const [user, setUser] = useState<SettingsUser | null>(null);
 
   useEffect(() => {
@@ -71,6 +72,7 @@ const SettingsPage: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+                <LookPicker value={look} onChange={setLook} />
                 {/* Theme Toggle */}
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">

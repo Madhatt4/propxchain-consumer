@@ -1,0 +1,107 @@
+html[data-look='expressive']:has([data-app-shell]) {
+  --gx-bg: #eef8f4;
+  --gx-text: #0e211d;
+  --gx-muted: #4a5f59;
+  --gx-glass: rgba(255, 255, 255, 0.7);
+  --gx-glass-hover: rgba(255, 255, 255, 0.92);
+  --gx-glass-raised: rgba(255, 255, 255, 0.82);
+  --gx-well: rgba(255, 255, 255, 0.45);
+  --gx-edge: rgba(15, 118, 110, 0.14);
+  --gx-hi: rgba(255, 255, 255, 0.95);
+  --gx-shadow: 0 10px 30px rgba(15, 60, 55, 0.1);
+  --gx-primary: #0f766e;
+  --gx-on-primary: #ffffff;
+  --gx-bar: rgba(238, 248, 244, 0.84);
+  --gx-solid: #f6fbf9;
+  --gx-glow-1: rgba(155, 232, 216, 0.9);
+  --gx-glow-2: rgba(255, 217, 168, 0.85);
+  --gx-glow-3: rgba(199, 215, 255, 0.85);
+  --gx-next-glow: 0 0 16px rgba(15, 118, 110, 0.25);
+  --gx-blur: blur(16px) saturate(160%);
+  --gx-radius: 24px;
+  --foreground: 167 40% 9%;
+  --muted-foreground: 163 12% 33%;
+}
+
+html.dark[data-look='expressive']:has([data-app-shell]) {
+  --gx-bg: #0c1f1c;
+  --gx-text: #eef8f4;
+  --gx-muted: #b5cbc4;
+  --gx-glass: rgba(255, 255, 255, 0.1);
+  --gx-glass-hover: rgba(255, 255, 255, 0.14);
+  --gx-glass-raised: rgba(255, 255, 255, 0.16);
+  --gx-well: rgba(255, 255, 255, 0.06);
+  --gx-edge: rgba(155, 232, 216, 0.22);
+  --gx-hi: rgba(255, 255, 255, 0.16);
+  --gx-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --gx-primary: #5eead4;
+  --gx-on-primary: #06231f;
+  --gx-bar: rgba(12, 31, 28, 0.84);
+  --gx-solid: #12302b;
+  --gx-glow-1: rgba(45, 212, 191, 0.45);
+  --gx-glow-2: rgba(251, 146, 60, 0.3);
+  --gx-glow-3: rgba(99, 132, 255, 0.35);
+  --gx-next-glow: 0 0 16px rgba(94, 234, 212, 0.3);
+  --primary: 171 77% 64%;
+  --primary-foreground: 172 71% 8%;
+  --ring: 171 77% 64%;
+  --foreground: 156 42% 95%;
+  --muted-foreground: 161 17% 75%;
+}
+
+html[data-look='warm']:has([data-app-shell]) {
+  --gx-bg: #f4efe6;
+  --gx-text: #29251f;
+  --gx-muted: #6c645a;
+  --gx-glass: rgba(255, 253, 248, 0.58);
+  --gx-glass-hover: rgba(255, 253, 248, 0.9);
+  --gx-glass-raised: rgba(255, 253, 248, 0.76);
+  --gx-well: rgba(255, 253, 248, 0.4);
+  --gx-edge: rgba(70, 50, 25, 0.14);
+  --gx-hi: rgba(255, 255, 255, 0.9);
+  --gx-shadow: 0 12px 34px rgba(70, 50, 25, 0.08);
+  --gx-primary: #0f766e;
+  --gx-on-primary: #ffffff;
+  --gx-bar: rgba(244, 239, 230, 0.86);
+  --gx-solid: #faf7f1;
+  --gx-glow-1: rgba(233, 216, 195, 0.9);
+  --gx-glow-2: rgba(207, 225, 214, 0.9);
+  --gx-glow-3: rgba(240, 201, 176, 0.8);
+  --gx-next-glow: 0 0 16px rgba(180, 120, 70, 0.22);
+  --gx-blur: blur(20px) saturate(140%);
+  --gx-radius: 14px;
+  --foreground: 36 14% 14%;
+  --muted-foreground: 33 9% 39%;
+}
+
+html.dark[data-look='warm']:has([data-app-shell]) {
+  --gx-bg: #1c1814;
+  --gx-text: #f4efe6;
+  --gx-muted: #cbbfae;
+  --gx-glass: rgba(255, 248, 235, 0.08);
+  --gx-glass-hover: rgba(255, 248, 235, 0.12);
+  --gx-glass-raised: rgba(255, 248, 235, 0.14);
+  --gx-well: rgba(255, 248, 235, 0.05);
+  --gx-edge: rgba(233, 216, 195, 0.2);
+  --gx-hi: rgba(255, 248, 235, 0.14);
+  --gx-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --gx-primary: #2dd4bf;
+  --gx-on-primary: #06231f;
+  --gx-bar: rgba(28, 24, 20, 0.86);
+  --gx-solid: #26211b;
+  --gx-glow-1: rgba(180, 120, 70, 0.35);
+  --gx-glow-2: rgba(95, 138, 104, 0.3);
+  --gx-glow-3: rgba(200, 110, 70, 0.28);
+  --gx-next-glow: 0 0 16px rgba(45, 212, 191, 0.3);
+  --primary: 172 66% 50%;
+  --primary-foreground: 172 71% 8%;
+  --ring: 172 66% 50%;
+  --foreground: 39 39% 93%;
+  --muted-foreground: 35 22% 74%;
+}
+
+html[data-look='warm']:has([data-app-shell]) :is(h1, h2) {
+  font-family: var(--px-font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
