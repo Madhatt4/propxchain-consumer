@@ -12,9 +12,13 @@ import type { SectionTab } from './SectionTabs';
 
 export type PortalKind = 'agent' | 'developer' | 'conveyancer';
 
-/** Same order as the old dashboard sidebar. */
+const PROFESSIONAL_DEALS_LABEL = 'Transactions';
+const CUSTOMER_DEALS_LABEL = 'My moves';
+
+const dealsSection = (label: string): SectionTab => ({ label, to: '/dashboard', end: true });
+
 export const COMMON_SECTIONS: readonly SectionTab[] = [
-  { label: 'Transactions', to: '/dashboard', end: true },
+  dealsSection(PROFESSIONAL_DEALS_LABEL),
   { label: 'Analytics', to: '/dashboard/analytics' },
   { label: 'Wallet', to: '/dashboard/my-documents' },
   { label: 'Property logbook', to: '/dashboard/my-logbooks' },
@@ -67,7 +71,12 @@ export function portalKindsFor(
   return KIND_ORDER.filter((kind) => kinds.has(kind));
 }
 
-/** Common sections first, then each professional kind's extras. */
 export function sectionsFor(kinds: readonly PortalKind[]): SectionTab[] {
-  return [...COMMON_SECTIONS, ...KIND_ORDER.filter((k) => kinds.includes(k)).flatMap((k) => EXTRA_SECTIONS[k])];
+  const [, ...otherCommonSections] = COMMON_SECTIONS;
+  const isCustomer = kinds.length === 0;
+  return [
+    dealsSection(isCustomer ? CUSTOMER_DEALS_LABEL : PROFESSIONAL_DEALS_LABEL),
+    ...otherCommonSections,
+    ...KIND_ORDER.filter((k) => kinds.includes(k)).flatMap((k) => EXTRA_SECTIONS[k]),
+  ];
 }
