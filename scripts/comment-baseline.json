@@ -145,7 +145,6 @@
   "src/components/conveyancer/PendingJoinBanners.tsx": 11,
   "src/components/dashboard/InviteStakeholderModal.tsx": 10,
   "src/components/dashboard/SolicitorCard.tsx": 10,
-  "src/components/dashboard/TransactionListCard.tsx": 7,
   "src/components/dashboard/TransactionProgress.tsx": 9,
   "src/components/dashboard/TransactionProgressTimeline.tsx": 10,
   "src/components/documents/DocumentStatusList.tsx": 2,

@@ -1,32 +1,19 @@
-/**
- * PropXchain - Transaction card (dashboard list view)
- *
- * One card per transaction. Everything that used to sit on the card face as a
- * chip — transaction ID, mode, transaction type, and the destructive
- * Delete/Leave action — now lives behind the overflow menu, leaving the face to
- * address, price, progress and a single meta line.
- */
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
 
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  Check,
-  Clock,
-  DoorOpen,
-  MoreVertical,
-  Scale,
-  SquarePen,
-  Trash2,
-} from 'lucide-react';
-import type { RemoveAction } from '@/lib/dealRemoval';
-import type { PropertyListing } from '@/types/listing.types';
+import React from 'react';
+import { ArrowRight, Check, Clock } from 'lucide-react';
+
 import { isTransactionStatus, type TransactionStatus } from '@/types/transactionStatus';
 
-type StatusTone = 'active' | 'waiting' | 'complete' | 'neutral';
+import { TransactionCardMenu } from './TransactionCardMenu';
 
-/**
- * Status → tone. Kept as a literal map (never an assembled class name) so
- * Tailwind can see every class at build time.
- */
+import type { RemoveAction } from '@/lib/dealRemoval';
+import type { PropertyListing } from '@/types/listing.types';
+
+type StatusTone = 'active' | 'waiting' | 'complete' | 'neutral';
+type MoveRole = 'buyer' | 'seller';
+
 const TONE_BY_STATUS: Record<TransactionStatus, StatusTone> = {
   active: 'active',
   exchanged: 'active',
@@ -56,50 +43,54 @@ const TONE_STYLES: Record<StatusTone, { pill: string; bar: string }> = {
   },
 };
 
-const SOURCE_TAG_STYLES: Record<'purplebricks' | 'other', string> = {
-  purplebricks: 'bg-[#550099] text-white',
-  other: 'bg-[#00DEB6] text-[#2B2B2B]',
-};
-
-const ICON_BUTTON =
-  'flex h-11 w-11 items-center justify-center rounded-lg border-none bg-transparent text-[var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[var(--bg-section)] hover:text-[var(--text-main)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600';
-
-const MICRO_LABEL = 'font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]';
+const ROLE_CHIP: Record<MoveRole, string> = { seller: 'Selling', buyer: 'Buying' };
+const OPEN_LABEL: Record<MoveRole, string> = { seller: 'Open this sale', buyer: 'Open this purchase' };
 
 interface TransactionListCardProps {
   id: string;
   address: string;
   amount: number;
-  /** Raw canister status — drives the pill tone and the progress-bar colour. */
   status: string;
   statusLabel: string;
   progress: number;
-  role: 'buyer' | 'seller';
+  role: MoveRole;
   createdDate: string;
   modeLabel: string;
   typeLabel: string;
   listing: PropertyListing | null;
   onOpen: () => void;
   onEdit: () => void;
-  /** Admin-only: open this transaction on the conveyancer matter screen. */
   onViewAsConveyancer?: () => void;
-  /** Which removal the canister accepts from this viewer; 'none' hides the item. */
   removeAction: RemoveAction;
   onRemove: () => void;
 }
 
 const StatusPill: React.FC<{ tone: StatusTone; label: string }> = ({ tone, label }) => (
-  <span
-    className={`inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold ${TONE_STYLES[tone].pill}`}
-  >
+  <span className={`inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold ${TONE_STYLES[tone].pill}`}>
     {tone === 'waiting' && <Clock size={11} strokeWidth={2.5} />}
     {tone === 'complete' && <Check size={11} strokeWidth={3} />}
-    {(tone === 'active' || tone === 'neutral') && (
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-    )}
+    {(tone === 'active' || tone === 'neutral') && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
     {label}
   </span>
 );
+
+const MovePhoto: React.FC<{ listing: PropertyListing | null; address: string; role: MoveRole }> = ({ listing, address, role }) => {
+  const leadImage = listing?.images?.[0]?.url;
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[var(--bg-section)]">
+      {leadImage ? (
+        <img src={leadImage} alt={address} className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center p-2 text-center">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">No listing photos</span>
+        </div>
+      )}
+      <span className="absolute left-2.5 top-2.5 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
+        {ROLE_CHIP[role]}
+      </span>
+    </div>
+  );
+};
 
 export const TransactionListCard: React.FC<TransactionListCardProps> = ({
   id,
@@ -119,188 +110,68 @@ export const TransactionListCard: React.FC<TransactionListCardProps> = ({
   removeAction,
   onRemove,
 }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const tone = getStatusTone(status);
-  const leadImage = listing?.images?.[0]?.url;
-  const photoCount = listing?.images?.length ?? 0;
-
-  useEffect(() => {
-    if (!isMenuOpen) return undefined;
-    const handlePointerDown = (event: MouseEvent): void => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isMenuOpen]);
-
-  const stop = (event: React.MouseEvent): void => event.stopPropagation();
 
   return (
     <article
       onClick={onOpen}
-      className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+      className="flex cursor-pointer flex-col gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="flex min-w-0 flex-row sm:flex-col">
-        {/* Lead image — a same-height placeholder keeps cards in a row aligned. */}
-        <div className="relative w-[104px] shrink-0 self-stretch overflow-hidden bg-[var(--bg-section)] sm:h-[132px] sm:w-full sm:self-auto">
-          {leadImage ? (
-            <>
-              <img src={leadImage} alt={address} className="h-full w-full object-cover" />
-              <div
-                className={`absolute left-2 top-2 rounded px-2 py-0.5 text-[10px] font-bold tracking-wide ${
-                  listing?.source === 'purplebricks'
-                    ? SOURCE_TAG_STYLES.purplebricks
-                    : SOURCE_TAG_STYLES.other
-                }`}
-              >
-                {listing?.source === 'purplebricks' ? 'purplebricks' : 'rightmove'}
-              </div>
-              {photoCount > 1 && (
-                <div className="absolute bottom-2 right-2 hidden rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white sm:block">
-                  {photoCount} photos
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center p-2 text-center">
-              <span className={MICRO_LABEL}>No listing photos</span>
-            </div>
+      <MovePhoto listing={listing} address={address} role={role} />
+
+      <div className="flex min-w-0 flex-col gap-3 px-1.5">
+        <div className="flex items-start justify-between gap-2.5">
+          <h3 className="m-0 text-base font-semibold leading-[1.35] text-[var(--text-main)]">{address || 'Property Address'}</h3>
+          <StatusPill tone={tone} label={statusLabel} />
+        </div>
+
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono text-xl font-medium tabular-nums text-[var(--text-main)]">£{amount.toLocaleString()}</span>
+          {listing && listing.bedrooms > 0 && (
+            <span className="text-xs text-[var(--text-muted)]">
+              {listing.bedrooms} bed{listing.bathrooms > 0 ? ` · ${listing.bathrooms} bath` : ''}
+            </span>
           )}
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:gap-3.5 sm:p-4 sm:pb-0">
-          <div className="flex items-start justify-between gap-2.5">
-            <h3 className="m-0 text-sm font-semibold leading-[1.35] text-[var(--text-main)] sm:text-[15px]">
-              {address || 'Property Address'}
-            </h3>
-            <StatusPill tone={tone} label={statusLabel} />
+        <div className="flex items-center gap-3">
+          <div
+            role="progressbar"
+            aria-label="Progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border-light)]"
+          >
+            <div className={`h-full rounded-full transition-[width] duration-300 ease-out ${TONE_STYLES[tone].bar}`} style={{ width: `${progress}%` }} />
           </div>
-
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[17px] font-medium tabular-nums text-[var(--text-main)] sm:text-xl">
-              £{amount.toLocaleString()}
-            </span>
-            {listing && listing.bedrooms > 0 && (
-              <span className="text-xs text-[var(--text-muted)]">
-                {listing.bedrooms} bed{listing.bathrooms > 0 ? ` · ${listing.bathrooms} bath` : ''}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex justify-between gap-2 font-mono text-[10px] text-[var(--text-muted)] sm:text-[11px]">
-              <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
-                {statusLabel}
-              </span>
-              <span className="shrink-0 text-[var(--text-secondary)]">{progress}%</span>
-            </div>
-            <div className="h-1 overflow-hidden rounded-sm bg-[var(--border-light)]">
-              <div
-                className={`h-full transition-[width] duration-300 ease-out ${TONE_STYLES[tone].bar}`}
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
+          <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)]">{progress}%</span>
         </div>
       </div>
 
-      {/* The card's only divider. */}
-      <div className="mx-3.5 mb-1 flex items-center justify-between gap-2 border-t border-[var(--border-light)] pt-1 sm:mx-4 sm:mb-2 sm:mt-3.5 sm:pt-3">
-        <span className="flex min-w-0 gap-1.5 font-mono text-[10px] text-[var(--text-muted)] sm:text-[11px]">
-          <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap capitalize">{role}</span>
-          <span className="shrink-0">· {createdDate}</span>
-        </span>
-
-        <div className="flex shrink-0 gap-0.5">
-          <button
-            type="button"
-            className={ICON_BUTTON}
-            title="Edit property details"
-            aria-label="Edit property details"
-            onClick={(event) => {
-              stop(event);
-              onEdit();
-            }}
-          >
-            <SquarePen size={16} strokeWidth={2} />
-          </button>
-
-          <div className="relative" ref={menuRef} onClick={stop}>
-            <button
-              type="button"
-              className={ICON_BUTTON}
-              title="More actions"
-              aria-label="More actions"
-              aria-haspopup="menu"
-              aria-expanded={isMenuOpen}
-              onClick={(event) => {
-                stop(event);
-                setIsMenuOpen((open) => !open);
-              }}
-            >
-              <MoreVertical size={16} strokeWidth={2} />
-            </button>
-
-            {isMenuOpen && (
-              <div
-                role="menu"
-                className="absolute bottom-full right-0 z-30 mb-1 w-56 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
-              >
-                <div className="flex flex-col gap-1 px-4 py-3">
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                    #{id.slice(0, 12)}…
-                  </span>
-                  <span className="text-xs text-[var(--text-secondary)]">
-                    {modeLabel} · {typeLabel}
-                  </span>
-                </div>
-                <div className="h-px bg-[var(--border-light)]" />
-                {onViewAsConveyancer && (
-                  <>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-[var(--text-main)] transition-colors duration-150 ease-out hover:bg-[var(--bg-section)]"
-                      onClick={(event) => {
-                        stop(event);
-                        setIsMenuOpen(false);
-                        onViewAsConveyancer();
-                      }}
-                    >
-                      <Scale size={16} strokeWidth={2} />
-                      <span>View as conveyancer</span>
-                    </button>
-                    <div className="h-px bg-[var(--border-light)]" />
-                  </>
-                )}
-                {removeAction !== 'none' && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-red-600 transition-colors duration-150 ease-out hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
-                  onClick={(event) => {
-                    stop(event);
-                    setIsMenuOpen(false);
-                    onRemove();
-                  }}
-                >
-                  {removeAction === 'delete' ? <Trash2 size={16} strokeWidth={2} /> : <DoorOpen size={16} strokeWidth={2} />}
-                  <span>{removeAction === 'delete' ? 'Delete transaction' : 'Leave transaction'}</span>
-                </button>
-                )}
-              </div>
-            )}
-          </div>
+      <div className="flex items-center justify-between gap-2 px-1.5">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border-none bg-[#0D9488] px-4 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-[#0F766E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        >
+          {OPEN_LABEL[role]}
+          <ArrowRight size={16} strokeWidth={2} aria-hidden />
+        </button>
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="hidden font-mono text-[11px] text-[var(--text-muted)] sm:inline">Started {createdDate}</span>
+          <TransactionCardMenu
+            id={id}
+            modeLabel={modeLabel}
+            typeLabel={typeLabel}
+            onEdit={onEdit}
+            onViewAsConveyancer={onViewAsConveyancer}
+            removeAction={removeAction}
+            onRemove={onRemove}
+          />
         </div>
       </div>
     </article>

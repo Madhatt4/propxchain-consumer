@@ -19,6 +19,7 @@ import { LandRegistryAddress, LAND_REGISTRY_URLS } from '../services/landRegistr
 import { getPartyCountsForTransaction, getRequiredDocumentsForRole } from '../constants/documentTypes';
 import PortalShell from '../components/navigation/PortalShell';
 import TransactionListCard from '../components/dashboard/TransactionListCard';
+import { myMovesSummary } from '../components/dashboard/myMovesSummary';
 import { isDealParty, isSellerParty, removeActionFor } from '../lib/dealRemoval';
 import { Link2, Plus } from 'lucide-react';
 
@@ -666,7 +667,7 @@ const Dashboard_PremiumContent: React.FC = () => {
         sections={portalSections}
         portalName="Dashboard"
         topBar={{
-          title: isListView ? 'My transactions' : (selectedTransaction?.propertyAddress || 'Transaction'),
+          title: isListView ? 'My moves' : (selectedTransaction?.propertyAddress || 'Transaction'),
           subtitle: isListView
             ? undefined
             : [
@@ -674,7 +675,7 @@ const Dashboard_PremiumContent: React.FC = () => {
                 selectedTransaction && `Ref #${selectedTransaction.id.slice(0, 12)}`,
               ].filter(Boolean).join(' · '),
           onBack: isListView ? undefined : handleBackToList,
-          backLabel: 'All transactions',
+          backLabel: 'My moves',
           displayNameOverride: displayName,
           isAdmin: isAdminFromCanister,
         }}
@@ -707,6 +708,9 @@ const Dashboard_PremiumContent: React.FC = () => {
         {isListView && (
           <section className="flex flex-col gap-6">
             <PendingJoinBanners onJoined={() => { void refreshTransactions(); }} />
+            {transactions.length > 0 && (
+              <p className="m-0 text-base text-[var(--text-secondary)]">{myMovesSummary(sellingCount, buyingCount)}</p>
+            )}
             {/* TOOLBAR — role filters on the left, the two transaction actions
                 on the right. Replaces the sidebar's transaction buttons. */}
             <div className="flex flex-wrap items-center justify-between gap-4">
