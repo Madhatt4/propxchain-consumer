@@ -2,7 +2,10 @@
 // Copyright (C) 2025 PropXchain Ltd
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { getLook, saveLook } from '../utils/look';
 import { Theme, getTheme, setTheme as setThemeUtil } from '../utils/theme';
+
+import type { Look } from '../utils/look';
 
 /**
  * Theme context value exposed to components
@@ -16,6 +19,8 @@ export interface ThemeContextType {
   toggleTheme: () => void;
   /** Convenience boolean for dark mode */
   isDark: boolean;
+  look: Look;
+  setLook: (look: Look) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -64,6 +69,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setThemeUtil(theme);
   }, [theme]);
 
+  const [look, setLookState] = useState<Look>(getLook);
+
+  useEffect(() => {
+    saveLook(look);
+  }, [look]);
+
+  const setLook = useCallback((newLook: Look) => {
+    setLookState(newLook);
+  }, []);
+
   const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);
   }, []);
@@ -77,6 +92,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     setTheme,
     toggleTheme,
     isDark: theme === 'dark',
+    look,
+    setLook,
   };
 
   return (

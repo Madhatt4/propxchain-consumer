@@ -9,6 +9,7 @@ import { registerWebMcpTools } from './lib/webmcp'
 import { clearLegacyRoleKeys } from './utils/legacyOnboardingKeys'
 import './styles/index.css'
 import './styles/glass.css'
+import './styles/looks.css'
 
 // DEV ONLY: Bypass Internet Identity login for local development
 // Requires VITE_ALLOW_DEV_AUTH=true AND localhost AND dev mode

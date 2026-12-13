@@ -261,6 +261,7 @@
       try {
         var s = JSON.parse(localStorage.getItem('settings') || '{}');
         if (s.theme === 'dark') document.documentElement.classList.add('dark');
+        if (s.look) document.documentElement.setAttribute('data-look', s.look);
       } catch(e) {}
       // Marketing landing uses its own data-theme (default light) on <html>,
       // persisted to localStorage['px-theme']. Apply before paint so dark-mode
