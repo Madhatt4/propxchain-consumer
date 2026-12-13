@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Home, Camera, BedDouble, ShowerHead, Check } from 'lucide-react';
+import { Home, BedDouble, ShowerHead, Check } from 'lucide-react';
 import type { RightmovePropertyListing } from '../../../types/rightmove.types';
 import { GlassCard } from '../../ui/GlassCard';
+import { ListingGallery } from './ListingGallery';
 import { safeExternalUrl } from '@/utils/externalUrl';
 import { listingDescriptionText } from '@/utils/listingText';
 
@@ -23,8 +23,6 @@ function capitalise(str: string): string {
 }
 
 export function PropertyListingCard({ listing, priceSuffix }: PropertyListingCardProps): ReactElement | null {
-  const [activeImage, setActiveImage] = useState(0);
-
   if (!listing) return null;
 
   // Manual entries shouldn't claim Rightmove provenance. Show a neutral
@@ -36,10 +34,6 @@ export function PropertyListingCard({ listing, priceSuffix }: PropertyListingCar
   const hasSourceUrl = !!listing.url;
   const isManual = !listing.source || listing.source === 'manual' || !hasSourceUrl;
   const sourceLabel = isManual ? 'Manual entry' : capitalise(listing.source);
-  const images = listing.images ?? [];
-  const heroImage = images[activeImage]?.url;
-  const thumbnails = images.slice(0, 5);
-  const extraCount = images.length > 5 ? images.length - 5 : 0;
 
   return (
     <GlassCard variant="default" className="p-4 lg:p-5 relative overflow-hidden">
@@ -59,55 +53,7 @@ export function PropertyListingCard({ listing, priceSuffix }: PropertyListingCar
         </span>
       </div>
 
-      {/* Hero Image */}
-      <div className="w-full h-48 lg:h-64 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#131a2e] dark:to-[#0f1628] rounded-xl mb-2 flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/20 dark:to-[rgba(6,11,24,0.6)]" />
-        {heroImage ? (
-          <img
-            src={heroImage}
-            alt={listing.address}
-            className="absolute inset-0 w-full h-full object-cover z-10"
-            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-          />
-        ) : (
-          <Home className="h-16 w-16 relative z-10 drop-shadow-lg text-gray-400 dark:text-slate-500" aria-hidden />
-        )}
-        {images.length > 0 && (
-          <span className="absolute bottom-2.5 right-3 z-20 bg-black/60 backdrop-blur-lg px-2.5 py-1 rounded-lg text-[10px] text-slate-200 font-semibold inline-flex items-center gap-1">
-            <Camera className="h-3 w-3" aria-hidden /> {activeImage + 1} / {images.length}
-          </span>
-        )}
-      </div>
-
-      {/* Thumbnails */}
-      {thumbnails.length > 1 && (
-        <div className="flex gap-1 mb-4">
-          {thumbnails.map((img, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setActiveImage(i)}
-              className={`flex-1 h-12 lg:h-14 rounded-[10px] border transition-colors cursor-pointer overflow-hidden ${
-                i === activeImage
-                  ? 'border-teal-500/40 bg-teal-50 dark:bg-slate-700/10'
-                  : 'border-gray-200 dark:border-slate-700/10 bg-gray-50 dark:bg-slate-700/5 hover:border-gray-300 dark:hover:border-slate-600/20'
-              }`}
-            >
-              <img
-                src={img.url}
-                alt={img.caption || `Image ${i + 1}`}
-                className="w-full h-full object-cover"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-              />
-            </button>
-          ))}
-          {extraCount > 0 && (
-            <div className="flex-1 h-12 lg:h-14 rounded-[10px] border border-gray-200 dark:border-slate-700/8 bg-gray-50 dark:bg-slate-700/5 flex items-center justify-center text-xs text-gray-500 dark:text-slate-500 font-semibold">
-              +{extraCount}
-            </div>
-          )}
-        </div>
-      )}
+      <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address} />
 
       {/* Details */}
       <p className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">{listing.address}</p>
