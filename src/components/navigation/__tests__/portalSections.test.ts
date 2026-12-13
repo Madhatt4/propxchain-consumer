@@ -32,9 +32,16 @@ describe('portalKindsFor', () => {
 });
 
 describe('sectionsFor', () => {
-  it('should give everyone the same common sections first', () => {
-    expect(labels(sectionsFor([]))).toEqual(labels(COMMON_SECTIONS));
+  it('should give a professional the common sections first, with their deals called Transactions', () => {
     expect(labels(sectionsFor(['agent'])).slice(0, COMMON_SECTIONS.length)).toEqual(labels(COMMON_SECTIONS));
+    expect(labels(sectionsFor(['conveyancer']))[0]).toBe('Transactions');
+  });
+
+  it('should call a customer\'s deals My moves and keep the rest of the menu the same', () => {
+    const customer = sectionsFor([]);
+
+    expect(customer[0]).toEqual({ label: 'My moves', to: '/dashboard', end: true });
+    expect(labels(customer).slice(1)).toEqual(labels(COMMON_SECTIONS).slice(1));
   });
 
   it('should add Listings and Pipeline for an agent', () => {
