@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
+import { wrapWriteCall } from './canisterRateLimiter';
 import { icpService } from './icp.service';
 
-type CandidResult = { ok: null } | { err: string };
-type DealActor = Partial<Record<string, (...params: string[]) => Promise<CandidResult>>>;
+type DealActor = NonNullable<typeof icpService.transactionManager>;
+type LinkResult = { ok: null } | { err: string };
 
 const UNAVAILABLE = 'Linking is not available right now. Please try again shortly.';
 
-async function callDealCanister(method: string, args: string[]): Promise<void> {
+async function writeToDeal(call: (actor: DealActor) => Promise<LinkResult>): Promise<void> {
   await icpService.ensureActors();
-  const actor = icpService.transactionManager as unknown as DealActor | null;
-  const call = actor?.[method];
-  if (!actor || typeof call !== 'function') throw new Error(UNAVAILABLE);
-  const result = await call.apply(actor, args);
+  const actor = icpService.transactionManager;
+  if (!actor) throw new Error(UNAVAILABLE);
+  const result = await wrapWriteCall<LinkResult>(() => call(actor));
   if ('err' in result) throw new Error(result.err);
 }
 
 export function linkSaleToPurchase(saleId: string, purchaseId: string): Promise<void> {
-  return callDealCanister('linkTransactionToChain', [saleId, purchaseId]);
+  return writeToDeal((actor) => actor.linkTransactionToChain(saleId, purchaseId));
 }
 
 export function unlinkSale(saleId: string): Promise<void> {
-  return callDealCanister('unlinkTransactionFromChain', [saleId]);
+  return writeToDeal((actor) => actor.unlinkTransactionFromChain(saleId));
 }

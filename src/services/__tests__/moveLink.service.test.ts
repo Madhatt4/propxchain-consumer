@@ -8,6 +8,10 @@ const actor = vi.hoisted(() => ({
   ensureActors: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('../canisterRateLimiter', () => ({
+  wrapWriteCall: <T,>(fn: () => Promise<T>): Promise<T> => fn(),
+}));
+
 vi.mock('../icp.service', () => ({
   icpService: {
     ensureActors: actor.ensureActors,
@@ -43,12 +47,6 @@ describe('moveLink.service', () => {
     actor.current?.linkTransactionToChain.mockResolvedValue({ err: 'Only the seller of the sale can link it to a purchase' });
 
     await expect(linkSaleToPurchase('tx_1', 'tx_2')).rejects.toThrow('Only the seller of the sale can link it to a purchase');
-  });
-
-  it('should say linking is unavailable when the canister client has no such method', async () => {
-    actor.current = { linkTransactionToChain: vi.fn() };
-
-    await expect(unlinkSale('tx_1')).rejects.toThrow('Linking is not available right now');
   });
 
   it('should say linking is unavailable when there is no canister client', async () => {
