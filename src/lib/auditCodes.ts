@@ -115,6 +115,8 @@ export const AUDIT_CODES: Readonly<Record<string, CodeSpec>> = {
   doc_share_revoked: one(([by]) => `Document share revoked by ${by}`),
   bank_warning_shown: fixed('Bank-detail warning shown to a recipient of a message'),
   property_attested: fixed('Property details attested'),
+  chain_linked: one(([deal]) => `Linked with deal ${deal} as one move: the sale funds the purchase`),
+  chain_unlinked: one(([deal]) => `Link with deal ${deal} removed`),
 };
 
 /** Codes whose payload must be a known side, checked before rendering. */

@@ -20,6 +20,7 @@ import { getPartyCountsForTransaction, getRequiredDocumentsForRole } from '../co
 import PortalShell from '../components/navigation/PortalShell';
 import TransactionListCard from '../components/dashboard/TransactionListCard';
 import { myMovesSummary } from '../components/dashboard/myMovesSummary';
+import { MoveLinkPanel } from '../components/dashboard/MoveLinkPanel';
 import { isDealParty, isSellerParty, removeActionFor } from '../lib/dealRemoval';
 import { Link2, Plus } from 'lucide-react';
 
@@ -711,6 +712,12 @@ const Dashboard_PremiumContent: React.FC = () => {
             {transactions.length > 0 && (
               <p className="m-0 text-base text-[var(--text-secondary)]">{myMovesSummary(sellingCount, buyingCount)}</p>
             )}
+            <MoveLinkPanel
+              deals={transactions}
+              principalId={principalId}
+              onChanged={refreshTransactions}
+              onOpen={(tx) => { void handleTransactionClick(tx); }}
+            />
             {/* TOOLBAR — role filters on the left, the two transaction actions
                 on the right. Replaces the sidebar's transaction buttons. */}
             <div className="flex flex-wrap items-center justify-between gap-4">

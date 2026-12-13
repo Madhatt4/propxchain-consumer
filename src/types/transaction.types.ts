@@ -138,6 +138,7 @@ export interface Transaction {
   accessList?: string[];
   chainedTransactions?: any[];
   chainPosition?: number | null;
+  linkToTransaction?: string | null;
   blockchainCompletedAt?: number | null;
   landRegistryRegisteredAt?: number | null;
   landRegistryIntegration?: LandRegistryIntegration; // HMLR integration status (applications, requisitions) for display

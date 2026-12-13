@@ -72,6 +72,8 @@ const CASES: Array<[string, string]> = [
   [`doc_share_revoked|${P}`, `Document share revoked by ${P}`],
   ['bank_warning_shown', 'Bank-detail warning shown to a recipient of a message'],
   ['property_attested', 'Property details attested'],
+  ['chain_linked|tx_1765000000000000001', 'Linked with deal tx_1765000000000000001 as one move: the sale funds the purchase'],
+  ['chain_unlinked|tx_1765000000000000001', 'Link with deal tx_1765000000000000001 removed'],
 ];
 
 describe('describeAuditCode', () => {
