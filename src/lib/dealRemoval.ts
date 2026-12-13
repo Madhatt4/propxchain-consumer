@@ -46,6 +46,11 @@ export function isSellerParty(tx: RemovableDeal, principal: string | null | unde
   return dealSideOf(partiesOf(tx), principal) === 'seller';
 }
 
+export function isBuyerParty(tx: RemovableDeal, principal: string | null | undefined): boolean {
+  if (!principal) return false;
+  return dealSideOf(partiesOf(tx), principal) === 'buyer';
+}
+
 /**
  * True for anyone holding a buyer or seller slot, or on either list. A
  * conveyancer who is also buying or selling a home of their own opens that

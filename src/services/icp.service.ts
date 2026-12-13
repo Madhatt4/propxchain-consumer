@@ -1866,6 +1866,7 @@ class ICPService {
           inviteCode: tx.inviteCode,
           chainedTransactions: tx.chainedTransactions || [],
           chainPosition: tx.chainPosition || null,
+          linkToTransaction: tx.linkToTransaction?.[0] ?? null,
           blockchainCompletedAt: tx.blockchainCompletedAt ? Number(tx.blockchainCompletedAt) : null,
           landRegistryRegisteredAt: tx.landRegistryRegisteredAt ? Number(tx.landRegistryRegisteredAt) : null,
           // Wizard data - all stored on blockchain
