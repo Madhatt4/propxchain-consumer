@@ -34,6 +34,16 @@ async function check(result: { current: { checkPublicRecords: () => Promise<void
   await act(async () => { await result.current.checkPublicRecords(); });
 }
 
+async function settleAfterPageCloses(pending: Promise<void>, settle: () => void): Promise<void> {
+  vi.stubGlobal('window', undefined);
+  try {
+    settle();
+    await pending;
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
 describe('useListingPublicRecords', () => {
   beforeEach(() => {
     lookup.calls = [];
@@ -84,5 +94,25 @@ describe('useListingPublicRecords', () => {
     const { result } = renderHook(() => useListingPublicRecords(row()));
     await check(result);
     expect(result.current.status).toBe('failed');
+  });
+
+  it('should ignore a lookup that fails after the page closes', async () => {
+    let fail: (reason: Error) => void = () => undefined;
+    lookup.answer = () => new Promise((_resolve, reject) => { fail = reject; });
+    const { result, unmount } = renderHook(() => useListingPublicRecords(row()));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.checkPublicRecords(); });
+    unmount();
+    await expect(settleAfterPageCloses(pending, () => fail(new Error('down')))).resolves.toBeUndefined();
+  });
+
+  it('should ignore an answer that arrives after the page closes', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    lookup.answer = () => new Promise((resolve) => { finish = resolve; });
+    const { result, unmount } = renderHook(() => useListingPublicRecords(row()));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.checkPublicRecords(); });
+    unmount();
+    await expect(settleAfterPageCloses(pending, () => finish(zone3))).resolves.toBeUndefined();
   });
 });
