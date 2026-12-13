@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { StageTabs } from '../StageTabs';
+
+import type { StageConfig } from '../../../../types/stage.types';
+
+const stages: StageConfig[] = [
+  { id: 'seller-1', order: 1, title: 'List Property', status: 'completed' } as StageConfig,
+  { id: 'seller-2', order: 2, title: 'Property Searches', status: 'active' } as StageConfig,
+  { id: 'seller-3', order: 3, title: 'Property Info Forms', status: 'watching' } as StageConfig,
+  { id: 'seller-5', order: 5, title: 'Conveyancer Review', status: 'locked' } as StageConfig,
+];
+
+function renderRoute(salesPackSummary?: string): HTMLElement[] {
+  render(
+    <StageTabs
+      stages={stages}
+      buyerSideOrder={4}
+      salesPackSummary={salesPackSummary}
+      activeStageId="seller-2"
+      onSelect={() => undefined}
+    />,
+  );
+  return screen.getAllByRole('tab');
+}
+
+const filledLinks = (tab: HTMLElement): number => tab.querySelectorAll('[aria-hidden="true"].bg-teal-600').length;
+
+describe('StageTabs route strip', () => {
+  it('should tell the person where they are in plain words', () => {
+    const tabs = renderRoute();
+
+    expect(tabs[0]).toHaveTextContent('Stage 1 · Completed');
+    expect(tabs[1]).toHaveTextContent('Stage 2 · You are here');
+    expect(tabs[2]).toHaveTextContent('Stage 3 · Waiting');
+    expect(tabs[3]).toHaveTextContent('Stage 4 · Buyer side');
+    expect(tabs[4]).toHaveTextContent('Stage 5 · To come');
+  });
+
+  it('should fill the line only after stages that are finished', () => {
+    const tabs = renderRoute();
+
+    expect(tabs.map(filledLinks)).toEqual([1, 0, 0, 0, 0]);
+  });
+
+  it('should draw no line after the last stage', () => {
+    const tabs = renderRoute();
+
+    expect(tabs[4].querySelector('[aria-hidden="true"]')).toBeNull();
+  });
+
+  it('should fill the line after the sales pack only once the pack is complete', () => {
+    const partDone = renderRoute('6 of 9');
+    expect(filledLinks(partDone[0])).toBe(0);
+  });
+
+  it('should fill the line after a complete sales pack', () => {
+    const done = renderRoute('Complete');
+
+    expect(filledLinks(done[0])).toBe(1);
+  });
+
+  it('should keep a stage that is still to come from being opened', () => {
+    const tabs = renderRoute();
+
+    expect(tabs[4]).toBeDisabled();
+    expect(tabs[1]).toBeEnabled();
+  });
+});

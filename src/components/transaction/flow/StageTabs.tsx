@@ -2,7 +2,7 @@
 // Copyright (C) 2025 PropXchain Ltd
 
 import type { ReactElement } from 'react';
-import { Check, Lock, Eye, HelpCircle, Package } from 'lucide-react';
+import { Check, Eye, HelpCircle, Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { StageConfig, StageStatus } from '../../../types/stage.types';
 import { useJustCompletedIds } from './useJustCompletedIds';
@@ -80,106 +80,150 @@ function buildItems(
 
 const JUST_COMPLETED_CLASS = 'animate-stage-complete motion-reduce:animate-none';
 
-interface TabChipProps {
+const DOT_BASE =
+  'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold transition-colors';
+
+const DOT_BY_STATUS: Record<TabStatus, string> = {
+  completed: 'border-teal-600 bg-teal-600 text-white dark:border-teal-400 dark:bg-teal-400 dark:text-slate-900',
+  active:
+    'border-white bg-teal-600 text-white shadow-[0_0_16px_rgba(20,184,166,0.3)] animate-[badge-pulse_2s_ease-in-out_infinite] motion-reduce:animate-none dark:border-slate-900 dark:bg-teal-400 dark:text-slate-900',
+  locked: 'border-gray-300 bg-transparent text-gray-400 dark:border-slate-600 dark:text-slate-600',
+  watching: 'border-gray-300 bg-transparent text-gray-500 dark:border-slate-600 dark:text-slate-500',
+  'buyer-side': 'border-[#84A98C] bg-[#DAE5DC] text-[#5F8A68] dark:border-[#5F8A68] dark:bg-[#5F8A68]/25 dark:text-[#84A98C]',
+  'sales-pack': 'border-teal-500/40 bg-teal-500/12 text-teal-600 dark:text-teal-400',
+};
+
+const STATUS_TEXT: Record<TabStatus, string> = {
+  completed: 'Completed',
+  active: 'You are here',
+  locked: 'To come',
+  watching: 'Waiting',
+  'buyer-side': 'Buyer side',
+  'sales-pack': 'Sales pack',
+};
+
+const SALES_PACK_DONE_TEXT = 'Complete';
+
+function statusText(item: StageTabItem): string {
+  if (item.status === 'completed' || item.status === 'sales-pack') return item.badgeText ?? STATUS_TEXT[item.status];
+  return STATUS_TEXT[item.status];
+}
+
+function isBehindTheTraveller(item: StageTabItem): boolean {
+  return item.status === 'completed' || (item.status === 'sales-pack' && item.badgeText === SALES_PACK_DONE_TEXT);
+}
+
+interface RouteDotProps {
   item: StageTabItem;
   isJustCompleted: boolean;
   onMotionDone: () => void;
 }
 
-function TabChip({ item, isJustCompleted, onMotionDone }: TabChipProps): ReactElement {
-  const base =
-    'flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] text-[11px] font-extrabold';
-  switch (item.status) {
-    case 'completed':
-      return (
+function RouteDot({ item, isJustCompleted, onMotionDone }: RouteDotProps): ReactElement {
+  if (item.status === 'completed') {
+    return (
+      <span
+        data-just-completed={isJustCompleted || undefined}
+        onAnimationEnd={isJustCompleted ? onMotionDone : undefined}
+        className={cn(DOT_BASE, DOT_BY_STATUS.completed, isJustCompleted && JUST_COMPLETED_CLASS)}
+      >
+        <Check className="h-3.5 w-3.5" />
+      </span>
+    );
+  }
+  return (
+    <span className={cn(DOT_BASE, DOT_BY_STATUS[item.status])}>
+      {item.status === 'watching' && <Eye className="h-3 w-3" />}
+      {item.status === 'sales-pack' && <Package className="h-3 w-3" />}
+      {item.status === 'buyer-side' && item.order}
+    </span>
+  );
+}
+
+interface StageHelpProps {
+  title: string;
+  onHelp: () => void;
+}
+
+function StageHelp({ title, onHelp }: StageHelpProps): ReactElement {
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={`Help for ${title}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onHelp();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          onHelp();
+        }
+      }}
+      className="rounded-full p-0.5 text-gray-400 transition-colors hover:bg-teal-50 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
+      title={`About ${title}`}
+    >
+      <HelpCircle className="h-3.5 w-3.5" />
+    </span>
+  );
+}
+
+interface RouteStepProps extends RouteDotProps {
+  isSelected: boolean;
+  isLast: boolean;
+  onSelect: () => void;
+  onHelp?: () => void;
+}
+
+function RouteStep({ item, isSelected, isLast, onSelect, onHelp, ...dot }: RouteStepProps): ReactElement {
+  const isLocked = item.status === 'locked';
+  const hasHelp = onHelp && !isLocked && item.status !== 'buyer-side' && item.status !== 'sales-pack';
+  return (
+    <button
+      role="tab"
+      type="button"
+      aria-selected={isSelected}
+      disabled={isLocked}
+      onClick={onSelect}
+      className={cn(
+        'flex min-w-[132px] flex-1 flex-col gap-1.5 rounded-xl border pb-2.5 pl-3 pt-3 text-left transition-all duration-150',
+        isSelected ? 'glass border-teal-500/40 shadow-[0_4px_20px_rgba(20,184,166,0.12)]' : 'border-transparent',
+        isLocked ? 'cursor-not-allowed' : !isSelected && 'hover:-translate-y-0.5 hover:bg-teal-500/5 motion-reduce:hover:translate-y-0',
+      )}
+    >
+      <span className="flex items-center">
+        <RouteDot item={item} {...dot} />
+        {!isLast && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              '-mr-3 h-1 flex-1 rounded-full transition-colors duration-500',
+              isBehindTheTraveller(item) ? 'bg-teal-600 dark:bg-teal-400' : 'bg-gray-200 dark:bg-slate-700/40',
+            )}
+          />
+        )}
+      </span>
+      <span className="flex items-center gap-1 pr-3">
         <span
-          data-just-completed={isJustCompleted || undefined}
-          onAnimationEnd={isJustCompleted ? onMotionDone : undefined}
-          className={cn(base, 'bg-green-500/12 text-green-600 dark:text-green-400', isJustCompleted && JUST_COMPLETED_CLASS)}
+          className={cn(
+            'text-[13px] font-bold leading-tight',
+            isLocked ? 'text-gray-400 dark:text-slate-600' : 'text-gray-900 dark:text-slate-100',
+            item.status === 'active' && 'text-teal-700 dark:text-teal-300',
+          )}
         >
-          <Check className="h-3.5 w-3.5" />
+          {item.title}
         </span>
-      );
-    case 'active':
-      return (
-        <span className={`${base} bg-gradient-to-br from-teal-600 to-teal-500 text-white shadow-[0_0_16px_rgba(20,184,166,0.3)]`}>
-          {item.order}
-        </span>
-      );
-    case 'locked':
-      return (
-        <span className={`${base} bg-gray-200 text-gray-400 dark:bg-slate-700/20 dark:text-slate-600`}>
-          <Lock className="h-3 w-3" />
-        </span>
-      );
-    case 'watching':
-      return (
-        <span className={`${base} bg-gray-200 text-gray-500 dark:bg-slate-700/20 dark:text-slate-500`}>
-          <Eye className="h-3.5 w-3.5" />
-        </span>
-      );
-    case 'buyer-side':
-      return (
-        <span className={`${base} bg-[#DAE5DC] text-[#5F8A68] dark:bg-[#5F8A68]/25 dark:text-[#84A98C]`}>
-          {item.order}
-        </span>
-      );
-    case 'sales-pack':
-      return (
-        <span className={`${base} bg-teal-500/12 text-teal-600 dark:text-teal-400`}>
-          <Package className="h-3.5 w-3.5" />
-        </span>
-      );
-  }
+        {hasHelp && <StageHelp title={item.title} onHelp={onHelp} />}
+      </span>
+      <span className="pr-3 text-[11px] text-gray-500 dark:text-slate-400">
+        Stage {item.order} · {statusText(item)}
+      </span>
+    </button>
+  );
 }
 
-function TabBadge({ status, text }: { status: TabStatus; text?: string }): ReactElement {
-  const base =
-    'inline-flex items-center gap-1 self-start rounded-2xl border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide';
-  switch (status) {
-    case 'active':
-      return (
-        <span className={`${base} border-amber-500/20 bg-amber-500/12 text-amber-600 dark:text-amber-400 animate-[badge-pulse_2s_ease-in-out_infinite]`}>
-          Action Needed
-        </span>
-      );
-    case 'completed':
-      return (
-        <span className={`${base} border-green-500/20 bg-green-500/12 text-green-600 dark:text-green-400`}>
-          <Check className="h-2.5 w-2.5" />
-          {text ?? 'Completed'}
-        </span>
-      );
-    case 'buyer-side':
-      return (
-        <span className={`${base} border-[#84A98C]/40 bg-[#DAE5DC] text-[#5F8A68] dark:border-[#5F8A68]/40 dark:bg-[#5F8A68]/25 dark:text-[#84A98C]`}>
-          Buyer side
-        </span>
-      );
-    case 'sales-pack':
-      return (
-        <span className={`${base} border-teal-500/20 bg-teal-500/12 text-teal-700 dark:text-teal-300`}>
-          {text ?? 'Sales pack'}
-        </span>
-      );
-    case 'locked':
-      return (
-        <span className={`${base} border-gray-200 bg-gray-100 text-gray-400 dark:border-slate-700/40 dark:bg-slate-800/60 dark:text-slate-500`}>
-          Locked
-        </span>
-      );
-    case 'watching':
-      return (
-        <span className={`${base} border-gray-200 bg-gray-100 text-gray-500 dark:border-slate-700/40 dark:bg-slate-800/60 dark:text-slate-400`}>
-          Waiting
-        </span>
-      );
-  }
-}
-
-/** Horizontal, scrollable row of stage tabs across the top of the flow page's
- *  main content area. Selecting a non-locked tab renders that stage's detail
- *  card below; locked tabs are disabled at 50% opacity. */
 export function StageTabs({
   stages,
   buyerSideOrder,
@@ -196,77 +240,20 @@ export function StageTabs({
       <div
         role="tablist"
         aria-label="Transaction stages"
-        className="flex gap-1.5 overflow-x-auto [scrollbar-width:thin]"
+        className="flex overflow-x-auto [scrollbar-width:thin]"
       >
-        {items.map((item) => {
-          const isActiveTab = item.id === activeStageId;
-          const isLocked = item.status === 'locked';
-          return (
-            <button
-              key={item.id}
-              role="tab"
-              type="button"
-              aria-selected={isActiveTab}
-              disabled={isLocked}
-              onClick={() => onSelect(item.id)}
-              className={cn(
-                'flex min-w-[148px] flex-1 flex-col gap-2 rounded-xl border px-3.5 py-3 text-left transition-all duration-150',
-                isActiveTab
-                  ? 'glass border-teal-500/40 shadow-[0_4px_20px_rgba(20,184,166,0.12)]'
-                  : 'border-transparent',
-                isLocked
-                  ? 'cursor-not-allowed opacity-50'
-                  : !isActiveTab && 'hover:bg-teal-500/5',
-              )}
-            >
-              <span className="flex items-center gap-2">
-                <TabChip
-                  item={item}
-                  isJustCompleted={justCompleted.ids.has(item.id)}
-                  onMotionDone={() => justCompleted.markDone(item.id)}
-                />
-                <span className="text-[9px] font-semibold uppercase tracking-[1.5px] text-gray-400 dark:text-slate-500">
-                  Stage {item.order}
-                </span>
-                {onHelpClick && !isLocked && item.status !== 'buyer-side' && item.status !== 'sales-pack' && (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Help for ${item.title}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onHelpClick(item.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onHelpClick(item.id);
-                      }
-                    }}
-                    className="ml-auto rounded-full p-0.5 text-gray-400 transition-colors hover:bg-teal-50 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
-                    title={`About ${item.title}`}
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" />
-                  </span>
-                )}
-              </span>
-              <span
-                className={cn(
-                  'text-[12.5px] font-bold leading-tight',
-                  item.status === 'locked'
-                    ? 'text-gray-400 dark:text-slate-600'
-                    : item.status === 'completed' || item.status === 'buyer-side'
-                      ? 'text-gray-600 dark:text-slate-300'
-                      : 'text-gray-900 dark:text-slate-100',
-                )}
-              >
-                {item.title}
-              </span>
-              <TabBadge status={item.status} text={item.badgeText} />
-            </button>
-          );
-        })}
+        {items.map((item, index) => (
+          <RouteStep
+            key={item.id}
+            item={item}
+            isSelected={item.id === activeStageId}
+            isLast={index === items.length - 1}
+            isJustCompleted={justCompleted.ids.has(item.id)}
+            onMotionDone={() => justCompleted.markDone(item.id)}
+            onSelect={() => onSelect(item.id)}
+            onHelp={onHelpClick ? () => onHelpClick(item.id) : undefined}
+          />
+        ))}
       </div>
     </div>
   );

@@ -148,17 +148,15 @@ describe('TransactionFlowPage', () => {
     expect(screen.getAllByText('Property Searches').length).toBeGreaterThan(0);
   });
 
-  it('should show stage status badges', () => {
-    // Badges now render in both the stage tab row and the active stage's
-    // detail card, so the same label can legitimately appear twice.
+  it('should show where the person is on the route and what is still to come', () => {
     renderWithRouter();
-    expect(screen.getAllByText(/action needed/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/locked/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/you are here/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/to come/i).length).toBeGreaterThan(0);
   });
 
   it('should render stage numbers', () => {
     renderWithRouter();
-    expect(screen.getAllByText('1').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Stage 1 ·/).length).toBeGreaterThan(0);
   });
 
   it('should not render the stall line, conveyancer lines or welcome banner on the overview', async () => {
