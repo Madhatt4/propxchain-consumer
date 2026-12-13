@@ -131,6 +131,17 @@ describe('TransactionFlowPage', () => {
     }
   });
 
+  it('should open a seller on the sales pack rather than their active stage', () => {
+    renderWithRouter();
+    expect(screen.getByRole('tab', { name: /Sales pack/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /List Property/ })).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('should not float a next step card over the deal', () => {
+    renderWithRouter();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('should render stage cards', () => {
     renderWithRouter();
     expect(screen.getAllByText('List Property').length).toBeGreaterThan(0);

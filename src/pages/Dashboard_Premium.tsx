@@ -36,7 +36,6 @@ import { usePortalKinds } from '@/components/navigation/usePortalSections';
 import PendingJoinBanners from '@/components/conveyancer/PendingJoinBanners';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { getRightmoveData, syncListingFromChain } from '@/utils/rightmoveStorage';
-import NextStepCard from '@/components/common/NextStepCard';
 import WelcomeCards from '@/components/onboarding/WelcomeCards';
 import DemoPropertyCard from '@/components/onboarding/DemoPropertyCard';
 import {
@@ -819,20 +818,6 @@ const Dashboard_PremiumContent: React.FC = () => {
         {/* DETAIL VIEW - Selected Transaction */}
         {viewMode === 'detail' && selectedTransaction && (
           <>
-            {/* What to do next on THIS transaction. Floats centred on open,
-                then gets out of the way: minimise leaves the icon that sits
-                here at the top-right, close leaves nothing. Either way it
-                returns by itself once the blocker moves on. */}
-            <div className="mb-2 sm:mb-3 min-h-11">
-              <NextStepCard
-                txId={String(selectedTransaction.id)}
-                variant="full"
-                presentation="overlay"
-                refreshKey={listingSyncCount}
-                onAction={(action) => navigate(action)}
-              />
-            </div>
-
             {/* HEADER - Property Card with Rightmove branding (or plain header fallback) */}
             {(() => {
               const detailRm = getRightmoveData(String(selectedTransaction.id));
