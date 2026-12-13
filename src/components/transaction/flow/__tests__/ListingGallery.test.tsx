@@ -90,6 +90,23 @@ describe('ListingGallery', () => {
     expect(screen.getByRole('button', { name: 'Floor plan' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('should fall back to the last photo when the listing is replaced by one with fewer photos', () => {
+    const { rerender } = render(<ListingGallery images={photos(7)} floorplanUrl={null} address={ADDRESS} />);
+    for (let press = 0; press < 6; press += 1) fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+
+    rerender(<ListingGallery images={photos(2)} floorplanUrl={null} address={ADDRESS} />);
+
+    expect(heroSrc()).toBe('https://example.test/photo-2.jpg');
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+  });
+
+  it('should show every thumbnail when two photos share the same address', () => {
+    const twins = [{ url: 'https://example.test/same.jpg', caption: '' }, { url: 'https://example.test/same.jpg', caption: '' }];
+    render(<ListingGallery images={twins} floorplanUrl={null} address={ADDRESS} />);
+
+    expect(screen.getAllByRole('button', { name: /Show photo/ })).toHaveLength(2);
+  });
+
   it('should come back to the same photo after looking at the floor plan', () => {
     renderGallery(3, 'https://example.test/plan.png');
     fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));

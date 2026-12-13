@@ -80,7 +80,7 @@ function ThumbnailRow({ images, activeImage, onPick }: ThumbnailRowProps): React
     <div className="mb-4 flex gap-1">
       {thumbnails.map((image, index) => (
         <button
-          key={image.url}
+          key={`${index}-${image.url}`}
           type="button"
           aria-label={`Show photo ${index + 1}`}
           aria-current={index === activeImage}
@@ -135,10 +135,11 @@ function ViewSwitch({ view, onChange }: ViewSwitchProps): ReactElement {
 }
 
 export function ListingGallery({ images, floorplanUrl, address }: ListingGalleryProps): ReactElement {
-  const [activeImage, setActiveImage] = useState(0);
+  const [chosenImage, setActiveImage] = useState(0);
   const [view, setView] = useState<GalleryView>('photos');
+  const activeImage = Math.min(chosenImage, Math.max(images.length - 1, 0));
   const isShowingPlan = view === 'floorplan' && !!floorplanUrl;
-  const step = (delta: number): void => setActiveImage((current) => (current + delta + images.length) % images.length);
+  const step = (delta: number): void => setActiveImage((activeImage + delta + images.length) % images.length);
 
   return (
     <>
