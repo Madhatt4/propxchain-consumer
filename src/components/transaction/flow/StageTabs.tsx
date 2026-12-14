@@ -19,6 +19,9 @@ export const BUYER_SIDE_TAB_ID = 'buyer-side-4';
  *  renders the pack's readiness card in the main column. */
 export const SALES_PACK_TAB_ID = 'sales-pack-0';
 
+const OWN_SALES_PACK_TITLE = 'Sales pack';
+const ALSO_OPEN_TEXT = 'Also open';
+
 type TabStatus = StageStatus | 'buyer-side' | 'sales-pack';
 
 interface StageTabItem {
@@ -29,6 +32,7 @@ interface StageTabItem {
   /** Badge text for the sales-pack pseudo tab ("6 of 9" / "Complete"), or a
    *  completed stage's basis ("Client-confirmed"). */
   badgeText?: string;
+  isFirstOpenStage?: boolean;
 }
 
 interface StageTabsProps {
@@ -37,6 +41,7 @@ interface StageTabsProps {
   buyerSideOrder?: number;
   /** When set, prepend the "Stage 0 · Sales pack" tab with this badge text. */
   salesPackSummary?: string | null;
+  salesPackTitle?: string;
   activeStageId: string | null;
   onSelect: (stageId: string) => void;
   onHelpClick?: (stageId: string) => void;
@@ -49,6 +54,7 @@ function buildItems(
   stages: StageConfig[],
   buyerSideOrder?: number,
   salesPackSummary?: string | null,
+  salesPackTitle: string = OWN_SALES_PACK_TITLE,
 ): StageTabItem[] {
   const items: StageTabItem[] = stages.map((s) => ({
     id: s.id,
@@ -73,11 +79,13 @@ function buildItems(
     items.unshift({
       id: SALES_PACK_TAB_ID,
       order: 0,
-      title: 'Sales pack',
+      title: salesPackTitle,
       status: 'sales-pack',
       badgeText: salesPackSummary,
     });
   }
+  const firstOpen = items.find((item) => item.status === 'active');
+  if (firstOpen) firstOpen.isFirstOpenStage = true;
   return items;
 }
 
@@ -112,6 +120,7 @@ const SALES_PACK_DONE_TEXT = 'Complete';
 
 function statusText(item: StageTabItem): string {
   if (item.status === 'completed' || item.status === 'sales-pack') return item.badgeText ?? STATUS_TEXT[item.status];
+  if (item.status === 'active' && !item.isFirstOpenStage) return ALSO_OPEN_TEXT;
   return STATUS_TEXT[item.status];
 }
 
@@ -235,6 +244,7 @@ export function StageTabs({
   stages,
   buyerSideOrder,
   salesPackSummary,
+  salesPackTitle,
   activeStageId,
   onSelect,
   onHelpClick,
@@ -242,7 +252,7 @@ export function StageTabs({
   isLinkedDealRoute = false,
   routeLabel = 'Transaction stages',
 }: StageTabsProps): ReactElement {
-  const items = buildItems(stages, buyerSideOrder, salesPackSummary);
+  const items = buildItems(stages, buyerSideOrder, salesPackSummary, salesPackTitle);
   const justCompleted = useJustCompletedIds(items);
 
   return (
