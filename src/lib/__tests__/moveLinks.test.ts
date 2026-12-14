@@ -9,6 +9,7 @@ import {
   neighbourIdsOf,
   pairAround,
   pairKey,
+  saleChoicesFor,
   suggestedPair,
   toMoveDeal,
   type MoveDeal,
@@ -117,6 +118,39 @@ describe('pairAround', () => {
 
   it('should find nothing for someone who is not selling the linked sale', () => {
     expect(pairAround(deals, OTHER, 'tx_2')).toBeNull();
+  });
+});
+
+describe('saleChoicesFor', () => {
+  it('should name the sale already linked to this purchase', () => {
+    const deals = [sale('tx_1', { linkToTransaction: 'tx_2' }), purchase('tx_2'), sale('tx_3')];
+
+    expect(saleChoicesFor(deals, ME, 'tx_2').linkedSale?.id).toBe('tx_1');
+  });
+
+  it('should offer open sales of mine that fund nothing yet', () => {
+    const deals = [sale('tx_1'), purchase('tx_2'), sale('tx_3', { linkToTransaction: 'tx_9' }), sale('tx_4', { status: 'completed' })];
+
+    const choices = saleChoicesFor(deals, ME, 'tx_2');
+
+    expect(choices.linkedSale).toBeNull();
+    expect(choices.candidates.map((deal) => deal.id)).toEqual(['tx_1']);
+  });
+
+  it('should not offer a sale someone else is selling, or the purchase itself', () => {
+    const deals = [sale('tx_1', { seller: OTHER }), purchase('tx_2')];
+
+    expect(saleChoicesFor(deals, ME, 'tx_2')).toEqual({ linkedSale: null, candidates: [] });
+  });
+
+  it('should not count a sale linked to a different purchase as this one\'s', () => {
+    const deals = [sale('tx_1', { linkToTransaction: 'tx_9' }), purchase('tx_2')];
+
+    expect(saleChoicesFor(deals, ME, 'tx_2').linkedSale).toBeNull();
+  });
+
+  it('should offer nothing when nobody is signed in', () => {
+    expect(saleChoicesFor([sale('tx_1'), purchase('tx_2')], null, 'tx_2')).toEqual({ linkedSale: null, candidates: [] });
   });
 });
 

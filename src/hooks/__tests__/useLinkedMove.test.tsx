@@ -11,7 +11,9 @@ const deps = vi.hoisted(() => ({ loadLinkedMove: vi.fn(), principalId: 'me-princ
 vi.mock('@/services/moveLink.service', () => ({ loadLinkedMove: deps.loadLinkedMove }));
 vi.mock('@/stores/authStore', () => ({ usePrincipalId: () => deps.principalId }));
 
-import { useLinkedMove } from '../useLinkedMove';
+import { queryClient } from '@/lib/queryClient';
+
+import { refreshLinkedMoves, useLinkedMove } from '../useLinkedMove';
 
 const PAIR = { sale: { id: 'tx_1' }, purchase: { id: 'tx_2' } };
 
@@ -47,6 +49,20 @@ describe('useLinkedMove', () => {
 
     await waitFor(() => expect(second.result.current).toEqual(PAIR));
     expect(deps.loadLinkedMove).toHaveBeenCalledTimes(2);
+  });
+
+  it('should show a link made on the open deal page once linked moves are refreshed', async () => {
+    const appWide = ({ children }: { children: ReactNode }): ReactElement => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    deps.loadLinkedMove.mockResolvedValueOnce(null).mockResolvedValueOnce(PAIR);
+    const { result } = renderHook(() => useLinkedMove('tx_1'), { wrapper: appWide });
+    await waitFor(() => expect(deps.loadLinkedMove).toHaveBeenCalledTimes(1));
+
+    await refreshLinkedMoves();
+
+    await waitFor(() => expect(result.current).toEqual(PAIR));
+    queryClient.clear();
   });
 
   it('should give nothing while loading and when the deal is not linked', async () => {

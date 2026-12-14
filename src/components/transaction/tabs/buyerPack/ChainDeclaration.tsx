@@ -5,7 +5,10 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { type BuyerPackDetail, type BuyerPackItem, type ChainPosition, declareBuyerPack } from '@/services/buyerPack.service';
 import { isChainUnlocked } from '@/services/chainEntitlement.service';
+import { useSaleChoices } from '@/hooks/useSaleChoices';
 import { CHAIN_COPY } from './buyerPackLabels';
+import { linkChosenSale, type LinkedSaleId } from './linkChosenSale';
+import { LinkedSaleChoice, NO_SALE_CHOSEN } from './LinkedSaleChoice';
 
 interface Props {
   transactionId: string;
@@ -17,7 +20,10 @@ const POSITIONS: ChainPosition[] = ['none', 'first_time_buyer', 'selling_linked'
 
 export function ChainDeclaration({ transactionId, detail, onUpdated }: Props): JSX.Element {
   const [position, setPosition] = useState<ChainPosition | null>(detail.chain_position ?? null);
-  const [linked, setLinked] = useState(detail.linked_transaction_id ?? '');
+  const [chosenSaleId, setChosenSaleId] = useState(NO_SALE_CHOSEN);
+  const isSellingLinked = position === 'selling_linked';
+  const sales = useSaleChoices(transactionId, isSellingLinked);
+  const isWaitingForSales = isSellingLinked && (sales.state.kind === 'idle' || sales.state.kind === 'loading');
   const [unlocked, setUnlocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,9 +39,11 @@ export function ChainDeclaration({ transactionId, detail, onUpdated }: Props): J
     setSaving(true);
     setError(null);
     try {
+      const linkedSaleId: LinkedSaleId = isSellingLinked ? await linkChosenSale(sales.state, chosenSaleId, transactionId) : null;
+      if (isSellingLinked) await sales.reload();
       onUpdated(await declareBuyerPack(transactionId, {
         chainPosition: position,
-        linkedTransactionId: position === 'selling_linked' ? linked.trim() || null : null,
+        ...(linkedSaleId === undefined ? {} : { linkedTransactionId: linkedSaleId }),
       }));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save');
@@ -54,20 +62,11 @@ export function ChainDeclaration({ transactionId, detail, onUpdated }: Props): J
           </label>
         ))}
       </fieldset>
-      {position === 'selling_linked' && (
-        <label className="block">
-          <span className="text-xs text-muted-foreground">Linked PropXchain deal (optional)</span>
-          <input
-            type="text"
-            value={linked}
-            onChange={(e) => setLinked(e.target.value)}
-            placeholder="tx_…"
-            className="mt-0.5 block w-full max-w-xs rounded-md border bg-background px-2 py-1"
-          />
-        </label>
+      {isSellingLinked && (
+        <LinkedSaleChoice purchaseId={transactionId} sales={sales.state} chosenSaleId={chosenSaleId} onChoose={setChosenSaleId} />
       )}
       <div className="flex items-center gap-2">
-        <Button type="button" size="sm" disabled={!position || saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</Button>
+        <Button type="button" size="sm" disabled={!position || saving || isWaitingForSales} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</Button>
         {error && <span role="alert" className="text-destructive">{error}</span>}
       </div>
       <p className="text-xs text-muted-foreground">
