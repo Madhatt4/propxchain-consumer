@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { lookupBroadband } from '@/services/broadband.service';
 import { getPropertyIntelligence } from '@/services/propertyIntelligenceService';
 import { normalizeMaterialInfo } from '@/utils/materialInfo';
 import { publicRecordFacts, seedRecords } from '@/utils/materialInfoFromRecords';
@@ -40,8 +41,12 @@ export function useListingPublicRecords(row: AgentListingRow | null): UseListing
     setStatus('checking');
     try {
       const addressLine = listing.addressLine1 ?? listing.address;
-      const report = await getPropertyIntelligence(listing.postcode, addressLine, listing.uprn ?? undefined);
-      const facts = publicRecordFacts(report, addressLine);
+      const uprn = listing.uprn ?? undefined;
+      const [report, broadband] = await Promise.all([
+        getPropertyIntelligence(listing.postcode, addressLine, uprn),
+        lookupBroadband({ postcode: listing.postcode, addressLine, uprn }),
+      ]);
+      const facts = publicRecordFacts(report, addressLine, broadband);
       if (isStale()) return;
       setRecords((previous) => ({ ...previous, ...facts }));
       setStatus(Object.keys(facts).length > 0 ? 'found' : 'none');

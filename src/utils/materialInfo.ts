@@ -82,7 +82,7 @@ export function buildMaterialInfo(
     water: pick([overrides.water, 'agent'], [seller.water, 'seller']),
     sewerage: pick([overrides.sewerage, 'agent'], [seller.sewerage, 'seller']),
     heating: pick([overrides.heating, 'agent'], [seller.heating, 'seller']),
-    broadband: pick([overrides.broadband, 'agent'], [seller.broadband, 'seller']),
+    broadband: pick([overrides.broadband, 'agent'], [seller.broadband, 'seller'], [records.broadband, 'records']),
     mobileSignal: field(overrides.mobileSignal, 'agent'),
     parking: pick([overrides.parking, 'agent'], [seller.parking, 'seller']),
     floodRisk: pick([overrides.floodRisk, 'agent'], [records.floodRisk, 'records']),
