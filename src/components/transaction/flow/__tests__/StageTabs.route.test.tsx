@@ -71,3 +71,21 @@ describe('StageTabs route strip', () => {
     expect(tabs[1]).toBeEnabled();
   });
 });
+
+describe('StageTabs sharing a card', () => {
+  it('should drop its own card frame when another card holds it', () => {
+    const { container } = render(
+      <StageTabs stages={stages} activeStageId="seller-2" onSelect={() => undefined} isFrameless />,
+    );
+
+    expect(container.firstElementChild).not.toHaveClass('rounded-2xl');
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+  });
+
+  it('should keep its card frame and its name by default', () => {
+    const { container } = render(<StageTabs stages={stages} activeStageId="seller-2" onSelect={() => undefined} />);
+
+    expect(container.firstElementChild).toHaveClass('rounded-2xl');
+    expect(screen.getByRole('tablist', { name: 'Transaction stages' })).toBeInTheDocument();
+  });
+});
