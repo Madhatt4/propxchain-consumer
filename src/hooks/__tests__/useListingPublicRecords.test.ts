@@ -72,7 +72,7 @@ describe('useListingPublicRecords', () => {
     broadband.lookup.mockResolvedValue({ maxDownMbps: 1800, maxUpMbps: 220 });
     const { result } = renderHook(() => useListingPublicRecords(row()));
     await check(result);
-    expect(broadband.lookup).toHaveBeenCalledWith({ postcode: 'SG19 1AA', addressLine: '1 High Street', uprn: '100' });
+    expect(broadband.lookup).toHaveBeenCalledWith({ postcode: 'SG19 1AA', address: '1 High Street, Sandy', uprn: '100' });
     expect(result.current.records).toEqual({
       floodRisk: 'High',
       broadband: 'Up to 1,800 Mbps download, 220 Mbps upload (Ofcom estimate)',
@@ -83,6 +83,7 @@ describe('useListingPublicRecords', () => {
     const { result } = renderHook(() => useListingPublicRecords(row({ postcode: ' ' })));
     await check(result);
     expect(lookup.calls).toEqual([]);
+    expect(broadband.lookup).not.toHaveBeenCalled();
     expect(result.current.status).toBe('none');
   });
 
@@ -102,6 +103,18 @@ describe('useListingPublicRecords', () => {
     await act(async () => { finish(zone3); await pending; });
     expect(result.current.records).toEqual({});
     expect(result.current.status).toBe('idle');
+  });
+
+  it('should forget the old home when the address of the same listing changes', async () => {
+    broadband.lookup.mockResolvedValue({ maxDownMbps: 1800, maxUpMbps: 220 });
+    const { result, rerender } = renderHook(({ r }) => useListingPublicRecords(r), { initialProps: { r: row() } });
+    await check(result);
+    expect(result.current.records.broadband).toContain('1,800');
+    rerender({ r: row({ address: '3 High Street, Sandy' }) });
+    expect(result.current.records).toEqual({});
+    broadband.lookup.mockResolvedValue(null);
+    await check(result);
+    expect(result.current.records).toEqual({ floodRisk: 'High' });
   });
 
   it('should report a failed lookup', async () => {

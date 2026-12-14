@@ -8,7 +8,7 @@ vi.mock('../../lib/supabase', () => ({ supabase: { functions: { invoke } } }));
 
 import { lookupBroadband } from '../broadband.service';
 
-const HOME = { postcode: 'SG19 1AA', addressLine: '1 High Street', uprn: '100' };
+const HOME = { postcode: 'SG19 1AA', address: '1 High Street, Sandy', uprn: '100' };
 
 describe('lookupBroadband', () => {
   beforeEach(() => { invoke.mockReset(); });
@@ -35,7 +35,9 @@ describe('lookupBroadband', () => {
   });
 
   it('should return null for an answer in the wrong shape', async () => {
-    invoke.mockResolvedValue({ data: { maxDownMbps: '80' }, error: null });
-    expect(await lookupBroadband(HOME)).toBeNull();
+    for (const data of [{ maxDownMbps: '80' }, { maxDownMbps: -1, maxUpMbps: 20 }, { maxDownMbps: 80, maxUpMbps: 0 }]) {
+      invoke.mockResolvedValue({ data, error: null });
+      expect(await lookupBroadband(HOME)).toBeNull();
+    }
   });
 });

@@ -12,6 +12,10 @@ export interface BroadbandCoverage {
 
 const UK_POSTCODE_RE = /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/;
 const UPRN_RE = /^\d{1,12}$/;
+const SUB_HOME_WORDS = new Set([
+  'flat', 'apartment', 'apt', 'unit', 'suite', 'floor', 'maisonette', 'studio', 'room', 'annexe', 'annex',
+  'basement', 'penthouse',
+]);
 
 export function cleanPostcode(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -29,22 +33,50 @@ function normaliseAddress(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function leadingAddressParts(addressLine: string): string[] {
-  const parts = addressLine.split(',');
+function withoutPostcode(address: string, postcode: string): string {
+  const spaced = postcode.slice(0, -3) + '\\s*' + postcode.slice(-3);
+  return address.replace(new RegExp(`\\b${spaced}\\b`, 'gi'), ' ');
+}
+
+function homeMarkers(address: string): string[] {
+  const words = normaliseAddress(address).split(' ');
+  return [...new Set(words.filter((word) => /\d/.test(word) || SUB_HOME_WORDS.has(word)))].sort();
+}
+
+function hasSameMarkers(a: string, b: string): boolean {
+  return homeMarkers(a).join(' ') === homeMarkers(b).join(' ');
+}
+
+function addressAgrees(premises: OfcomPremises, address: string): boolean {
+  const ofcom = premises.AddressShortDescription ?? '';
+  if (!hasSameMarkers(ofcom, address)) return false;
+  if (homeMarkers(ofcom).length > 0) return true;
+  const name = normaliseAddress(ofcom.split(',')[0]);
+  return name !== '' && ` ${normaliseAddress(address)} `.includes(` ${name} `);
+}
+
+function leadingAddressParts(address: string): string[] {
+  const parts = address.split(',');
   return parts.map((_, i) => normaliseAddress(parts.slice(0, i + 1).join(' '))).filter(Boolean);
+}
+
+function findByAddress(premises: OfcomPremises[], address: string): OfcomPremises | null {
+  const wanted = leadingAddressParts(address);
+  const textOf = (p: OfcomPremises): string => normaliseAddress(p.AddressShortDescription ?? '');
+  const matches = premises.filter((p) => wanted.includes(textOf(p)) && addressAgrees(p, address));
+  if (matches.length !== 1) return null;
+  const isSplitIntoHomes = premises.some((p) => textOf(p).endsWith(` ${textOf(matches[0])}`));
+  return isSplitIntoHomes ? null : matches[0];
 }
 
 export function findPremises(
   premises: OfcomPremises[],
-  uprn: string | null,
-  addressLine: string | null,
+  home: { postcode: string; uprn: string | null; address: string | null },
 ): OfcomPremises | null {
-  const byUprn = uprn ? premises.find((p) => cleanUprn(p.UPRN) === uprn) : undefined;
-  if (byUprn) return byUprn;
-  if (!addressLine) return null;
-  const wanted = leadingAddressParts(addressLine);
-  const matches = premises.filter((p) => wanted.includes(normaliseAddress(p.AddressShortDescription ?? '')));
-  return matches.length === 1 ? matches[0] : null;
+  if (!home.address) return null;
+  const address = withoutPostcode(home.address, home.postcode);
+  const byUprn = home.uprn ? premises.find((p) => cleanUprn(p.UPRN) === home.uprn) : undefined;
+  return byUprn && addressAgrees(byUprn, address) ? byUprn : findByAddress(premises, address);
 }
 
 function positive(speed: number | null | undefined): number | null {

@@ -18,17 +18,22 @@ export interface UseListingPublicRecordsResult {
   checkPublicRecords: () => Promise<void>;
 }
 
+function homeKey(row: AgentListingRow | null): string | null {
+  return row ? [row.id, row.listing?.postcode, row.listing?.address].join('|') : null;
+}
+
 export function useListingPublicRecords(row: AgentListingRow | null): UseListingPublicRecordsResult {
   const [records, setRecords] = useState<PublicRecordFacts>({});
   const [status, setStatus] = useState<PublicRecordsStatus>('idle');
-  const currentId = useRef(row?.id ?? null);
+  const key = homeKey(row);
+  const currentKey = useRef(key);
 
   useEffect(() => {
-    currentId.current = row?.id ?? null;
+    currentKey.current = key;
     if (row) setRecords(seedRecords(normalizeMaterialInfo(row.material_info)));
     setStatus('idle');
-    return (): void => { currentId.current = null; };
-  }, [row?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    return (): void => { currentKey.current = null; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const checkPublicRecords = useCallback(async (): Promise<void> => {
     const listing = row?.listing;
@@ -36,15 +41,14 @@ export function useListingPublicRecords(row: AgentListingRow | null): UseListing
       setStatus('none');
       return;
     }
-    const requestedFor = row?.id ?? null;
-    const isStale = (): boolean => currentId.current !== requestedFor;
+    const isStale = (): boolean => currentKey.current !== key;
     setStatus('checking');
     try {
       const addressLine = listing.addressLine1 ?? listing.address;
       const uprn = listing.uprn ?? undefined;
       const [report, broadband] = await Promise.all([
         getPropertyIntelligence(listing.postcode, addressLine, uprn),
-        lookupBroadband({ postcode: listing.postcode, addressLine, uprn }),
+        lookupBroadband({ postcode: listing.postcode, address: listing.address, uprn }),
       ]);
       const facts = publicRecordFacts(report, addressLine, broadband);
       if (isStale()) return;
@@ -53,7 +57,7 @@ export function useListingPublicRecords(row: AgentListingRow | null): UseListing
     } catch {
       if (!isStale()) setStatus('failed');
     }
-  }, [row]);
+  }, [row, key]);
 
   return { records, status, checkPublicRecords };
 }

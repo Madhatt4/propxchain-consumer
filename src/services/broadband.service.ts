@@ -10,14 +10,18 @@ export interface BroadbandCoverage {
 
 export interface BroadbandLookup {
   postcode: string;
-  addressLine?: string;
+  address: string;
   uprn?: string;
+}
+
+function isSpeed(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
 function isCoverage(value: unknown): value is BroadbandCoverage {
   if (typeof value !== 'object' || value === null) return false;
   const { maxDownMbps, maxUpMbps } = value as Record<string, unknown>;
-  return typeof maxDownMbps === 'number' && (maxUpMbps === null || typeof maxUpMbps === 'number');
+  return isSpeed(maxDownMbps) && (maxUpMbps === null || isSpeed(maxUpMbps));
 }
 
 export async function lookupBroadband(lookup: BroadbandLookup): Promise<BroadbandCoverage | null> {
