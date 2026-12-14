@@ -13,6 +13,8 @@ const flow = vi.hoisted(() => ({ useTransactionFlow: vi.fn() }));
 vi.mock('@/hooks/useTransactionFlow', () => flow);
 vi.mock('@/hooks/usePackReadiness', () => ({ usePackReadiness: () => ({ readiness: { done: 2, total: 9 }, isLoading: false }) }));
 
+vi.mock('@/hooks/useMoveBrief', () => ({ useMoveBrief: () => ({ kind: 'ready', brief: { lines: [], tasks: [] } }) }));
+
 import { MoveTracksCard } from '../MoveTracksCard';
 
 const PAIR: MovePair<MoveDeal> = {
