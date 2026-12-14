@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePackReadiness } from '@/hooks/usePackReadiness';
 import { useTransactionFlow } from '@/hooks/useTransactionFlow';
 
-import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf } from './routeStages';
+import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf, salesPackTitleFor } from './routeStages';
 import { StageTabs } from './StageTabs';
 
 import type { ReactElement } from 'react';
@@ -34,6 +34,7 @@ export function LinkedDealRoute({ dealId, dealPath, label }: LinkedDealRouteProp
       stages={routeStagesOf(stages)}
       buyerSideOrder={activeJourney === 'seller' ? BUYER_SIDE_STAGE_ORDER : undefined}
       salesPackSummary={salesPackSummaryOf(readiness)}
+      salesPackTitle={salesPackTitleFor(activeJourney)}
       activeStageId={null}
       onSelect={() => navigate(dealPath)}
       isFrameless

@@ -14,7 +14,7 @@ import { StageCard } from '../components/transaction/flow/StageCard';
 import { StageTabs, BUYER_SIDE_TAB_ID, SALES_PACK_TAB_ID } from '../components/transaction/flow/StageTabs';
 import { resolveActiveStageId } from '../components/transaction/flow/resolveActiveStageId';
 import { MoveTracksCard } from '../components/transaction/flow/MoveTracksCard';
-import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf } from '../components/transaction/flow/routeStages';
+import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf, salesPackTitleFor } from '../components/transaction/flow/routeStages';
 import { useLinkedMove } from '../hooks/useLinkedMove';
 import { ConveyancerDirectConfirm } from '../components/transaction/flow/ConveyancerDirectConfirm';
 import { OtherPartyProgressCard } from '../components/transaction/flow/OtherPartyProgressCard';
@@ -643,6 +643,7 @@ function TransactionFlowPageForDeal(): ReactElement {
       stages={visibleStages}
       buyerSideOrder={activeJourney === 'seller' ? BUYER_SIDE_STAGE_ORDER : undefined}
       salesPackSummary={salesPackSummary}
+      salesPackTitle={salesPackTitleFor(activeJourney)}
       activeStageId={resolvedStageId}
       onSelect={selectStage}
       onHelpClick={setHelpStageId}

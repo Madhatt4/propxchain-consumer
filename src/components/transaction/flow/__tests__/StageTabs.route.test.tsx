@@ -88,4 +88,23 @@ describe('StageTabs sharing a card', () => {
     expect(container.firstElementChild).toHaveClass('rounded-2xl');
     expect(screen.getByRole('tablist', { name: 'Transaction stages' })).toBeInTheDocument();
   });
+
+  it('should say You are here only on the first open stage when several are open', () => {
+    const severalOpen = stages.map((stage) => (stage.id === 'seller-3' ? { ...stage, status: 'active' as const } : stage));
+    render(<StageTabs stages={severalOpen} activeStageId="seller-2" onSelect={() => undefined} />);
+    const tabs = screen.getAllByRole('tab');
+
+    expect(tabs[1]).toHaveTextContent('Stage 2 · You are here');
+    expect(tabs[2]).toHaveTextContent('Stage 3 · Also open');
+    expect(screen.getAllByText(/You are here/)).toHaveLength(1);
+  });
+
+  it('should call the first step the seller’s pack when told the route is a purchase', () => {
+    render(
+      <StageTabs stages={stages} salesPackSummary="0 of 8" salesPackTitle="Seller’s pack" activeStageId={null} onSelect={() => undefined} />,
+    );
+
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Seller’s pack');
+    expect(screen.queryByText('Sales pack')).not.toBeInTheDocument();
+  });
 });

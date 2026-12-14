@@ -11,6 +11,12 @@ export function routeStagesOf(stages: StageConfig[]): StageConfig[] {
   return stages.filter((stage) => !SIDEBAR_ONLY_STAGE_IDS.has(stage.id));
 }
 
+const SELLERS_PACK_TITLE = 'Seller’s pack';
+
+export function salesPackTitleFor(journey: string | null | undefined): string | undefined {
+  return journey === 'buyer' ? SELLERS_PACK_TITLE : undefined;
+}
+
 interface PackProgress {
   done: number;
   total: number;

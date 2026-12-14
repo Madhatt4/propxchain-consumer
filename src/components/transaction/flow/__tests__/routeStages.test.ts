@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { routeStagesOf, salesPackSummaryOf } from '../routeStages';
+import { routeStagesOf, salesPackSummaryOf, salesPackTitleFor } from '../routeStages';
 
 import type { StageConfig } from '../../../../types/stage.types';
 
@@ -30,5 +30,15 @@ describe('salesPackSummaryOf', () => {
 
   it('should say complete when everything is in', () => {
     expect(salesPackSummaryOf({ done: 9, total: 9 })).toBe('Complete');
+  });
+});
+
+describe('salesPackTitleFor', () => {
+  it('should name the pack as the seller’s on a purchase', () => {
+    expect(salesPackTitleFor('buyer')).toBe('Seller’s pack');
+  });
+
+  it.each(['seller', null, undefined])('should keep the usual name for %s', (journey) => {
+    expect(salesPackTitleFor(journey)).toBeUndefined();
   });
 });

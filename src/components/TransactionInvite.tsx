@@ -10,6 +10,7 @@ import { scrapeRightmoveListing as scrapePropertyListing } from '@/services/righ
 import { storeRightmoveData } from '@/utils/rightmoveStorage';
 import { isValidInviteCode, normaliseInviteCode, formatInviteCodeInput } from '@/utils/inviteCode';
 import { logger } from '@/utils/logger';
+import { plotLabel } from '@/lib/plotLabel';
 import { getStorePrincipalId, getStoreIsAuthenticated } from '../stores/authStore';
 import { partyRoleService } from '../services/partyRole.service';
 import { checkPlotClaim, claimPlot, getPlotDeveloperPrincipal, plotClaimBlockedReason } from '../services/plotClaim.service';
@@ -118,7 +119,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
           setFoundTransaction({
             id: plot.id,
             inviteCode: canonicalCode,
-            propertyAddress: `Plot ${plot.plot_number}`,
+            propertyAddress: plotLabel(plot.plot_number),
             postcode: '',
             seller: '',
             buyer: '',
@@ -126,7 +127,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
             transactionType: 'sale',
             mode: 'development',
             propertyType: 'New Build',
-            propertyCategory: `Plot ${plot.plot_number}`,
+            propertyCategory: plotLabel(plot.plot_number),
             amount: plot.sale_price_pence ? plot.sale_price_pence / 100 : 0,
           } as unknown as Transaction);
           setStep('select-role');
@@ -180,7 +181,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
           setFoundTransaction({
             id: plot.id,
             inviteCode: canonicalCode,
-            propertyAddress: `Plot ${plot.plot_number}`,
+            propertyAddress: plotLabel(plot.plot_number),
             postcode: '',
             seller: '',
             buyer: '',
@@ -188,7 +189,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
             transactionType: 'sale',
             mode: 'development',
             propertyType: 'New Build',
-            propertyCategory: `Plot ${plot.plot_number}`,
+            propertyCategory: plotLabel(plot.plot_number),
             amount: plot.sale_price_pence ? plot.sale_price_pence / 100 : 0,
           } as unknown as Transaction);
           setStep('select-role');
@@ -278,7 +279,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
         }
 
         // Use data already available from foundTransaction (avoids development_sites RLS)
-        const propertyAddress = foundTransaction.propertyAddress || `Plot ${plot.plot_number}`;
+        const propertyAddress = foundTransaction.propertyAddress || plotLabel(plot.plot_number);
         const propertyType = foundTransaction.propertyType || 'New Build';
 
         // 1. Create on-chain transaction with developer as seller, buyer = caller.
@@ -295,7 +296,7 @@ const TransactionInvite: React.FC<TransactionInviteProps> = ({ onJoinSuccess, on
           transactionType: 'sale',
           userRole: 'developer',
           propertyType,
-          propertyCategory: `Plot ${plot.plot_number}`,
+          propertyCategory: plotLabel(plot.plot_number),
           mode: 'development',
           deposit: 0,
           mortgageAmount: 0,
