@@ -93,6 +93,17 @@ describe('ChainDeclaration', () => {
     expect(deps.linkSaleToPurchase).not.toHaveBeenCalled();
   });
 
+  it('should not allow saving while my sales are still being looked up', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    deps.loadSaleChoices.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    show({ chain_position: 'selling_linked' });
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    finish({ linkedSale: null, candidates: [SALE] });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+  });
+
   it('should say the sale is not here yet when I have none to link', async () => {
     deps.loadSaleChoices.mockResolvedValue({ linkedSale: null, candidates: [] });
     show({ chain_position: 'selling_linked' });

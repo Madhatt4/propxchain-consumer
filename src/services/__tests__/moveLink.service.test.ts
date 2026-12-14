@@ -133,9 +133,15 @@ describe('loadSaleChoices', () => {
     expect(choices.candidates).toEqual([]);
   });
 
-  it('should offer nothing when I have no deals', async () => {
-    actor.getMyTransactions.mockResolvedValue([]);
+  it('should offer nothing when the purchase is my only deal', async () => {
+    actor.getMyTransactions.mockResolvedValue([PURCHASE]);
 
     expect(await loadSaleChoices('tx_2', ME)).toEqual({ linkedSale: null, candidates: [] });
+  });
+
+  it('should fail, not report no sales, when the list comes back without the purchase itself', async () => {
+    actor.getMyTransactions.mockResolvedValue([]);
+
+    await expect(loadSaleChoices('tx_2', ME)).rejects.toThrow('Your deals could not be loaded');
   });
 });

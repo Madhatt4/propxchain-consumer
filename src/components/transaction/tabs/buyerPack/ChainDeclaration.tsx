@@ -23,6 +23,7 @@ export function ChainDeclaration({ transactionId, detail, onUpdated }: Props): J
   const [chosenSaleId, setChosenSaleId] = useState(NO_SALE_CHOSEN);
   const isSellingLinked = position === 'selling_linked';
   const sales = useSaleChoices(transactionId, isSellingLinked);
+  const isWaitingForSales = isSellingLinked && (sales.state.kind === 'idle' || sales.state.kind === 'loading');
   const [unlocked, setUnlocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +66,7 @@ export function ChainDeclaration({ transactionId, detail, onUpdated }: Props): J
         <LinkedSaleChoice purchaseId={transactionId} sales={sales.state} chosenSaleId={chosenSaleId} onChoose={setChosenSaleId} />
       )}
       <div className="flex items-center gap-2">
-        <Button type="button" size="sm" disabled={!position || saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</Button>
+        <Button type="button" size="sm" disabled={!position || saving || isWaitingForSales} onClick={() => void save()}>{saving ? 'Saving…' : 'Save'}</Button>
         {error && <span role="alert" className="text-destructive">{error}</span>}
       </div>
       <p className="text-xs text-muted-foreground">

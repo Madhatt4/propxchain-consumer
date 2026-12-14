@@ -18,6 +18,7 @@ import {
 type DealActor = NonNullable<typeof icpService.transactionManager>;
 type LinkResult = { ok: null } | { err: string };
 
+const DEALS_NOT_LOADED = 'Your deals could not be loaded, so your sales cannot be listed.';
 const UNAVAILABLE = 'Linking is not available right now. Please try again shortly.';
 
 async function writeToDeal(call: (actor: DealActor) => Promise<LinkResult>): Promise<void> {
@@ -38,6 +39,8 @@ export function unlinkSale(saleId: string): Promise<void> {
 
 export async function loadSaleChoices(purchaseId: string, principalId: string | null): Promise<SaleChoices<MoveDeal>> {
   const deals: DealRecord[] = await icpService.getMyTransactions();
+  const isListComplete = deals.some((deal) => String(deal.id) === purchaseId);
+  if (!isListComplete) throw new Error(DEALS_NOT_LOADED);
   return saleChoicesFor(deals.map(toMoveDeal), principalId, purchaseId);
 }
 
