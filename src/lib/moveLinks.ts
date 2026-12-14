@@ -2,6 +2,7 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { isBuyerParty, isSellerParty, type RemovableDeal } from './dealRemoval';
+import { tidyPlotName } from './plotLabel';
 
 export interface MoveDeal extends RemovableDeal {
   id: string | number;
@@ -82,6 +83,11 @@ export type DealRecord = Record<string, unknown> & { id: string | number };
 
 const textOf = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 
+function shownAddressOf(value: unknown): string | undefined {
+  const address = textOf(value);
+  return address === null ? undefined : tidyPlotName(address);
+}
+
 function partiesOf(value: unknown): Array<{ principal: string }> {
   if (!Array.isArray(value)) return [];
   return value.flatMap((party: unknown) => {
@@ -94,7 +100,7 @@ export function toMoveDeal(record: DealRecord): MoveDeal {
   return {
     id: record.id,
     status: textOf(record.status) ?? undefined,
-    propertyAddress: textOf(record.propertyAddress) ?? undefined,
+    propertyAddress: shownAddressOf(record.propertyAddress),
     seller: textOf(record.seller),
     buyer: textOf(record.buyer),
     sellers: partiesOf(record.sellers),
