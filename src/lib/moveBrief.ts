@@ -26,6 +26,7 @@ export interface MoveTask {
 export interface MoveBrief {
   lines: MoveBriefLine[];
   tasks: MoveTask[];
+  isEverySideChecked: boolean;
 }
 
 const NOTHING_BLOCKING = 'none';
@@ -57,5 +58,5 @@ export function moveBriefOf(steps: HomeSteps): MoveBrief {
   const lines = MOVE_HOMES.map((home) => ({ home, text: lineFor(steps[home]) }));
   const tasks = MOVE_HOMES.flatMap((home) => tasksFor(home, steps[home]));
   tasks.sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency]);
-  return { lines, tasks };
+  return { lines, tasks, isEverySideChecked: MOVE_HOMES.every((home) => steps[home] !== null) };
 }

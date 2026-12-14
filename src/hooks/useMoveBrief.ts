@@ -13,19 +13,18 @@ async function stepFor(dealId: string): Promise<NextStepRecommendation | null> {
   return 'ok' in result ? result.ok : null;
 }
 
-export function useMoveBrief(saleId: string, purchaseId: string): MoveBriefState {
+export function useMoveBrief(saleId: string, purchaseId: string, refreshKey: number | string = 0): MoveBriefState {
   const [state, setState] = useState<MoveBriefState>({ kind: 'loading' });
 
   useEffect(() => {
     let isCurrent = true;
-    setState({ kind: 'loading' });
     void Promise.all([stepFor(saleId), stepFor(purchaseId)]).then(([sale, purchase]) => {
       if (isCurrent) setState({ kind: 'ready', brief: moveBriefOf({ sale, purchase }) });
     });
     return () => {
       isCurrent = false;
     };
-  }, [saleId, purchaseId]);
+  }, [saleId, purchaseId, refreshKey]);
 
   return state;
 }

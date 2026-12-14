@@ -19,9 +19,15 @@ const OPEN_LABEL: Record<MoveHome, string> = { sale: 'Open your sale', purchase:
 interface MoveBriefPanelProps {
   pair: MovePair<MoveDeal>;
   currentHome: MoveHome;
+  refreshKey?: number | string;
 }
 
-interface TaskRowProps extends MoveBriefPanelProps {
+const NOTHING_NEEDED = 'Nothing is needed from you today.';
+const LIST_MAY_BE_SHORT = 'We could not check both sides, so there may be more to do. Try again in a moment.';
+
+interface TaskRowProps {
+  pair: MovePair<MoveDeal>;
+  currentHome: MoveHome;
   task: MoveTask;
 }
 
@@ -46,14 +52,14 @@ function TaskRow({ task, pair, currentHome }: TaskRowProps): ReactElement {
   );
 }
 
-export function MoveBriefPanel({ pair, currentHome }: MoveBriefPanelProps): ReactElement {
-  const state = useMoveBrief(String(pair.sale.id), String(pair.purchase.id));
+export function MoveBriefPanel({ pair, currentHome, refreshKey }: MoveBriefPanelProps): ReactElement {
+  const state = useMoveBrief(String(pair.sale.id), String(pair.purchase.id), refreshKey);
 
   if (state.kind === 'loading') {
     return <p role="status" className={`${NOTE} px-3 py-4`}>Checking where your move is up to…</p>;
   }
 
-  const { lines, tasks } = state.brief;
+  const { lines, tasks, isEverySideChecked } = state.brief;
   return (
     <div className="grid gap-4 px-3 pb-2 pt-3 md:grid-cols-2">
       <section aria-label="Where your move is up to">
@@ -66,8 +72,9 @@ export function MoveBriefPanel({ pair, currentHome }: MoveBriefPanelProps): Reac
       </section>
       <section aria-label="What you can do next">
         <h2 className={HEADING}>What you can do next</h2>
+        {!isEverySideChecked && <p className={NOTE}>{LIST_MAY_BE_SHORT}</p>}
         {tasks.length === 0 ? (
-          <p className={NOTE}>Nothing is needed from you today.</p>
+          isEverySideChecked && <p className={NOTE}>{NOTHING_NEEDED}</p>
         ) : (
           <ul className="m-0 list-none p-0">
             {tasks.map((task) => (

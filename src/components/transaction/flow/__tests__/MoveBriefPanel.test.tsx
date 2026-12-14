@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MoveDeal, MovePair } from '@/lib/moveLinks';
+import type { ReactElement } from 'react';
 
 const service = vi.hoisted(() => ({ getNextStep: vi.fn() }));
 vi.mock('@/services/next-step.service', () => service);
@@ -21,12 +22,16 @@ const blocked = (label: string, action: string, displayLabel: string): object =>
 });
 const UP_TO_DATE = { ok: { blocker: 'none', blockerLabel: "You're up to date", why: '', urgency: 'later', partial: false, options: [] } };
 
-function renderPanel(): void {
-  render(
+function panel(refreshKey: number): ReactElement {
+  return (
     <MemoryRouter>
-      <MoveBriefPanel pair={PAIR} currentHome="purchase" />
-    </MemoryRouter>,
+      <MoveBriefPanel pair={PAIR} currentHome="purchase" refreshKey={refreshKey} />
+    </MemoryRouter>
   );
+}
+
+function renderPanel(): void {
+  render(panel(0));
 }
 
 describe('MoveBriefPanel', () => {
@@ -67,6 +72,28 @@ describe('MoveBriefPanel', () => {
 
     expect(await screen.findByText('We could not check this side just now.', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('Confirm your funding')).toBeInTheDocument();
+  });
+
+  it('should not say nothing is needed when a side could not be read', async () => {
+    service.getNextStep.mockImplementation(async (id: string) => (id === 'tx_1' ? { err: { code: 'unknown', message: 'down' } } : UP_TO_DATE));
+
+    renderPanel();
+
+    expect(await screen.findByText('We could not check both sides', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText('Nothing is needed from you today.')).toBeNull();
+  });
+
+  it('should read both deals again when the page says something changed, keeping the list up meanwhile', async () => {
+    service.getNextStep.mockResolvedValue(blocked('Funding not confirmed', 'confirm_funding', 'Confirm your funding'));
+    const view = render(panel(0));
+    await screen.findAllByText('Confirm your funding');
+    service.getNextStep.mockResolvedValue(UP_TO_DATE);
+
+    view.rerender(panel(1));
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(await screen.findByText('Nothing is needed from you today.')).toBeInTheDocument();
+    expect(service.getNextStep).toHaveBeenCalledTimes(4);
   });
 
   it('should say it is checking while the two deals load', () => {

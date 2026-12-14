@@ -705,7 +705,7 @@ function TransactionFlowPageForDeal(): ReactElement {
             the main column below. The seller journey gets a selectable
             "Buyer side" tab at stage 4, and the sales pack leads as Stage 0
             so the upfront-information artefact sits before List Property. */}
-        {linkedMove ? <MoveTracksCard pair={linkedMove} currentDealId={id ?? ''} ownRoute={ownRoute} /> : ownRoute}
+        {linkedMove ? <MoveTracksCard pair={linkedMove} currentDealId={id ?? ''} ownRoute={ownRoute} refreshKey={invalidationKey} /> : ownRoute}
 
         {/* Admin-only: fire the Move Narrator on demand against the current
             state so the AI card appears in seconds, without needing a real

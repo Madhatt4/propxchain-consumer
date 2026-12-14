@@ -33,6 +33,7 @@ describe('moveBriefOf', () => {
 
     expect(brief.lines.map((line) => line.text)).toEqual(['Nothing is holding this side up.', 'Nothing is holding this side up.']);
     expect(brief.tasks).toEqual([]);
+    expect(brief.isEverySideChecked).toBe(true);
   });
 
   it('should say so when a side could not be read, and keep the other side', () => {
@@ -40,6 +41,7 @@ describe('moveBriefOf', () => {
 
     expect(brief.lines[0]).toEqual({ home: 'sale', text: 'We could not check this side just now.' });
     expect(brief.tasks.map((task) => task.home)).toEqual(['purchase']);
+    expect(brief.isEverySideChecked).toBe(false);
   });
 
   it('should put both sides in one list with the most urgent first', () => {

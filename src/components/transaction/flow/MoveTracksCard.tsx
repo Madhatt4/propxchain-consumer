@@ -53,9 +53,10 @@ interface MoveTracksCardProps {
   pair: MovePair<MoveDeal>;
   currentDealId: string;
   ownRoute: ReactNode;
+  refreshKey?: number | string;
 }
 
-export function MoveTracksCard({ pair, currentDealId, ownRoute }: MoveTracksCardProps): ReactElement {
+export function MoveTracksCard({ pair, currentDealId, ownRoute, refreshKey }: MoveTracksCardProps): ReactElement {
   const currentHome: Home = String(pair.sale.id) === currentDealId ? 'sale' : 'purchase';
 
   return (
@@ -84,7 +85,7 @@ export function MoveTracksCard({ pair, currentDealId, ownRoute }: MoveTracksCard
         </div>
       ))}
       <div className="mt-2 border-t border-gray-200 dark:border-slate-700/40">
-        <MoveBriefPanel pair={pair} currentHome={currentHome} />
+        <MoveBriefPanel pair={pair} currentHome={currentHome} refreshKey={refreshKey} />
       </div>
     </section>
   );
