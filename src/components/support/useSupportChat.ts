@@ -59,6 +59,8 @@ export function useSupportChat(context: ChatContext): SupportChat {
   const [creatingTicket, setCreatingTicket] = useState(false);
   const [ticketError, setTicketError] = useState<string | null>(null);
   const nextId = useRef(0);
+  const isSendInFlight = useRef(false);
+  const isTicketInFlight = useRef(false);
 
   const makeTurn = useCallback((turn: Omit<ChatTurn, 'id'>): ChatTurn => {
     nextId.current += 1;
@@ -77,7 +79,8 @@ export function useSupportChat(context: ChatContext): SupportChat {
 
   const send = useCallback(async (): Promise<void> => {
     const text = draft.trim();
-    if (!text || sending) return;
+    if (!text || sending || isSendInFlight.current) return;
+    isSendInFlight.current = true;
     const asked = makeTurn({ role: 'user', text });
     const history = [...turns, asked];
     setTurns(history);
@@ -97,12 +100,14 @@ export function useSupportChat(context: ChatContext): SupportChat {
       // The question stays on screen: it is the thing they would have to retype.
       setError(chatErrorMessage(e));
     } finally {
+      isSendInFlight.current = false;
       setSending(false);
     }
   }, [context, draft, makeTurn, sending, setDraft, turns]);
 
   const openTicket = useCallback(async (): Promise<string | null> => {
-    if (creatingTicket || turns.length === 0) return null;
+    if (creatingTicket || isTicketInFlight.current || turns.length === 0) return null;
+    isTicketInFlight.current = true;
     setCreatingTicket(true);
     setTicketError(null);
     try {
@@ -127,6 +132,7 @@ export function useSupportChat(context: ChatContext): SupportChat {
       );
       return null;
     } finally {
+      isTicketInFlight.current = false;
       setCreatingTicket(false);
     }
   }, [context, creatingTicket, turns]);
