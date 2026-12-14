@@ -47,12 +47,16 @@ function hasSameMarkers(a: string, b: string): boolean {
   return homeMarkers(a).join(' ') === homeMarkers(b).join(' ');
 }
 
+function containsPhrase(address: string, phrase: string): boolean {
+  const wanted = normaliseAddress(phrase);
+  return wanted !== '' && ` ${normaliseAddress(address)} `.includes(` ${wanted} `);
+}
+
 function addressAgrees(premises: OfcomPremises, address: string): boolean {
   const ofcom = premises.AddressShortDescription ?? '';
-  if (!hasSameMarkers(ofcom, address)) return false;
-  if (homeMarkers(ofcom).length > 0) return true;
-  const name = normaliseAddress(ofcom.split(',')[0]);
-  return name !== '' && ` ${normaliseAddress(address)} `.includes(` ${name} `);
+  const parts = ofcom.split(',');
+  if (!hasSameMarkers(ofcom, address) || !containsPhrase(address, parts[parts.length - 1])) return false;
+  return homeMarkers(ofcom).length > 0 || containsPhrase(address, parts[0]);
 }
 
 function leadingAddressParts(address: string): string[] {

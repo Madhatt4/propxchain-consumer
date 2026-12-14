@@ -37,6 +37,7 @@ Deno.test('findPremises should match on the UPRN when the address agrees', () =>
 Deno.test('findPremises should ignore a UPRN that belongs to another home', () => {
   assertEquals(find([one, eleven], '11 High Street, Sandy, SG19 1AA', '11'), eleven);
   assertEquals(find([one], '3 High Street, Sandy, SG19 1AA', '11'), null);
+  assertEquals(find([one], '1 Park Road, Sandy, SG19 1AA', '11'), null);
   assertEquals(find([house], 'Fairfield Cottage, Fairfield Road, Sandy', '30'), null);
 });
 
