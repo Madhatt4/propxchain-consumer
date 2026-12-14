@@ -34,7 +34,7 @@ describe('useLinkedMove', () => {
   });
 
   it('should look again each time the deal page opens, so a link made since then shows', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 5 * 60 * 1000 } } });
     const shared = ({ children }: { children: ReactNode }): ReactElement => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );

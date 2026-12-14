@@ -8,12 +8,15 @@ import { usePrincipalId } from '@/stores/authStore';
 
 import type { MoveDeal, MovePair } from '@/lib/moveLinks';
 
+const NEVER_SERVE_A_REMEMBERED_ANSWER_AS_FRESH = 0;
+
 export function useLinkedMove(dealId: string | undefined): MovePair<MoveDeal> | null {
   const principalId = usePrincipalId();
   const query = useQuery({
     queryKey: ['linked-move', dealId, principalId],
     queryFn: () => loadLinkedMove(dealId as string, principalId),
     enabled: Boolean(dealId && principalId),
+    staleTime: NEVER_SERVE_A_REMEMBERED_ANSWER_AS_FRESH,
   });
   return query.data ?? null;
 }
