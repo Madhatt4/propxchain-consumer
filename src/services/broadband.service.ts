@@ -11,8 +11,9 @@ export interface BroadbandCoverage {
 export interface BroadbandLookup {
   postcode: string;
   address: string;
-  uprn?: string;
 }
+
+export type BroadbandAnswer = BroadbandCoverage | 'no-match' | 'unavailable';
 
 function isSpeed(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
@@ -24,11 +25,13 @@ function isCoverage(value: unknown): value is BroadbandCoverage {
   return isSpeed(maxDownMbps) && (maxUpMbps === null || isSpeed(maxUpMbps));
 }
 
-export async function lookupBroadband(lookup: BroadbandLookup): Promise<BroadbandCoverage | null> {
+export async function lookupBroadband(lookup: BroadbandLookup): Promise<BroadbandAnswer> {
   try {
     const { data, error } = await supabase.functions.invoke<unknown>('broadband-lookup', { body: lookup });
-    return !error && isCoverage(data) ? data : null;
+    if (error) return 'unavailable';
+    if (data === null) return 'no-match';
+    return isCoverage(data) ? data : 'unavailable';
   } catch {
-    return null;
+    return 'unavailable';
   }
 }

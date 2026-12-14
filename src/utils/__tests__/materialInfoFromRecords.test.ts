@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  broadbandFromCoverage, floodRiskFromReport, listedBuildingFromReport, publicRecordFacts, saleMatchesAddress, seedRecords, tenureFromSales,
+  broadbandFromAnswer, floodRiskFromReport, listedBuildingFromReport, publicRecordFacts, saleMatchesAddress, seedRecords, tenureFromSales,
 } from '../materialInfoFromRecords';
 import { emptyMaterialInfo } from '../materialInfo';
 import type { PriceSale, PropertyIntelligenceReport } from '@/services/propertyIntelligenceService';
@@ -120,15 +120,16 @@ describe('seedRecords', () => {
   });
 });
 
-describe('broadbandFromCoverage', () => {
+describe('broadbandFromAnswer', () => {
   it('should name the speeds and say they are an Ofcom estimate', () => {
-    expect(broadbandFromCoverage({ maxDownMbps: 1800, maxUpMbps: 220 })).toBe('Up to 1,800 Mbps download, 220 Mbps upload (Ofcom estimate)');
+    expect(broadbandFromAnswer({ maxDownMbps: 1800, maxUpMbps: 220 })).toBe('Up to 1,800 Mbps download, 220 Mbps upload (Ofcom estimate)');
   });
   it('should leave the upload speed out when Ofcom has none', () => {
-    expect(broadbandFromCoverage({ maxDownMbps: 24, maxUpMbps: null })).toBe('Up to 24 Mbps download (Ofcom estimate)');
+    expect(broadbandFromAnswer({ maxDownMbps: 24, maxUpMbps: null })).toBe('Up to 24 Mbps download (Ofcom estimate)');
   });
   it('should say nothing without an answer', () => {
-    expect(broadbandFromCoverage(null)).toBeUndefined();
+    expect(broadbandFromAnswer('no-match')).toBeUndefined();
+    expect(broadbandFromAnswer('unavailable')).toBeUndefined();
   });
   it('should come back from a saved listing', () => {
     const saved = { ...emptyMaterialInfo(), broadband: { value: 'Up to 24 Mbps download (Ofcom estimate)', source: 'records' as const } };

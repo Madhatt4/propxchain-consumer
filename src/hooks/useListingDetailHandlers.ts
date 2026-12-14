@@ -10,6 +10,7 @@
 import { useCallback } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
 
+import { homeAddressKey } from '@/utils/homeAddress';
 import { buildMaterialInfo } from '@/utils/materialInfo';
 import { estateAgentListingsService } from '@/services/estateAgentListings.service';
 import { agentDetailsColumns } from '@/components/forms/listingAgentDetails';
@@ -45,7 +46,7 @@ export function useListingDetailHandlers(
       // saving the stale merged view — otherwise the saved panel can lag
       // an edit to price/tenure/etc. until the agent separately hits
       // "Save material information".
-      const isSameHome = !current || (current.address === updated.address && current.postcode === updated.postcode);
+      const isSameHome = !current || homeAddressKey(current) === homeAddressKey(updated);
       const rebuiltInfo = buildMaterialInfo(updated, epc, overrides, seller, isSameHome ? records : {});
       // Omit the column entirely when the form wasn't managing it. Sending
       // `null` here would blank an agency's saved URL on any save from a

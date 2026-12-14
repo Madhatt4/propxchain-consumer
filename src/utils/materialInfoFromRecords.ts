@@ -3,7 +3,7 @@
 
 import { MAX_GEOMETRY_WKT_LENGTH } from '@/services/propertyIntelligenceService';
 import type { PriceSale, PropertyIntelligenceReport } from '@/services/propertyIntelligenceService';
-import type { BroadbandCoverage } from '@/services/broadband.service';
+import type { BroadbandAnswer } from '@/services/broadband.service';
 import type { SurfaceWaterBand } from '@/services/groundRiskService';
 import type { MaterialInfo, PublicRecordFacts } from '@/types/materialInfo.types';
 
@@ -60,24 +60,24 @@ export function tenureFromSales(sales: PriceSale[], addressLine: string | null |
   return match?.tenure ?? undefined;
 }
 
-export function broadbandFromCoverage(coverage: BroadbandCoverage | null): string | undefined {
-  if (!coverage) return undefined;
+export function broadbandFromAnswer(answer: BroadbandAnswer): string | undefined {
+  if (typeof answer === 'string') return undefined;
   const mbps = (speed: number): string => `${speed.toLocaleString('en-GB')} Mbps`;
-  const upload = coverage.maxUpMbps === null ? '' : `, ${mbps(coverage.maxUpMbps)} upload`;
-  return `Up to ${mbps(coverage.maxDownMbps)} download${upload} (Ofcom estimate)`;
+  const upload = answer.maxUpMbps === null ? '' : `, ${mbps(answer.maxUpMbps)} upload`;
+  return `Up to ${mbps(answer.maxDownMbps)} download${upload} (Ofcom estimate)`;
 }
 
 export function publicRecordFacts(
   report: PropertyIntelligenceReport,
   addressLine: string | null | undefined,
-  broadband: BroadbandCoverage | null = null,
+  broadband: BroadbandAnswer = 'unavailable',
 ): PublicRecordFacts {
   const facts: PublicRecordFacts = {
     tenure: tenureFromSales(report.pricePaid?.sales ?? [], addressLine),
     floodRisk: floodRiskFromReport(report),
     conservationArea: report.heritage && report.coordinateSource === 'os-open-uprn' ? report.heritage.conservationAreas.length > 0 : undefined,
     listedBuilding: listedBuildingFromReport(report),
-    broadband: broadbandFromCoverage(broadband),
+    broadband: broadbandFromAnswer(broadband),
   };
   return Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined)) as PublicRecordFacts;
 }

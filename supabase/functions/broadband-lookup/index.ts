@@ -3,7 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rate-limit.ts';
-import { cleanPostcode, cleanUprn, coverageOf, findPremises, type OfcomPremises } from './coverage.ts';
+import { cleanPostcode, coverageOf, findPremises, type OfcomPremises } from './coverage.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -71,7 +71,7 @@ serve(async (req) => {
 
   try {
     const premises = await premisesOnPostcode(postcode);
-    return reply(coverageOf(findPremises(premises, { postcode, uprn: cleanUprn(body?.uprn), address })));
+    return reply(coverageOf(findPremises(premises, address, postcode)));
   } catch (err) {
     console.error('[broadband-lookup] lookup failed:', err instanceof Error ? err.message : 'unknown');
     return reply({ error: 'Broadband data is unavailable' }, 502);
