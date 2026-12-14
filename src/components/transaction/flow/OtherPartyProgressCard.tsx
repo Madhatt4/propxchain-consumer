@@ -1,5 +1,6 @@
 import { Check, Clock, Users } from 'lucide-react';
 import type { StageConfig } from '../../../types/stage.types';
+import { routeStagesOf } from './routeStages';
 import { StallLine } from './StallLine';
 
 interface OtherPartyProgressCardProps {
@@ -16,12 +17,13 @@ interface OtherPartyProgressCardProps {
 }
 
 export function OtherPartyProgressCard({
-  stages,
+  stages: allStages,
   otherPartyRole,
   isLoading = false,
   transactionId,
 }: OtherPartyProgressCardProps): JSX.Element {
   const roleLabel = otherPartyRole === 'buyer' ? 'Buyer' : 'Seller';
+  const stages = routeStagesOf(allStages);
   const completedCount = stages.filter((s) => s.status === 'completed').length;
   const hasOtherParty = stages.length > 0;
 

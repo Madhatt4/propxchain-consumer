@@ -3,7 +3,21 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { plotLabel } from '../plotLabel';
+import { plotLabel, tidyPlotName } from '../plotLabel';
+
+describe('tidyPlotName', () => {
+  it.each([
+    ['Plot Plot 15A', 'Plot 15A'],
+    ['plot PLOT plot 7', 'plot 7'],
+    ['  Plot Plot 15A, Mill Lane', 'Plot 15A, Mill Lane'],
+  ])('should say Plot once for %s', (stored, shown) => {
+    expect(tidyPlotName(stored)).toBe(shown);
+  });
+
+  it.each(['Plot 15A', '4 Green Lane', 'Plot Plotter Row 2', ''])('should leave %s as it is', (stored) => {
+    expect(tidyPlotName(stored)).toBe(stored);
+  });
+});
 
 describe('plotLabel', () => {
   it('should put Plot in front of a bare plot number', () => {

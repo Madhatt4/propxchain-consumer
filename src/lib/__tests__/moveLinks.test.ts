@@ -173,6 +173,10 @@ describe('toMoveDeal', () => {
     });
   });
 
+  it('should say Plot once in an address stored as Plot Plot', () => {
+    expect(toMoveDeal({ id: 'tx_3', propertyAddress: 'Plot Plot 15A' }).propertyAddress).toBe('Plot 15A');
+  });
+
   it('should read missing or malformed fields as empty', () => {
     const deal = toMoveDeal({ id: 7, seller: '', sellers: 'nope', buyers: [null, { principal: 5 }], linkToTransaction: [] });
 

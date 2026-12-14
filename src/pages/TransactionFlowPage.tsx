@@ -16,6 +16,7 @@ import { resolveActiveStageId } from '../components/transaction/flow/resolveActi
 import { MoveTracksCard } from '../components/transaction/flow/MoveTracksCard';
 import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf, salesPackTitleFor } from '../components/transaction/flow/routeStages';
 import { useLinkedMove } from '../hooks/useLinkedMove';
+import { tidyPlotName } from '../lib/plotLabel';
 import { ConveyancerDirectConfirm } from '../components/transaction/flow/ConveyancerDirectConfirm';
 import { OtherPartyProgressCard } from '../components/transaction/flow/OtherPartyProgressCard';
 import { CostFooterMobile } from '../components/transaction/flow/CostFooterMobile';
@@ -659,7 +660,7 @@ function TransactionFlowPageForDeal(): ReactElement {
 
       <TopBar
         transactionId={id ?? ''}
-        propertyAddress={propertyAddress}
+        propertyAddress={tidyPlotName(propertyAddress)}
         postcode={postcode}
         sellerName={activeJourney === 'seller' ? currentUserName : 'Seller'}
         buyerName={

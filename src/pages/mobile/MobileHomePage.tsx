@@ -8,6 +8,7 @@ import NextStepCard from '@/components/common/NextStepCard';
 import FaceIdToggle from '@/components/mobile/FaceIdToggle';
 import PushPrompt from '@/components/mobile/PushPrompt';
 import { TRANSACTION_STATUS_LABEL, toTransactionStatus } from '@/types/transactionStatus';
+import { tidyPlotName } from '@/lib/plotLabel';
 import { useMobileTransactions } from './useMobileTransactions';
 
 const LINK_BUTTON =
@@ -99,7 +100,7 @@ const MobileHomePage: React.FC = () => {
             >
               <header className="flex items-start justify-between gap-3">
                 <h2 className="font-display text-lg leading-tight text-stone-900 dark:text-gray-100">
-                  {tx.propertyAddress || 'Property address not set'}
+                  {tidyPlotName(tx.propertyAddress || 'Property address not set')}
                 </h2>
                 <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 font-sans text-xs font-medium text-stone-700 dark:bg-slate-700 dark:text-slate-300">
                   {TRANSACTION_STATUS_LABEL[toTransactionStatus(tx.status)]}

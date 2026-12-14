@@ -22,6 +22,7 @@ import TransactionListCard from '../components/dashboard/TransactionListCard';
 import { myMovesSummary } from '../components/dashboard/myMovesSummary';
 import { MoveLinkPanel } from '../components/dashboard/MoveLinkPanel';
 import { isDealParty, isSellerParty, removeActionFor } from '../lib/dealRemoval';
+import { tidyPlotName } from '../lib/plotLabel';
 import { Link2, Plus } from 'lucide-react';
 
 import { usePortalSections } from '../components/navigation/usePortalSections';
@@ -668,7 +669,7 @@ const Dashboard_PremiumContent: React.FC = () => {
         sections={portalSections}
         portalName="Dashboard"
         topBar={{
-          title: isListView ? 'My moves' : (selectedTransaction?.propertyAddress || 'Transaction'),
+          title: isListView ? 'My moves' : tidyPlotName(selectedTransaction?.propertyAddress || 'Transaction'),
           subtitle: isListView
             ? undefined
             : [
@@ -773,7 +774,7 @@ const Dashboard_PremiumContent: React.FC = () => {
                     <TransactionListCard
                       key={tx.id}
                       id={tx.id}
-                      address={tx.propertyAddress || ''}
+                      address={tidyPlotName(tx.propertyAddress || '')}
                       amount={tx.amount || 0}
                       status={tx.status as string}
                       statusLabel={getStatusLabel(tx.status)}
@@ -954,7 +955,7 @@ const Dashboard_PremiumContent: React.FC = () => {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1">
                         <h2 className="text-[var(--text-main)] text-lg sm:text-2xl m-0 break-words">
-                          {selectedTransaction.propertyAddress}
+                          {tidyPlotName(selectedTransaction.propertyAddress || '')}
                         </h2>
                         <span className={`${role === 'seller' ? 'bg-purple-500/10 text-purple-400 border-purple-500/25' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'} border px-3 py-1 rounded-md text-xs sm:text-[13px] font-semibold capitalize whitespace-nowrap`}>
                           {role === 'seller' ? 'Selling' : 'Buying'}
