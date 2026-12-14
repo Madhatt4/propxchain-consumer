@@ -4,7 +4,16 @@
 import { wrapWriteCall } from './canisterRateLimiter';
 import { icpService, type TransactionSummary } from './icp.service';
 
-import { neighbourIdsOf, pairAround, toMoveDeal, type MoveDeal, type MovePair } from '@/lib/moveLinks';
+import {
+  neighbourIdsOf,
+  pairAround,
+  saleChoicesFor,
+  toMoveDeal,
+  type DealRecord,
+  type MoveDeal,
+  type MovePair,
+  type SaleChoices,
+} from '@/lib/moveLinks';
 
 type DealActor = NonNullable<typeof icpService.transactionManager>;
 type LinkResult = { ok: null } | { err: string };
@@ -25,6 +34,11 @@ export function linkSaleToPurchase(saleId: string, purchaseId: string): Promise<
 
 export function unlinkSale(saleId: string): Promise<void> {
   return writeToDeal((actor) => actor.unlinkTransactionFromChain(saleId));
+}
+
+export async function loadSaleChoices(purchaseId: string, principalId: string | null): Promise<SaleChoices<MoveDeal>> {
+  const deals: DealRecord[] = await icpService.getMyTransactions();
+  return saleChoicesFor(deals.map(toMoveDeal), principalId, purchaseId);
 }
 
 export async function loadLinkedMove(dealId: string, principalId: string | null): Promise<MovePair<MoveDeal> | null> {

@@ -59,6 +59,23 @@ export function pairAround<T extends MoveDeal>(
   return linkedPairs(deals, principal).find((pair) => idOf(pair.sale) === dealId || idOf(pair.purchase) === dealId) ?? null;
 }
 
+export interface SaleChoices<T extends MoveDeal> {
+  linkedSale: T | null;
+  candidates: T[];
+}
+
+export function saleChoicesFor<T extends MoveDeal>(
+  deals: readonly T[],
+  principal: string | null | undefined,
+  purchaseId: string,
+): SaleChoices<T> {
+  const mySales = deals.filter((deal) => idOf(deal) !== purchaseId && isSellerParty(deal, principal));
+  return {
+    linkedSale: mySales.find((deal) => deal.linkToTransaction === purchaseId) ?? null,
+    candidates: mySales.filter((deal) => isOpen(deal) && !deal.linkToTransaction),
+  };
+}
+
 export const dealPagePath = (deal: MoveDeal): string => `/transaction/${idOf(deal)}/flow`;
 
 export type DealRecord = Record<string, unknown> & { id: string | number };

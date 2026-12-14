@@ -7,6 +7,7 @@ const actor = vi.hoisted(() => ({
   current: null as Record<string, ReturnType<typeof vi.fn>> | null,
   ensureActors: vi.fn().mockResolvedValue(undefined),
   getTransactionSummary: vi.fn(),
+  getMyTransactions: vi.fn(),
 }));
 
 vi.mock('../canisterRateLimiter', () => ({
@@ -17,13 +18,14 @@ vi.mock('../icp.service', () => ({
   icpService: {
     ensureActors: actor.ensureActors,
     getTransactionSummary: actor.getTransactionSummary,
+    getMyTransactions: actor.getMyTransactions,
     get transactionManager() {
       return actor.current;
     },
   },
 }));
 
-import { linkSaleToPurchase, loadLinkedMove, unlinkSale } from '../moveLink.service';
+import { linkSaleToPurchase, loadLinkedMove, loadSaleChoices, unlinkSale } from '../moveLink.service';
 
 describe('moveLink.service', () => {
   beforeEach(() => {
@@ -105,5 +107,35 @@ describe('loadLinkedMove', () => {
   it('should not ask the canister when nobody is signed in', async () => {
     expect(await loadLinkedMove('tx_1', null)).toBeNull();
     expect(actor.getTransactionSummary).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadSaleChoices', () => {
+  const ME = 'me-principal';
+  const PURCHASE = { id: 'tx_2', status: 'active', seller: 'them', buyer: ME, propertyAddress: '2 Purchase Lane' };
+  const OPEN_SALE = { id: 'tx_1', status: 'active', seller: ME, buyer: 'them', propertyAddress: '1 Sale Road' };
+
+  it('should offer my open sales for the purchase', async () => {
+    actor.getMyTransactions.mockResolvedValue([OPEN_SALE, PURCHASE]);
+
+    const choices = await loadSaleChoices('tx_2', ME);
+
+    expect(choices.linkedSale).toBeNull();
+    expect(choices.candidates.map((deal) => deal.propertyAddress)).toEqual(['1 Sale Road']);
+  });
+
+  it('should name the sale the canister already links to the purchase', async () => {
+    actor.getMyTransactions.mockResolvedValue([{ ...OPEN_SALE, linkToTransaction: 'tx_2' }, PURCHASE]);
+
+    const choices = await loadSaleChoices('tx_2', ME);
+
+    expect(choices.linkedSale?.id).toBe('tx_1');
+    expect(choices.candidates).toEqual([]);
+  });
+
+  it('should offer nothing when I have no deals', async () => {
+    actor.getMyTransactions.mockResolvedValue([]);
+
+    expect(await loadSaleChoices('tx_2', ME)).toEqual({ linkedSale: null, candidates: [] });
   });
 });
