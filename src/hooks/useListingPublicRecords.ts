@@ -26,6 +26,7 @@ export function useListingPublicRecords(row: AgentListingRow | null): UseListing
     currentId.current = row?.id ?? null;
     if (row) setRecords(seedRecords(normalizeMaterialInfo(row.material_info)));
     setStatus('idle');
+    return (): void => { currentId.current = null; };
   }, [row?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const checkPublicRecords = useCallback(async (): Promise<void> => {
