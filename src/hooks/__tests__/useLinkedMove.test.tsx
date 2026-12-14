@@ -33,6 +33,22 @@ describe('useLinkedMove', () => {
     expect(deps.loadLinkedMove).toHaveBeenCalledWith('tx_1', 'me-principal');
   });
 
+  it('should look again each time the deal page opens, so a link made since then shows', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const shared = ({ children }: { children: ReactNode }): ReactElement => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    deps.loadLinkedMove.mockResolvedValueOnce(null).mockResolvedValueOnce(PAIR);
+
+    const first = renderHook(() => useLinkedMove('tx_1'), { wrapper: shared });
+    await waitFor(() => expect(deps.loadLinkedMove).toHaveBeenCalledTimes(1));
+    first.unmount();
+    const second = renderHook(() => useLinkedMove('tx_1'), { wrapper: shared });
+
+    await waitFor(() => expect(second.result.current).toEqual(PAIR));
+    expect(deps.loadLinkedMove).toHaveBeenCalledTimes(2);
+  });
+
   it('should give nothing while loading and when the deal is not linked', async () => {
     deps.loadLinkedMove.mockResolvedValue(null);
 
