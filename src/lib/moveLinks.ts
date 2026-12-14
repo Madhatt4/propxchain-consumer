@@ -50,3 +50,44 @@ export function suggestedPair<T extends MoveDeal>(
   }
   return null;
 }
+
+export function pairAround<T extends MoveDeal>(
+  deals: readonly T[],
+  principal: string | null | undefined,
+  dealId: string,
+): MovePair<T> | null {
+  return linkedPairs(deals, principal).find((pair) => idOf(pair.sale) === dealId || idOf(pair.purchase) === dealId) ?? null;
+}
+
+export const dealPagePath = (deal: MoveDeal): string => `/transaction/${idOf(deal)}/flow`;
+
+export type DealRecord = Record<string, unknown> & { id: string | number };
+
+const textOf = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+
+function partiesOf(value: unknown): Array<{ principal: string }> {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((party: unknown) => {
+    const principal = textOf((party as { principal?: unknown } | null)?.principal);
+    return principal ? [{ principal }] : [];
+  });
+}
+
+export function toMoveDeal(record: DealRecord): MoveDeal {
+  return {
+    id: record.id,
+    status: textOf(record.status) ?? undefined,
+    propertyAddress: textOf(record.propertyAddress) ?? undefined,
+    seller: textOf(record.seller),
+    buyer: textOf(record.buyer),
+    sellers: partiesOf(record.sellers),
+    buyers: partiesOf(record.buyers),
+    linkToTransaction: textOf(record.linkToTransaction),
+  };
+}
+
+export function neighbourIdsOf(record: DealRecord): string[] {
+  const chained: unknown[] = Array.isArray(record.chainedTransactions) ? record.chainedTransactions : [];
+  const ids = [record.linkToTransaction, ...chained].map(textOf);
+  return [...new Set(ids)].filter((id): id is string => id !== null && id !== String(record.id));
+}

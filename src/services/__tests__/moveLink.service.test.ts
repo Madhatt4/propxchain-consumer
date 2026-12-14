@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const actor = vi.hoisted(() => ({
   current: null as Record<string, ReturnType<typeof vi.fn>> | null,
   ensureActors: vi.fn().mockResolvedValue(undefined),
+  getTransactionSummary: vi.fn(),
 }));
 
 vi.mock('../canisterRateLimiter', () => ({
@@ -15,13 +16,14 @@ vi.mock('../canisterRateLimiter', () => ({
 vi.mock('../icp.service', () => ({
   icpService: {
     ensureActors: actor.ensureActors,
+    getTransactionSummary: actor.getTransactionSummary,
     get transactionManager() {
       return actor.current;
     },
   },
 }));
 
-import { linkSaleToPurchase, unlinkSale } from '../moveLink.service';
+import { linkSaleToPurchase, loadLinkedMove, unlinkSale } from '../moveLink.service';
 
 describe('moveLink.service', () => {
   beforeEach(() => {
@@ -53,5 +55,55 @@ describe('moveLink.service', () => {
     actor.current = null;
 
     await expect(linkSaleToPurchase('tx_1', 'tx_2')).rejects.toThrow('Linking is not available right now');
+  });
+});
+
+describe('loadLinkedMove', () => {
+  const ME = 'me-principal';
+  const SALE = { id: 'tx_1', seller: ME, buyer: 'them', propertyAddress: '1 Sale Road', linkToTransaction: 'tx_2', chainedTransactions: [] };
+  const PURCHASE = { id: 'tx_2', seller: 'them', buyer: ME, propertyAddress: '2 Purchase Lane', linkToTransaction: null, chainedTransactions: ['tx_1', 'tx_9'] };
+
+  const serve = (records: Record<string, unknown>): void => {
+    actor.getTransactionSummary.mockReset().mockImplementation((id: string) => {
+      if (id === 'tx_9') return Promise.reject(new Error('not yours'));
+      return Promise.resolve(records[id] ?? null);
+    });
+  };
+
+  beforeEach(() => serve({ tx_1: SALE, tx_2: PURCHASE }));
+
+  it('should find the purchase from the sale page', async () => {
+    const pair = await loadLinkedMove('tx_1', ME);
+
+    expect(pair?.sale.id).toBe('tx_1');
+    expect(pair?.purchase.propertyAddress).toBe('2 Purchase Lane');
+  });
+
+  it('should find the sale from the purchase page, skipping linked deals the person cannot read', async () => {
+    const pair = await loadLinkedMove('tx_2', ME);
+
+    expect(pair?.sale.propertyAddress).toBe('1 Sale Road');
+    expect(pair?.purchase.id).toBe('tx_2');
+  });
+
+  it('should find nothing when the other deal cannot be read', async () => {
+    serve({ tx_1: SALE });
+
+    expect(await loadLinkedMove('tx_1', ME)).toBeNull();
+  });
+
+  it('should find nothing for the seller of the home being bought', async () => {
+    expect(await loadLinkedMove('tx_2', 'them')).toBeNull();
+  });
+
+  it('should find nothing when the deal itself cannot be read', async () => {
+    serve({});
+
+    expect(await loadLinkedMove('tx_1', ME)).toBeNull();
+  });
+
+  it('should not ask the canister when nobody is signed in', async () => {
+    expect(await loadLinkedMove('tx_1', null)).toBeNull();
+    expect(actor.getTransactionSummary).not.toHaveBeenCalled();
   });
 });

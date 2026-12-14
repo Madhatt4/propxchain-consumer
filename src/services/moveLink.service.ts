@@ -2,7 +2,9 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { wrapWriteCall } from './canisterRateLimiter';
-import { icpService } from './icp.service';
+import { icpService, type TransactionSummary } from './icp.service';
+
+import { neighbourIdsOf, pairAround, toMoveDeal, type MoveDeal, type MovePair } from '@/lib/moveLinks';
 
 type DealActor = NonNullable<typeof icpService.transactionManager>;
 type LinkResult = { ok: null } | { err: string };
@@ -23,4 +25,15 @@ export function linkSaleToPurchase(saleId: string, purchaseId: string): Promise<
 
 export function unlinkSale(saleId: string): Promise<void> {
   return writeToDeal((actor) => actor.unlinkTransactionFromChain(saleId));
+}
+
+export async function loadLinkedMove(dealId: string, principalId: string | null): Promise<MovePair<MoveDeal> | null> {
+  if (!principalId) return null;
+  const current = await icpService.getTransactionSummary(dealId);
+  if (!current) return null;
+  const neighbours = await Promise.all(
+    neighbourIdsOf(current).map((id) => icpService.getTransactionSummary(id).catch(() => null)),
+  );
+  const readable = neighbours.filter((deal): deal is TransactionSummary => deal !== null);
+  return pairAround([current, ...readable].map(toMoveDeal), principalId, dealId);
 }

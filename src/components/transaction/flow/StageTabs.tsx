@@ -40,6 +40,9 @@ interface StageTabsProps {
   activeStageId: string | null;
   onSelect: (stageId: string) => void;
   onHelpClick?: (stageId: string) => void;
+  isFrameless?: boolean;
+  isLinkedDealRoute?: boolean;
+  routeLabel?: string;
 }
 
 function buildItems(
@@ -77,6 +80,9 @@ function buildItems(
   }
   return items;
 }
+
+export const ROUTE_CARD_CLASS =
+  'mb-5 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm dark:border-slate-700/40 dark:bg-white/[0.03]';
 
 const JUST_COMPLETED_CLASS = 'animate-stage-complete motion-reduce:animate-none';
 
@@ -171,20 +177,21 @@ function StageHelp({ title, onHelp }: StageHelpProps): ReactElement {
 }
 
 interface RouteStepProps extends RouteDotProps {
+  isTab: boolean;
   isSelected: boolean;
   isLast: boolean;
   onSelect: () => void;
   onHelp?: () => void;
 }
 
-function RouteStep({ item, isSelected, isLast, onSelect, onHelp, ...dot }: RouteStepProps): ReactElement {
+function RouteStep({ item, isTab, isSelected, isLast, onSelect, onHelp, ...dot }: RouteStepProps): ReactElement {
   const isLocked = item.status === 'locked';
   const hasHelp = onHelp && !isLocked && item.status !== 'buyer-side' && item.status !== 'sales-pack';
   return (
     <button
-      role="tab"
+      role={isTab ? 'tab' : undefined}
       type="button"
-      aria-selected={isSelected}
+      aria-selected={isTab ? isSelected : undefined}
       disabled={isLocked}
       onClick={onSelect}
       className={cn(
@@ -231,21 +238,25 @@ export function StageTabs({
   activeStageId,
   onSelect,
   onHelpClick,
+  isFrameless = false,
+  isLinkedDealRoute = false,
+  routeLabel = 'Transaction stages',
 }: StageTabsProps): ReactElement {
   const items = buildItems(stages, buyerSideOrder, salesPackSummary);
   const justCompleted = useJustCompletedIds(items);
 
   return (
-    <div className="mb-5 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm dark:border-slate-700/40 dark:bg-white/[0.03]">
+    <div className={cn(!isFrameless && ROUTE_CARD_CLASS)}>
       <div
-        role="tablist"
-        aria-label="Transaction stages"
+        role={isLinkedDealRoute ? 'group' : 'tablist'}
+        aria-label={routeLabel}
         className="flex overflow-x-auto [scrollbar-width:thin]"
       >
         {items.map((item, index) => (
           <RouteStep
             key={item.id}
             item={item}
+            isTab={!isLinkedDealRoute}
             isSelected={item.id === activeStageId}
             isLast={index === items.length - 1}
             isJustCompleted={justCompleted.ids.has(item.id)}

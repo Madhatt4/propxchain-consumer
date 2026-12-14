@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { ReactElement, ReactNode } from 'react';
+
+const deps = vi.hoisted(() => ({ loadLinkedMove: vi.fn(), principalId: 'me-principal' as string | null }));
+vi.mock('@/services/moveLink.service', () => ({ loadLinkedMove: deps.loadLinkedMove }));
+vi.mock('@/stores/authStore', () => ({ usePrincipalId: () => deps.principalId }));
+
+import { useLinkedMove } from '../useLinkedMove';
+
+const PAIR = { sale: { id: 'tx_1' }, purchase: { id: 'tx_2' } };
+
+function wrapper({ children }: { children: ReactNode }): ReactElement {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+describe('useLinkedMove', () => {
+  beforeEach(() => {
+    deps.principalId = 'me-principal';
+    deps.loadLinkedMove.mockReset().mockResolvedValue(PAIR);
+  });
+
+  it('should give the linked sale and purchase for the deal being viewed', async () => {
+    const { result } = renderHook(() => useLinkedMove('tx_1'), { wrapper });
+
+    await waitFor(() => expect(result.current).toEqual(PAIR));
+    expect(deps.loadLinkedMove).toHaveBeenCalledWith('tx_1', 'me-principal');
+  });
+
+  it('should give nothing while loading and when the deal is not linked', async () => {
+    deps.loadLinkedMove.mockResolvedValue(null);
+
+    const { result } = renderHook(() => useLinkedMove('tx_1'), { wrapper });
+
+    expect(result.current).toBeNull();
+    await waitFor(() => expect(deps.loadLinkedMove).toHaveBeenCalled());
+    expect(result.current).toBeNull();
+  });
+
+  it('should give nothing when the lookup fails', async () => {
+    deps.loadLinkedMove.mockRejectedValue(new Error('canister down'));
+
+    const { result } = renderHook(() => useLinkedMove('tx_1'), { wrapper });
+
+    await waitFor(() => expect(deps.loadLinkedMove).toHaveBeenCalled());
+    expect(result.current).toBeNull();
+  });
+
+  it.each([
+    ['no deal id', undefined, 'me-principal'],
+    ['nobody signed in', 'tx_1', null],
+  ])('should not look anything up with %s', (_label, dealId, principalId) => {
+    deps.principalId = principalId;
+
+    const { result } = renderHook(() => useLinkedMove(dealId), { wrapper });
+
+    expect(result.current).toBeNull();
+    expect(deps.loadLinkedMove).not.toHaveBeenCalled();
+  });
+});

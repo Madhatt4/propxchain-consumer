@@ -13,6 +13,9 @@ import { TopBar } from '../components/transaction/flow/TopBar';
 import { StageCard } from '../components/transaction/flow/StageCard';
 import { StageTabs, BUYER_SIDE_TAB_ID, SALES_PACK_TAB_ID } from '../components/transaction/flow/StageTabs';
 import { resolveActiveStageId } from '../components/transaction/flow/resolveActiveStageId';
+import { MoveTracksCard } from '../components/transaction/flow/MoveTracksCard';
+import { BUYER_SIDE_STAGE_ORDER, routeStagesOf, salesPackSummaryOf } from '../components/transaction/flow/routeStages';
+import { useLinkedMove } from '../hooks/useLinkedMove';
 import { ConveyancerDirectConfirm } from '../components/transaction/flow/ConveyancerDirectConfirm';
 import { OtherPartyProgressCard } from '../components/transaction/flow/OtherPartyProgressCard';
 import { CostFooterMobile } from '../components/transaction/flow/CostFooterMobile';
@@ -85,9 +88,6 @@ import { accessFor, accessForId, canAct } from '@/lib/dealAccess';
 import { ViewOnlyFrame } from '@/components/transaction/ViewOnlyFrame';
 import { canReopenStage, reopenNeedsConfirm } from '@/components/transaction/flow/stageReopen';
 import type { ServiceProvider, ProviderSelection } from '../types/provider.types';
-
-/** Stage IDs that are not rendered as stage cards (displayed as sidebar components instead) */
-const HIDDEN_STAGE_IDS = new Set(['seller-4']);
 
 // Which completed stages reopen (and which confirm first): flow/stageReopen.
 
@@ -447,7 +447,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
   );
 }
 
-export default function TransactionFlowPage(): ReactElement {
+function TransactionFlowPageForDeal(): ReactElement {
   const { id = '' } = useParams<{ id: string }>();
   const stageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [propertyListing, setPropertyListing] = useState<RightmovePropertyListing | null>(null);
@@ -553,7 +553,7 @@ export default function TransactionFlowPage(): ReactElement {
   // Filter out hidden stages (seller-4 Buyer Progress is a sidebar card)
   // Must be above early returns to satisfy React hook rules
   const visibleStages = useMemo(
-    () => stages.filter((s) => !HIDDEN_STAGE_IDS.has(s.id)),
+    () => routeStagesOf(stages),
     [stages],
   );
 
@@ -588,11 +588,8 @@ export default function TransactionFlowPage(): ReactElement {
   const { readiness: packReadiness } = usePackReadiness(id);
   // Stage 1 saves the title number the pack's £7 pull needs: re-read the pack.
   const refreshPackReadiness = useRefreshPackReadiness(id ?? '');
-  const salesPackSummary = packReadiness
-    ? packReadiness.done === packReadiness.total
-      ? 'Complete'
-      : `${packReadiness.done} of ${packReadiness.total}`
-    : '…';
+  const salesPackSummary = salesPackSummaryOf(packReadiness);
+  const linkedMove = useLinkedMove(id);
 
   if (isLoading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
@@ -640,6 +637,18 @@ export default function TransactionFlowPage(): ReactElement {
     setActiveStageId(stageId);
     setDetailOpen(true);
   };
+
+  const ownRoute = (
+    <StageTabs
+      stages={visibleStages}
+      buyerSideOrder={activeJourney === 'seller' ? BUYER_SIDE_STAGE_ORDER : undefined}
+      salesPackSummary={salesPackSummary}
+      activeStageId={resolvedStageId}
+      onSelect={selectStage}
+      onHelpClick={setHelpStageId}
+      isFrameless={linkedMove !== null}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#060b18] relative overflow-hidden transition-colors">
@@ -694,14 +703,7 @@ export default function TransactionFlowPage(): ReactElement {
             the main column below. The seller journey gets a selectable
             "Buyer side" tab at stage 4, and the sales pack leads as Stage 0
             so the upfront-information artefact sits before List Property. */}
-        <StageTabs
-          stages={visibleStages}
-          buyerSideOrder={activeJourney === 'seller' ? 4 : undefined}
-          salesPackSummary={salesPackSummary}
-          activeStageId={resolvedStageId}
-          onSelect={selectStage}
-          onHelpClick={setHelpStageId}
-        />
+        {linkedMove ? <MoveTracksCard pair={linkedMove} currentDealId={id ?? ''} ownRoute={ownRoute} /> : ownRoute}
 
         {/* Admin-only: fire the Move Narrator on demand against the current
             state so the AI card appears in seconds, without needing a real
@@ -923,4 +925,9 @@ export default function TransactionFlowPage(): ReactElement {
       />
     </div>
   );
+}
+
+export default function TransactionFlowPage(): ReactElement {
+  const { id } = useParams<{ id: string }>();
+  return <TransactionFlowPageForDeal key={id} />;
 }

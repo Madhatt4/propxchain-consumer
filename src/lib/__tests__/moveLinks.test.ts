@@ -3,7 +3,16 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { linkedPairs, pairKey, suggestedPair, type MoveDeal } from '../moveLinks';
+import {
+  dealPagePath,
+  linkedPairs,
+  neighbourIdsOf,
+  pairAround,
+  pairKey,
+  suggestedPair,
+  toMoveDeal,
+  type MoveDeal,
+} from '../moveLinks';
 
 const ME = 'me-principal';
 const OTHER = 'other-principal';
@@ -88,5 +97,68 @@ describe('linkedPairs', () => {
 describe('pairKey', () => {
   it('should name the sale first', () => {
     expect(pairKey({ sale: sale('tx_1'), purchase: purchase('tx_2') })).toBe('tx_1>tx_2');
+  });
+});
+
+describe('pairAround', () => {
+  const deals = [sale('tx_1', { linkToTransaction: 'tx_2' }), purchase('tx_2'), sale('tx_3')];
+
+  it('should find the move from the sale side', () => {
+    expect(pairAround(deals, ME, 'tx_1')).toEqual({ sale: deals[0], purchase: deals[1] });
+  });
+
+  it('should find the same move from the purchase side', () => {
+    expect(pairAround(deals, ME, 'tx_2')).toEqual({ sale: deals[0], purchase: deals[1] });
+  });
+
+  it('should find nothing for a deal that is not linked', () => {
+    expect(pairAround(deals, ME, 'tx_3')).toBeNull();
+  });
+
+  it('should find nothing for someone who is not selling the linked sale', () => {
+    expect(pairAround(deals, OTHER, 'tx_2')).toBeNull();
+  });
+});
+
+describe('dealPagePath', () => {
+  it('should point at the deal page', () => {
+    expect(dealPagePath(sale('tx_1'))).toBe('/transaction/tx_1/flow');
+  });
+});
+
+describe('toMoveDeal', () => {
+  it('should keep the fields the move rules read', () => {
+    const record = {
+      id: 'tx_1', status: 'active', propertyAddress: '1 Sale Road', seller: ME, buyer: null,
+      sellers: [{ principal: ME, name: 'ignored' }], buyers: [], linkToTransaction: 'tx_2', amount: 1,
+    };
+
+    expect(toMoveDeal(record)).toEqual({
+      id: 'tx_1', status: 'active', propertyAddress: '1 Sale Road', seller: ME, buyer: null,
+      sellers: [{ principal: ME }], buyers: [], linkToTransaction: 'tx_2',
+    });
+  });
+
+  it('should read missing or malformed fields as empty', () => {
+    const deal = toMoveDeal({ id: 7, seller: '', sellers: 'nope', buyers: [null, { principal: 5 }], linkToTransaction: [] });
+
+    expect(deal).toEqual({
+      id: 7, status: undefined, propertyAddress: undefined, seller: null, buyer: null, sellers: [], buyers: [], linkToTransaction: null,
+    });
+  });
+});
+
+describe('neighbourIdsOf', () => {
+  it('should list the purchase a sale funds and the sales that fund a purchase, once each', () => {
+    expect(neighbourIdsOf({ id: 'tx_2', linkToTransaction: 'tx_5', chainedTransactions: ['tx_1', 'tx_5', 'tx_1'] }))
+      .toEqual(['tx_5', 'tx_1']);
+  });
+
+  it('should leave out the deal itself and anything that is not an id', () => {
+    expect(neighbourIdsOf({ id: 'tx_2', linkToTransaction: null, chainedTransactions: ['tx_2', '', 4] })).toEqual([]);
+  });
+
+  it('should give nothing for a deal with no links', () => {
+    expect(neighbourIdsOf({ id: 'tx_2' })).toEqual([]);
   });
 });
