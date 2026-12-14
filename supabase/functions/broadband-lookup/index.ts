@@ -11,6 +11,8 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '
 const OFCOM_BROADBAND_KEY = (Deno.env.get('OFCOM_BROADBAND_KEY') ?? '').trim();
 
 const OFCOM_COVERAGE_URL = 'https://api-proxy.ofcom.org.uk/broadband/coverage';
+const POSTCODES_URL = 'https://api.postcodes.io/postcodes';
+const PLACE_FIELDS = ['parish', 'admin_ward', 'admin_district', 'admin_county', 'region', 'country', 'bua'];
 const UPSTREAM_TIMEOUT_MS = 7000;
 const MAX_ADDRESS_LENGTH = 300;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
@@ -38,6 +40,13 @@ async function premisesOnPostcode(postcode: string): Promise<OfcomPremises[]> {
   const body = (await res.json()) as { Availability?: unknown };
   const listed: unknown[] = Array.isArray(body.Availability) ? body.Availability : [];
   return listed.filter((p): p is OfcomPremises => typeof p === 'object' && p !== null);
+}
+
+async function placesAround(postcode: string): Promise<string[]> {
+  const res = await fetch(`${POSTCODES_URL}/${postcode}`, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`postcodes.io answered ${res.status}`);
+  const { result } = (await res.json()) as { result?: Record<string, unknown> };
+  return PLACE_FIELDS.map((field) => result?.[field]).filter((name): name is string => typeof name === 'string');
 }
 
 serve(async (req) => {
@@ -70,8 +79,8 @@ serve(async (req) => {
   const address = typeof body?.address === 'string' ? body.address.slice(0, MAX_ADDRESS_LENGTH) : null;
 
   try {
-    const premises = await premisesOnPostcode(postcode);
-    return reply(coverageOf(findPremises(premises, address, postcode)));
+    const [premises, places] = await Promise.all([premisesOnPostcode(postcode), placesAround(postcode)]);
+    return reply(coverageOf(findPremises(premises, { address, postcode, places })));
   } catch (err) {
     console.error('[broadband-lookup] lookup failed:', err instanceof Error ? err.message : 'unknown');
     return reply({ error: 'Broadband data is unavailable' }, 502);

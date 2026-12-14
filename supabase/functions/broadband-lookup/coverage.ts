@@ -10,11 +10,7 @@ export interface BroadbandCoverage {
 }
 
 const UK_POSTCODE_RE = /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/;
-const HOME_WORDS = new Set([
-  'flat', 'apartment', 'apt', 'unit', 'suite', 'floor', 'maisonette', 'studio', 'room', 'bedsit', 'annexe', 'annex',
-  'basement', 'penthouse', 'house', 'cottage', 'lodge', 'barn', 'bungalow', 'building', 'block', 'court', 'tower',
-  'stables', 'farm', 'farmhouse', 'villa', 'hall', 'plot', 'rear', 'upper', 'lower',
-]);
+const SHORTEST_PLACE_NAME = 3;
 
 export function cleanPostcode(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -23,7 +19,7 @@ export function cleanPostcode(raw: unknown): string | null {
 }
 
 function normaliseAddress(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return text.toLowerCase().replace(/(\d)\s*-\s*(?=\d)/g, '$1to').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function withoutPostcode(address: string, postcode: string): string {
@@ -31,21 +27,26 @@ function withoutPostcode(address: string, postcode: string): string {
   return address.replace(new RegExp(`\\b${spaced}\\b`, 'gi'), ' ');
 }
 
-function couldNameAHome(text: string): boolean {
-  return normaliseAddress(text).split(' ').some((word) => /\d/.test(word) || HOME_WORDS.has(word));
+function isPlace(text: string, places: string[]): boolean {
+  const name = normaliseAddress(text);
+  if (name === '') return true;
+  return name.length >= SHORTEST_PLACE_NAME && places.some((place) => ` ${normaliseAddress(place)} `.includes(` ${name} `));
 }
 
-function homesNamedBy(address: string): string[] {
+function homesNamedBy(address: string, places: string[]): string[] {
   const parts = address.split(',');
-  const isOnlyPlaceAfter = (i: number): boolean => !parts.slice(i + 1).some(couldNameAHome);
+  const isOnlyPlacesAfter = (i: number): boolean => parts.slice(i + 1).every((part) => isPlace(part, places));
   return parts
-    .map((_, i) => (isOnlyPlaceAfter(i) ? normaliseAddress(parts.slice(0, i + 1).join(' ')) : ''))
+    .map((_, i) => (isOnlyPlacesAfter(i) ? normaliseAddress(parts.slice(0, i + 1).join(' ')) : ''))
     .filter(Boolean);
 }
 
-export function findPremises(premises: OfcomPremises[], address: string | null, postcode: string): OfcomPremises | null {
-  if (!address) return null;
-  const wanted = homesNamedBy(withoutPostcode(address, postcode));
+export function findPremises(
+  premises: OfcomPremises[],
+  home: { address: string | null; postcode: string; places: string[] },
+): OfcomPremises | null {
+  if (!home.address) return null;
+  const wanted = homesNamedBy(withoutPostcode(home.address, home.postcode), home.places);
   const textOf = (p: OfcomPremises): string => normaliseAddress(String(p.AddressShortDescription ?? ''));
   const matches = premises.filter((p) => wanted.includes(textOf(p)));
   if (matches.length !== 1) return null;

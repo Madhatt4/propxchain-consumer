@@ -14,8 +14,10 @@ function named(AddressShortDescription: string): typeof one {
   return { AddressShortDescription, MaxPredictedDown: 80, MaxPredictedUp: 20 };
 }
 
+const PLACES = ['Sandy', 'Biggleswade West', 'Central Bedfordshire', 'East of England', 'England'];
+
 function find(list: typeof one[], address: string | null): string | null {
-  return findPremises(list, address, 'SG191AA')?.AddressShortDescription ?? null;
+  return findPremises(list, { address, postcode: 'SG191AA', places: PLACES })?.AddressShortDescription ?? null;
 }
 
 Deno.test('findPremises should match the whole address, with or without town and postcode', () => {
@@ -23,6 +25,7 @@ Deno.test('findPremises should match the whole address, with or without town and
     assertEquals(find([named('11, HIGH STREET'), one], address), '1, HIGH STREET');
   }
   assertEquals(find([named('FAIRFIELD HOUSE, FAIRFIELD ROAD')], 'Fairfield House, Fairfield Road, Sandy'), 'FAIRFIELD HOUSE, FAIRFIELD ROAD');
+  assertEquals(find([named('1-3, HIGH STREET')], '1 - 3 High Street, Biggleswade, England'), '1-3, HIGH STREET');
   assertEquals(find([named('28A, IVEL ROAD'), named('28, IVEL ROAD')], '28A Ivel Road, Sandy'), '28A, IVEL ROAD');
 });
 
@@ -48,6 +51,12 @@ const ANOTHER_HOME: [listing: string, ofcom: string][] = [
   ['The Old Rectory Cottage, Church Lane, Sandy', 'THE OLD RECTORY, CHURCH LANE'],
   ['Plot 4, Meadow View, Sandy', '4, MEADOW VIEW'],
   ['10-12 High Street, Sandy', '10, HIGH STREET'],
+  ['1, 3 High Street, Sandy', '1-3, HIGH STREET'],
+  ['10 High Street, A, Sandy', '10, HIGH STREET'],
+  ['10 High Street, The Granary, Sandy', '10, HIGH STREET'],
+  ['10 High Street, The Old Bakery, Sandy', '10, HIGH STREET'],
+  ['10 High Street, Loft, Sandy', '10, HIGH STREET'],
+  ['10 High Street, Top, Sandy', '10, HIGH STREET'],
 ];
 
 for (const [listing, ofcom] of ANOTHER_HOME) {
