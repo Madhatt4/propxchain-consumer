@@ -35,8 +35,8 @@ export function BroadbandSection({ broadband, onRetry }: { broadband: ReportBroa
   if (broadband === 'no-match') {
     return (
       <ReportSection id="broadband" title="Broadband">
-        <Unavailable title="Ofcom has no single match for this address.">
-          Flats and some named homes don’t match. <CheckerLink /> covers every home.
+        <Unavailable title="We couldn’t match this address to Ofcom’s records.">
+          This happens with flats, some named homes and a house number without its street. <CheckerLink /> covers every home.
         </Unavailable>
       </ReportSection>
     );

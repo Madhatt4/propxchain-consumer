@@ -59,6 +59,14 @@ describe('useReportBroadband', () => {
     expect(result.current.broadband).toBe('no-match');
   });
 
+  it('should show checking, never the old speed, as soon as the address changes', async () => {
+    lookupBroadband.mockResolvedValueOnce({ maxDownMbps: 80, maxUpMbps: 20 }).mockReturnValueOnce(new Promise(() => undefined));
+    const { result, rerender } = renderHook(({ line }) => useReportBroadband('SG19 1AA', line, true), { initialProps: { line: '1 High Street' } });
+    await waitFor(() => expect(result.current.broadband).toEqual({ maxDownMbps: 80, maxUpMbps: 20 }));
+    rerender({ line: '2 High Street' });
+    expect(result.current.broadband).toBe('checking');
+  });
+
   it('should ask Ofcom again on retry', async () => {
     lookupBroadband.mockResolvedValueOnce('unavailable').mockResolvedValueOnce({ maxDownMbps: 80, maxUpMbps: null });
     const { result } = renderHook(() => useReportBroadband('SG19 1AA', '1 High Street', true));

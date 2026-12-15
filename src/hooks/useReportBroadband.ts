@@ -13,35 +13,33 @@ export interface UseReportBroadbandResult {
   retry: () => void;
 }
 
+interface HeldAnswer {
+  key: string;
+  answer: BroadbandAnswer;
+}
+
 export function useReportBroadband(postcode: string | null, addressLine: string | null | undefined, isEnabled: boolean): UseReportBroadbandResult {
   const isSignedIn = useAuthStore((state) => state.isAuthenticated);
-  const [answer, setAnswer] = useState<ReportBroadband | undefined>(undefined);
+  const [held, setHeld] = useState<HeldAnswer | null>(null);
   const [attempt, setAttempt] = useState(0);
   const address = addressLine?.trim() ?? '';
+  const shouldAsk = isEnabled && Boolean(postcode) && isSignedIn && address !== '';
+  const key = `${postcode ?? ''}|${address}|${attempt}`;
 
   useEffect(() => {
-    if (!isEnabled || !postcode) {
-      setAnswer(undefined);
-      return;
-    }
-    if (!isSignedIn) {
-      setAnswer('signed-out');
-      return;
-    }
-    if (!address) {
-      setAnswer('no-match');
-      return;
-    }
+    if (!shouldAsk || !postcode) return;
     let isCancelled = false;
-    setAnswer('checking');
-    void lookupBroadband({ postcode, address }).then((result) => {
-      if (!isCancelled) setAnswer(result);
+    void lookupBroadband({ postcode, address }).then((answer) => {
+      if (!isCancelled) setHeld({ key, answer });
     });
     return (): void => {
       isCancelled = true;
     };
-  }, [postcode, address, isSignedIn, isEnabled, attempt]);
+  }, [shouldAsk, postcode, address, key]);
 
   const retry = useCallback((): void => setAttempt((n) => n + 1), []);
-  return { broadband: answer, retry };
+  if (!isEnabled || !postcode) return { broadband: undefined, retry };
+  if (!isSignedIn) return { broadband: 'signed-out', retry };
+  if (!address) return { broadband: 'no-match', retry };
+  return { broadband: held?.key === key ? held.answer : 'checking', retry };
 }

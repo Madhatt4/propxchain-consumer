@@ -31,7 +31,7 @@ describe('BroadbandSection', () => {
 
   it('should point to Ofcom’s checker when there is no single match', () => {
     show('no-match');
-    expect(screen.getByText('Ofcom has no single match for this address.')).toBeInTheDocument();
+    expect(screen.getByText('We couldn’t match this address to Ofcom’s records.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ofcom’s own checker' })).toHaveAttribute('href', 'https://checker.ofcom.org.uk/');
   });
 
