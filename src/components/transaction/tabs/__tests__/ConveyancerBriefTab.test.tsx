@@ -6,6 +6,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 const mockCompose = vi.fn();
 const mockGet = vi.fn();
 const mockSend = vi.fn();
+const mockDealSide = vi.fn();
+
+vi.mock('@/hooks/useDealSide', () => ({
+  useDealSide: (...a: unknown[]) => mockDealSide(...a),
+}));
 
 vi.mock('@/services/conveyancerBrief.service', async () => {
   const actual = await vi.importActual<typeof import('@/services/conveyancerBrief.service')>(
@@ -40,9 +45,22 @@ beforeEach(() => {
   mockCompose.mockReset();
   mockGet.mockReset();
   mockSend.mockReset();
+  mockDealSide.mockReset();
+  mockDealSide.mockReturnValue('buyer');
 });
 
 describe('ConveyancerBriefTab', () => {
+  it('should tell a non-party the brief is for the seller, buyer and their conveyancers', async () => {
+    mockDealSide.mockReturnValue('other');
+    mockGet.mockRejectedValue(new ConveyancerBriefError(403, 'forbidden'));
+    renderTab();
+    expect(
+      await screen.findByText(/only the seller, the buyer and their conveyancers can see the conveyancer brief/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/instructed a conveyancer/i)).not.toBeInTheDocument();
+  });
+
+
   it('should show the unavailable state when the caller has no accepted conveyancer quote', async () => {
     mockGet.mockRejectedValue(new ConveyancerBriefError(403, 'forbidden'));
     renderTab();
