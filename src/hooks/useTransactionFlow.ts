@@ -608,7 +608,7 @@ export function useTransactionFlow(
           const localHasExtra =
             Object.keys(local.completedStages).length > Object.keys(chainState?.completedStages ?? {}).length
             || Object.keys(local.providerSelections).length > Object.keys((chainState?.providerSelections ?? {}) as Record<string, unknown>).length;
-          if (!chainState || localHasExtra) {
+          if ((!chainState || localHasExtra) && deriveDealSide(txData, principalId ?? null) !== 'other') {
             persistToChain(transactionId, merged);
           }
           chainSynced.current = true;
