@@ -988,7 +988,7 @@
   "src/services/inspireBoundary.service.ts": 26,
   "src/services/intelCache.ts": 2,
   "src/services/jevSpend.service.ts": 7,
-  "src/services/keyMaterial.service.ts": 13,
+  "src/services/keyMaterial.service.ts": 5,
   "src/services/keyPair.service.ts": 11,
   "src/services/landRegistryService.ts": 54,
   "src/services/lenderPanel.service.ts": 3,

@@ -23,21 +23,65 @@ interface CachedMaterial {
   pepperVersion: number;
 }
 
-// Cached for the lifetime of the page load: one oracle call per load, not per
-// operation. NEVER persisted to localStorage/IndexedDB — the material is a
-// durable decrypt capability, unlike a JWT it does not expire.
-//
-// Keyed on `${userId}:${pepperVersion}` — NOT pepperVersion alone. This app
-// switches accounts on a shared device without a page reload, so a
-// pepperVersion-only key would serve user A's cached material to user B
-// (silent key-at-rest corruption on B's next load). See PR #135 review.
 const cache = new Map<string, CachedMaterial>();
+const SESSION_PREFIX = 'pxc:key-material:';
 
 function decodeBase64(input: string): Uint8Array {
   const binary = atob(input);
   const out = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
   return out;
+}
+
+function encodeBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function sessionStore(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+function readSession(cacheKey: string): CachedMaterial | null {
+  const raw = sessionStore()?.getItem(SESSION_PREFIX + cacheKey);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { material?: string; pepperVersion?: number };
+    if (!parsed.material || typeof parsed.pepperVersion !== 'number') return null;
+    const material = decodeBase64(parsed.material);
+    return material.length === MATERIAL_BYTES ? { material, pepperVersion: parsed.pepperVersion } : null;
+  } catch {
+    return null;
+  }
+}
+
+function remember(cacheKey: string, value: CachedMaterial): void {
+  cache.set(cacheKey, value);
+  try {
+    sessionStore()?.setItem(
+      SESSION_PREFIX + cacheKey,
+      JSON.stringify({ material: encodeBase64(value.material), pepperVersion: value.pepperVersion }),
+    );
+  } catch {
+    return;
+  }
+}
+
+export function forgetKeyMaterial(): void {
+  cache.clear();
+  const store = sessionStore();
+  if (!store) return;
+  const keys: string[] = [];
+  for (let i = 0; i < store.length; i++) {
+    const key = store.key(i);
+    if (key?.startsWith(SESSION_PREFIX)) keys.push(key);
+  }
+  keys.forEach((key) => store.removeItem(key));
 }
 
 export const keyMaterialService = {
@@ -54,8 +98,11 @@ export const keyMaterialService = {
 
     const userId = session.user.id;
     const cacheKey = `${userId}:${pepperVersion ?? 'current'}`;
-    const hit = cache.get(cacheKey);
-    if (hit) return hit;
+    const hit = cache.get(cacheKey) ?? readSession(cacheKey);
+    if (hit) {
+      cache.set(cacheKey, hit);
+      return hit;
+    }
 
     let response: Response;
     try {
@@ -97,8 +144,8 @@ export const keyMaterialService = {
     }
 
     const result = { material, pepperVersion: body.pepperVersion };
-    cache.set(cacheKey, result);
-    cache.set(`${userId}:${body.pepperVersion}`, result);
+    remember(cacheKey, result);
+    remember(`${userId}:${body.pepperVersion}`, result);
     return result;
   },
 };

@@ -6,7 +6,8 @@ import { persist } from 'zustand/middleware';
 import { AuthClient, Principal } from '@propxchain/core-client';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { icpService } from '../services/icp.service';
-import { supabaseAuthService } from '../services/supabase.auth.service';
+import { supabaseAuthService, type RestoreFailureReason } from '../services/supabase.auth.service';
+import { MaterialRateLimitedError } from '../services/keyMaterial.service';
 import { removeDevicePushToken } from '../services/devicePushToken.service';
 import { clearDealStorage, rememberSignedInPrincipal } from '@/utils/clearDealStorage';
 import { logger } from '@/utils/logger';
@@ -130,6 +131,14 @@ const getIdentityProviderUrl = (): string => {
   const canisterId = import.meta.env.VITE_INTERNET_IDENTITY_CANISTER_ID;
   return `http://localhost:4943/authorize?canisterId=${canisterId}`;
 };
+
+export const RATE_LIMITED_SIGN_IN_MESSAGE =
+  'Too many sign-ins from this account in the last hour. Please wait a few minutes and try again.';
+
+function identityFailureMessage(reason: RestoreFailureReason | undefined): string {
+  if (reason === 'rate_limited') return RATE_LIMITED_SIGN_IN_MESSAGE;
+  return 'Failed to create blockchain identity. Please try again or contact support.';
+}
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -262,7 +271,7 @@ export const useAuthStore = create<AuthState>()(
         } catch (error) {
           logger.error('Auth initialization failed:', error);
           set({
-            error: 'Failed to initialize authentication',
+            error: error instanceof MaterialRateLimitedError ? RATE_LIMITED_SIGN_IN_MESSAGE : 'Failed to initialize authentication',
             isInitialized: true,
             isLoading: false,
           });
@@ -287,7 +296,7 @@ export const useAuthStore = create<AuthState>()(
           const identity = result.identity;
           if (!identity) {
             set({
-              error: 'Failed to create blockchain identity. Please try again or contact support.',
+              error: identityFailureMessage(result.failureReason),
               isLoading: false,
             });
             return false;
@@ -337,7 +346,7 @@ export const useAuthStore = create<AuthState>()(
           const identity = result.identity;
           if (!identity) {
             set({
-              error: 'Failed to create blockchain identity. Please try again or contact support.',
+              error: identityFailureMessage(result.failureReason),
               isLoading: false,
             });
             return false;

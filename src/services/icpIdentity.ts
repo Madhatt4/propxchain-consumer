@@ -3,6 +3,7 @@ import { Ed25519KeyIdentity } from '@propxchain/core-client';
 import { logger } from '@/utils/logger';
 import { supabase } from '../lib/supabase';
 import { KeyPairService } from './keyPair.service';
+import { MaterialRateLimitedError } from './keyMaterial.service';
 import type { RestoreFailureReason } from './supabase.auth.service';
 
 export type IdentityOutcome =
@@ -49,6 +50,7 @@ async function restoreStoredKey(
     return { identity };
   } catch (keyRestoreError) {
     logger.error('ICP key restore failed during post-auth setup:', keyRestoreError);
+    if (keyRestoreError instanceof MaterialRateLimitedError) return { identity: null, failureReason: 'rate_limited' };
     return { identity: null, failureReason: 'restore_failed' };
   }
 }
@@ -61,6 +63,7 @@ async function createKey(userId: string, migrate: MigrateEnvelope): Promise<Iden
     return restoreStoredKey(persistedKey, userId, migrate);
   } catch (keyGenError) {
     logger.error('ICP key generation failed during post-auth setup:', keyGenError);
+    if (keyGenError instanceof MaterialRateLimitedError) return { identity: null, failureReason: 'rate_limited' };
     return { identity: null, failureReason: 'no_key' };
   }
 }

@@ -3,6 +3,7 @@ import { logger } from '@/utils/logger';
 import { removeStoredSession, supabase } from '../lib/supabase';
 import { trackSignUp } from '../lib/analytics';
 import { KeyPairService } from './keyPair.service';
+import { forgetKeyMaterial } from './keyMaterial.service';
 import { establishIdentity, pendingIdentity } from './icpIdentity';
 import { registerVerifiedPrincipal } from './principalRegistration';
 import { Ed25519KeyIdentity } from '@propxchain/core-client';
@@ -20,7 +21,7 @@ interface SignUpResult {
  *   error; NEVER regenerate. Regenerating here overwrites the user's on-chain
  *   identity with a new one — silent, irreversible destruction.
  */
-export type RestoreFailureReason = 'no_key' | 'restore_failed' | 'lookup_failed';
+export type RestoreFailureReason = 'no_key' | 'restore_failed' | 'lookup_failed' | 'rate_limited';
 
 interface SignInResult {
   user: User | null;
@@ -274,6 +275,7 @@ export const supabaseAuthService = {
    * left to expire, which is the most an unreachable server allows.
    */
   async signOut(scope: SignOutScope = 'local'): Promise<boolean> {
+    forgetKeyMaterial();
     let failure: unknown = null;
     try {
       const { error } = await supabase.auth.signOut({ scope });
