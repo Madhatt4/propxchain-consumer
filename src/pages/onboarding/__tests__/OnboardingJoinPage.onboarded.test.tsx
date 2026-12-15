@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { Transaction } from '@/types/transaction.types';
 
 const mockNavigate = vi.fn();
@@ -32,6 +32,17 @@ vi.mock('@/components/TransactionInvite', () => ({
 
 import OnboardingJoinPage from '../OnboardingJoinPage';
 
+function renderAtJoin(): void {
+  render(
+    <MemoryRouter initialEntries={['/onboarding/join']}>
+      <Routes>
+        <Route path="/onboarding/join" element={<OnboardingJoinPage />} />
+        <Route path="/onboarding/role" element={<p>role selection</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mockRole = 'buyer';
@@ -58,16 +69,16 @@ describe('OnboardingJoinPage', () => {
   it('should send a non-buyer back to role selection', () => {
     mockRole = 'seller';
 
-    render(<MemoryRouter><OnboardingJoinPage /></MemoryRouter>);
+    renderAtJoin();
 
-    expect(mockNavigate).toHaveBeenCalledWith('/onboarding/role');
+    expect(screen.getByText('role selection')).toBeInTheDocument();
   });
 
   it('should send a user with no role yet back to role selection', () => {
     mockRole = null;
 
-    render(<MemoryRouter><OnboardingJoinPage /></MemoryRouter>);
+    renderAtJoin();
 
-    expect(mockNavigate).toHaveBeenCalledWith('/onboarding/role');
+    expect(screen.getByText('role selection')).toBeInTheDocument();
   });
 });
