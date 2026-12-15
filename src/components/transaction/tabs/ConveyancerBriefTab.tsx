@@ -25,7 +25,8 @@ import {
 } from '@/services/conveyancerBrief.service';
 import type { ConveyancerBriefDraft } from '@/services/conveyancerBrief.service';
 import type { TransactionTabProps } from './transactionTabs.config';
-import { useDealSide } from '@/hooks/useDealSide';
+import { useDealParties } from '@/hooks/useDealSide';
+import { partySideOf } from '@/lib/dealAccess';
 
 type ViewState =
   | { kind: 'loading' }
@@ -75,7 +76,8 @@ function BriefHeader(): JSX.Element {
 }
 
 export function ConveyancerBriefTab({ transactionId }: TransactionTabProps): JSX.Element {
-  const dealSide = useDealSide(transactionId);
+  const { parties, principal } = useDealParties(transactionId);
+  const isClient = Boolean(parties && principal && partySideOf(parties, principal) !== 'other');
   const [view, setView] = useState<ViewState>({ kind: 'loading' });
   const [error, setError] = useState<string | null>(null);
   const [isComposing, setIsComposing] = useState(false);
@@ -173,7 +175,7 @@ export function ConveyancerBriefTab({ transactionId }: TransactionTabProps): JSX
         <BriefHeader />
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            {dealSide === 'other'
+            {!isClient
               ? 'Only the seller, the buyer and their conveyancers can see the conveyancer brief.'
               : "Available once you've instructed a conveyancer — accept a quote from your Conveyancer panel to unlock this."}
           </p>

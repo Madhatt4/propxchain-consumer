@@ -188,7 +188,7 @@ export function dealSideOf(parties: DealParties, principal: string | null | unde
   return sides.size === 1 ? [...sides][0] : 'other';
 }
 
-function partySideOf(parties: DealParties, principal: string): DealSide {
+export function partySideOf(parties: DealParties, principal: string): DealSide {
   const { seller, buyer, sellers = [], buyers = [] } = parties;
   if (principal === seller || sellers.includes(principal)) return 'seller';
   const hasBuyer = Boolean(buyer) && buyer !== seller;
