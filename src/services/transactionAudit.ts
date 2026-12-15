@@ -13,6 +13,7 @@ import { describeAuditCode } from '@/lib/auditCodes';
 import { clearedProgressSentence } from '@/lib/buyerRelease';
 import { describeSaleEvent } from '@/lib/saleEventDetails';
 import { simulatedLrNote } from '@/lib/simulatedLrSubmission';
+import { dealConveyancersOf } from '@/lib/dealConveyancers';
 
 // ============================================
 // TYPES
@@ -193,7 +194,33 @@ export function extractParties(tx: Record<string, unknown>): AuditParty[] {
     if (parties.some((q) => q.principal === p.principal)) continue;
     parties.push({ role: PARTY_ROLE_LABELS[p.roleKey], name: p.name, principal: p.principal });
   }
+  const conveyancers = dealConveyancersOf(tx);
+  for (const [side, firm] of [['Seller', conveyancers.seller], ['Buyer', conveyancers.buyer]] as const) {
+    if (!firm) continue;
+    parties.push({ role: `${side}'s conveyancer`, name: firm.firmName, principal: firm.principal });
+  }
   return parties;
+}
+
+export function uniqueDocuments(documents: DocumentAuditEntry[]): DocumentAuditEntry[] {
+  const seen = new Map<string, DocumentAuditEntry>();
+  for (const doc of documents) {
+    const key = doc.fileHash ? `${doc.fileHash}|${doc.fileName}` : `id:${doc.id}`;
+    const kept = seen.get(key);
+    if (!kept) seen.set(key, doc);
+    else if (doc.verified && !kept.verified) seen.set(key, { ...doc, uploadedAt: Math.min(doc.uploadedAt, kept.uploadedAt) });
+  }
+  return [...seen.values()];
+}
+
+export function withDelegates(parties: AuditParty[], delegates: ReadonlyArray<readonly [string, string]>): AuditParty[] {
+  const out = [...parties];
+  for (const [party, delegate] of delegates) {
+    if (out.some((q) => q.principal === delegate)) continue;
+    const actsFor = parties.find((q) => q.principal === party)?.role.toLowerCase();
+    out.push({ role: actsFor ? `Estate agent for the ${actsFor}` : 'Estate agent', name: null, principal: delegate });
+  }
+  return out;
 }
 
 // ============================================
@@ -251,6 +278,69 @@ const MILESTONE_MAP: Record<string, string> = {
   lr_submission: 'Land Registry',
   lr_submission_failed: 'Land Registry',
   payment_recorded: 'Payment',
+  deposit_sent: 'Payment',
+  bank_detail_warning_shown: 'Payment',
+  completion_side_confirmed: 'Completion Confirmed',
+  keys_released: 'Completion',
+  registration_awaited: 'Land Registry',
+
+  provider_cleared: 'Providers Selected',
+  provider_changed: 'Providers Selected',
+  quote_accepted: 'Providers Selected',
+  seller_conveyancer_client_confirmed: 'Providers Selected',
+  buyer_conveyancer_client_confirmed: 'Providers Selected',
+
+  party_added: 'Parties & Access',
+  party_removed: 'Parties & Access',
+  party_left: 'Parties & Access',
+  buyer_left: 'Parties & Access',
+  buyer_revoked: 'Parties & Access',
+  solicitor_assigned: 'Parties & Access',
+  solicitor_removed: 'Parties & Access',
+  conveyancer_joined: 'Parties & Access',
+  doc_shared: 'Parties & Access',
+  doc_share_revoked: 'Parties & Access',
+  bot_connected: 'Parties & Access',
+  bot_disconnected: 'Parties & Access',
+
+  listing_updated: 'Property Details',
+  listing_linked: 'Property Details',
+  title_number_updated: 'Property Details',
+  price_changed: 'Property Details',
+  property_attested: 'Property Details',
+  cross_reference_run: 'Property Details',
+  logbook_seeded: 'Property Details',
+  logbook_seed_skipped: 'Property Details',
+  document_fact_recorded: 'Property Details',
+  member_docs_updated: 'Property Details',
+  pdtf_exported: 'Property Details',
+  pdtf_imported: 'Property Details',
+  chain_linked: 'Property Details',
+  chain_unlinked: 'Property Details',
+  scan_completed: 'Property Details',
+
+  enquiry_raised: 'Enquiries',
+  enquiry_answered: 'Enquiries',
+  enquiry_closed: 'Enquiries',
+  enquiry_checked: 'Enquiries',
+  brief_composed: 'Enquiries',
+  brief_sent: 'Enquiries',
+  buyer_pack_item_ready: 'Buyer Pack',
+  buyer_pack_item_withdrawn: 'Buyer Pack',
+
+  stall_nudge_sent: 'Progress Chasing',
+  stall_counterparty_told: 'Progress Chasing',
+  stall_escalated: 'Progress Chasing',
+  monitor_nudge_sent: 'Progress Chasing',
+  blocker_changed: 'Progress Chasing',
+  stage_changed: 'Progress Chasing',
+
+  instruction_taken: 'Estate Agent',
+  offer_accepted: 'Estate Agent',
+  memorandum_issued: 'Estate Agent',
+  sale_fell_through: 'Estate Agent',
+  agent_on_behalf_action: 'Estate Agent',
+  agent_note_anchored: 'Estate Agent',
   // `joined_buyer_already_taken` is intentionally left unmapped → 'Other'. It
   // records a rejected self-assign attempt (the buyer slot was already filled),
   // which is an audit anomaly worth keeping on-chain but is NOT a progress
@@ -264,7 +354,8 @@ const MILESTONE_ORDER = [
   'Quotes Requested', 'Quotes Received', 'Providers Selected',
   'Documents Uploaded', 'Documents Verified', 'AML Verified',
   'Stages Completed', 'Contracts Signed', 'Contracts Exchanged',
-  'Payment', 'Completion', 'Land Registry', 'Other',
+  'Payment', 'Completion Confirmed', 'Completion', 'Land Registry',
+  'Property Details', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing', 'Other',
 ];
 
 // Reaching either of these means the transaction has finished its journey, so
@@ -272,7 +363,9 @@ const MILESTONE_ORDER = [
 const TERMINAL_MILESTONES = new Set(['Completion', 'Land Registry']);
 // Recorded and shown, but never where the deal "is": 'Other' is the catch-all
 // and an agent joining or leaving is not a step of the sale itself.
-const NON_PROGRESS_MILESTONES = new Set(['Other', 'Estate Agent']);
+const NON_PROGRESS_MILESTONES = new Set([
+  'Other', 'Estate Agent', 'Property Details', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing',
+]);
 
 const DELEGATION_DETAILS: Record<string, string> = {
   'seller|granted': 'Estate agent added by the seller',
@@ -526,7 +619,7 @@ export async function fetchAuditReport(transactionId: string): Promise<AuditRepo
     if (tx.landRegistryIntegration) {
       landRegistry = tx.landRegistryIntegration as Record<string, unknown>;
     }
-    parties = extractParties(tx);
+    parties = withDelegates(extractParties(tx), await icpService.getDelegates(transactionId));
   } else if (txResult.status === 'rejected') {
     errors['transaction_manager'] = String(txResult.reason);
   } else if (txResult.value === undefined) {
@@ -555,6 +648,7 @@ export async function fetchAuditReport(transactionId: string): Promise<AuditRepo
       verified: Boolean(doc.verified),
       verificationStatus: doc.verified ? 'verified' as const : 'pending' as const,
     }));
+    documents = uniqueDocuments(documents);
   }
   if (docsResult.status === 'rejected') {
     errors['document_storage'] = String(docsResult.reason);

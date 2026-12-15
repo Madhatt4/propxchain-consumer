@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type {
   AuditEvent,
 } from '../transactionAudit';
-import { describeEventDetails, extractParties, fetchAuditReport, formatTransactionStatus, groupEventsIntoMilestones } from '../transactionAudit';
+import { describeEventDetails, extractParties, fetchAuditReport, formatTransactionStatus, groupEventsIntoMilestones, uniqueDocuments, withDelegates } from '../transactionAudit';
 import { icpService } from '../icp.service';
 
 // ============================================
@@ -20,10 +20,13 @@ const mockGetHmlrFetch = vi.fn();
 const mockInitialize = vi.fn().mockResolvedValue(undefined);
 const mockEnsureDocumentStorage = vi.fn().mockResolvedValue(undefined);
 
+const mockGetDelegates = vi.fn().mockResolvedValue([]);
+
 vi.mock('../icp.service', () => ({
   icpService: {
     ensureActors: (...args: unknown[]) => mockInitialize(...args),
     ensureDocumentStorageActor: (...args: unknown[]) => mockEnsureDocumentStorage(...args),
+    getDelegates: (...args: unknown[]) => mockGetDelegates(...args),
     transactionManager: {
       getTransaction: (...args: unknown[]) => mockGetTransaction(...args),
       getTransactionChain: (...args: unknown[]) => mockGetTransactionChain(...args),
@@ -872,5 +875,58 @@ describe('describeEventDetails, estate agent sale events', () => {
     expect(describeEventDetails('price_changed', 'price_changed')).toBe('Price changed');
     expect(describeEventDetails('price_changed', 'price_changed', null)).toBe('Price changed');
     expect(describeEventDetails('price_changed', 'price_changed', 'basis=other;amount_gbp=abc')).toBe('Price changed');
+  });
+});
+
+describe('audit report coverage of the whole deal', () => {
+  it('should name both conveyancer firms alongside the seller and buyer', () => {
+    const parties = extractParties({
+      seller: 'p-seller',
+      buyer: 'p-buyer',
+      sellerSolicitor: [{ principal: 'p-sc', firmName: 'Seller Law LLP' }],
+      buyerSolicitor: [{ principal: 'p-bc', firmName: 'Buyer Law LLP' }],
+    });
+
+    expect(parties.map((p) => [p.role, p.name])).toEqual([
+      ['Seller', null],
+      ['Buyer', null],
+      ["Seller's conveyancer", 'Seller Law LLP'],
+      ["Buyer's conveyancer", 'Buyer Law LLP'],
+    ]);
+  });
+
+  it('should add the estate agent acting for a party', () => {
+    const parties = withDelegates(
+      [{ role: 'Seller', name: null, principal: 'p-seller' }],
+      [['p-seller', 'p-agent']],
+    );
+
+    expect(parties[1]).toEqual({ role: 'Estate agent for the seller', name: null, principal: 'p-agent' });
+  });
+
+  it('should file every event type the canisters write under a named milestone', () => {
+    const types = [
+      'party_added', 'conveyancer_joined', 'doc_shared', 'enquiry_raised', 'buyer_pack_item_ready',
+      'stall_nudge_sent', 'listing_updated', 'price_changed', 'offer_accepted', 'completion_side_confirmed',
+      'keys_released', 'deposit_sent', 'provider_changed', 'seller_conveyancer_client_confirmed',
+    ];
+    const milestones = groupEventsIntoMilestones(
+      types.map((eventType, i) => ({
+        eventId: i, transactionId: 'tx', eventType, details: '', timestamp: i, actor: 'p', metadata: null,
+      }) as unknown as Parameters<typeof groupEventsIntoMilestones>[0][number]),
+    );
+
+    expect(milestones.map((m) => m.name)).not.toContain('Other');
+  });
+
+  it('should list a document registered twice with the same hash once', () => {
+    const doc = {
+      id: 1, fileName: 'TA6.pdf', docType: 'ta6', fileHash: 'abc', fileSize: 1,
+      uploadedAt: 5, uploadedBy: 'p', verified: false, verificationStatus: 'pending' as const,
+    };
+
+    const docs = uniqueDocuments([doc, { ...doc, id: 2, uploadedAt: 9 }, { ...doc, id: 3, fileHash: 'def' }]);
+
+    expect(docs.map((d) => d.id)).toEqual([1, 3]);
   });
 });
