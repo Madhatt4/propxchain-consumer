@@ -5,7 +5,7 @@ import { storePendingInviteUrl } from '../../../utils/pendingInviteUrl';
 
 const setAuth = (over: Record<string, unknown>): void => {
   useAuthStore.setState({
-    orgJustCreated: false, principalId: null, authMethod: 'supabase',
+    principalId: null, authMethod: 'supabase',
     supabaseUser: null, ...over,
   });
 };
@@ -20,9 +20,9 @@ describe('getPostLoginRoute', () => {
     expect(getPostLoginRoute('/dashboard/settings')).toBe('/dashboard/settings');
   });
 
-  it('should send a roleless Supabase user to /profile-setup (social signup gate)', () => {
+  it('should send a roleless Supabase user to /post-login, which decides on /profile-setup once it knows their firm', () => {
     setAuth({ supabaseUser: { user_metadata: {} } });
-    expect(getPostLoginRoute()).toBe('/profile-setup');
+    expect(getPostLoginRoute()).toBe('/post-login');
   });
 
   it('should send a solicitor to the shared post-login route', () => {

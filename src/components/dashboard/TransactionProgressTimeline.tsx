@@ -51,13 +51,10 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
         </button>
       </div>
 
-      {/* Progress Steps - Horizontal on md+, Vertical on mobile */}
       <div className="relative mb-6">
-        {/* Desktop/Tablet: Horizontal Layout */}
         <div className="hidden sm:flex justify-between items-center">
           {steps.map((step, index) => (
             <div key={index} className="flex flex-col items-center flex-1 relative">
-              {/* Connector Line */}
               {index < steps.length - 1 && (
                 <div
                   className={`absolute top-5 left-1/2 w-full h-0.5 ${
@@ -67,7 +64,6 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
                 />
               )}
 
-              {/* Step Circle */}
               <div
                 className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center border-2 mb-2 ${
                   step.status === 'completed' ? 'bg-green-500 border-green-500' :
@@ -86,7 +82,6 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
                 )}
               </div>
 
-              {/* Step Label */}
               <div className="text-center">
                 <p className={`text-xs md:text-sm font-medium ${
                   step.status === 'completed' || step.status === 'active' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'
@@ -101,11 +96,9 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
           ))}
         </div>
 
-        {/* Mobile: Vertical Layout */}
         <div className="sm:hidden space-y-3">
           {steps.map((step, index) => (
             <div key={index} className="flex items-start gap-3 relative">
-              {/* Connector Line */}
               {index < steps.length - 1 && (
                 <div
                   className={`absolute left-4 top-10 w-0.5 h-full ${
@@ -115,7 +108,6 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
                 />
               )}
 
-              {/* Step Circle */}
               <div
                 className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${
                   step.status === 'completed' ? 'bg-green-500 border-green-500' :
@@ -134,7 +126,6 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
                 )}
               </div>
 
-              {/* Step Label */}
               <div className="flex-1 pt-0.5">
                 <p className={`text-xs font-medium ${
                   step.status === 'completed' || step.status === 'active' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'
@@ -147,7 +138,6 @@ const TransactionProgressTimeline: React.FC<TransactionProgressTimelineProps> = 
         </div>
       </div>
 
-      {/* Progress Bar */}
       <div className={`${themeClasses.progressBarTrack} rounded-full h-2 mb-2`}>
         <div
           className="bg-green-500 h-2 rounded-full transition-all duration-300"

@@ -3,9 +3,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import {
   legacyRedirectHtml,
   legacyRedirectFile,
+  LEGACY_AUDIENCE_ROUTES,
 } from '../../../scripts/prerender-legacy-redirects.mjs';
 import { LEGACY_GUIDE_ROUTES } from '../../pages/resources/resourcesMeta';
 
@@ -44,5 +46,13 @@ describe('legacy /guides redirect pages', () => {
     expect(LEGACY_GUIDE_ROUTES['/guides/property-information-forms-explained']).toBe(
       '/resources/selling/property-information-forms-explained',
     );
+  });
+
+  it('should send each old audience page to the same home page section the app router does', () => {
+    const app = readFileSync(join(__dirname, '../../App.tsx'), 'utf8');
+    for (const [legacyPath, target] of Object.entries(LEGACY_AUDIENCE_ROUTES)) {
+      expect(app).toContain(`<Route path="${legacyPath}" element={<Navigate to="${target}" replace />} />`);
+      expect(legacyRedirectFile(legacyPath)).toBe(join(legacyPath.slice(1), 'index.html'));
+    }
   });
 });

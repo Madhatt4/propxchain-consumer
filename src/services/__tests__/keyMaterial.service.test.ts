@@ -37,6 +37,7 @@ let MaterialRateLimitedError: typeof import('../keyMaterial.service')['MaterialR
 beforeEach(async () => {
   vi.clearAllMocks();
   vi.resetModules();
+  window.sessionStorage.clear();
   vi.stubGlobal('fetch', mockFetch);
   mockGetSession.mockResolvedValue(SESSION);
   const mod = await import('../keyMaterial.service');
@@ -171,5 +172,44 @@ describe('per-user cache scoping (cross-user cache poisoning guard)', () => {
     await keyMaterialService.getMaterial();
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('keyMaterialService across page loads', () => {
+  it('should reuse the material after a reload in the same tab without calling the oracle again', async () => {
+    mockFetch.mockResolvedValue(fetchResponse(200, { material: GOOD_MATERIAL_B64, pepperVersion: 1 }));
+    await keyMaterialService.getMaterial(1);
+
+    vi.resetModules();
+    const reloaded = await import('../keyMaterial.service');
+    const result = await reloaded.keyMaterialService.getMaterial(1);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(result.pepperVersion).toBe(1);
+    expect(result.material).toHaveLength(32);
+  });
+
+  it('should not serve one user the material cached for another', async () => {
+    mockFetch.mockResolvedValue(fetchResponse(200, { material: GOOD_MATERIAL_B64, pepperVersion: 1 }));
+    await keyMaterialService.getMaterial(1);
+
+    mockGetSession.mockResolvedValue(session('user-b'));
+    vi.resetModules();
+    const reloaded = await import('../keyMaterial.service');
+    await reloaded.keyMaterialService.getMaterial(1);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('should call the oracle again once the material is forgotten at sign-out', async () => {
+    mockFetch.mockResolvedValue(fetchResponse(200, { material: GOOD_MATERIAL_B64, pepperVersion: 1 }));
+    const mod = await import('../keyMaterial.service');
+    await mod.keyMaterialService.getMaterial(1);
+
+    mod.forgetKeyMaterial();
+    await mod.keyMaterialService.getMaterial(1);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(Object.keys(window.sessionStorage)).toHaveLength(1);
   });
 });

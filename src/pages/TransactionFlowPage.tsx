@@ -466,16 +466,6 @@ function TransactionFlowPageForDeal(): ReactElement {
   // localStorage and pairs with a small restore pill rendered in place.
   const inviteDismiss = useDismiss(`buyerInvite:${id}`);
 
-  // A deal's creator has no off-chain party row unless something trusted
-  // writes it (monorepo runbook 2026-09-02-transaction-party-roles-not-recorded),
-  // and document sharing, search visibility and ID & AML all read that row.
-  // Ask once per visit when this viewer has none — also the backfill for
-  // deals created before that writer existed.
-  useEffect(() => {
-    if (!id) return;
-    void partyRoleService.ensureMyRoleFromChain(id);
-  }, [id]);
-
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
@@ -526,6 +516,16 @@ function TransactionFlowPageForDeal(): ReactElement {
     invalidationKey,
     bumpInvalidationKey,
   } = useTransactionFlow(id);
+
+  // A deal's creator has no off-chain party row unless something trusted
+  // writes it (monorepo runbook 2026-09-02-transaction-party-roles-not-recorded),
+  // and document sharing, search visibility and ID & AML all read that row.
+  // Ask once per visit when this viewer has none — also the backfill for
+  // deals created before that writer existed.
+  useEffect(() => {
+    if (!id || dealSide === 'other') return;
+    void partyRoleService.ensureMyRoleFromChain(id);
+  }, [id, dealSide]);
 
   const { turboMode, setTurboMode, toServiceProvider } = useProviderFlow(
     transaction?.postcode,

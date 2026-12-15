@@ -7,8 +7,8 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 // ── mocks ─────────────────────────────────────────────────────────────────
 const mockAuthState = {
-  supabaseUser: { id: 'user-1', email_confirmed_at: new Date().toISOString() } as
-    | { id: string; email_confirmed_at: string | null }
+  supabaseUser: { id: 'user-1', email_confirmed_at: new Date().toISOString(), user_metadata: { role: 'seller' } } as
+    | { id: string; email_confirmed_at: string | null; user_metadata?: { role?: string } }
     | null,
   authMethod: 'supabase' as 'supabase' | 'ii' | null,
   isInitialized: true,
@@ -42,7 +42,7 @@ const renderAt = (initialPath: string = '/post-login') =>
         <Route path="/post-login" element={<AuthGate />} />
         <Route path="/dashboard" element={<div data-testid="at-dashboard" />} />
         <Route path="/verify" element={<div data-testid="at-verify" />} />
-        <Route path="/onboarding" element={<div data-testid="at-onboarding" />} />
+        <Route path="/profile-setup" element={<div data-testid="at-profile-setup" />} />
         <Route path="/login" element={<div data-testid="at-login" />} />
         <Route path="/pro/conveyancer" element={<div data-testid="at-conveyancer" />} />
       </Routes>
@@ -53,6 +53,7 @@ const resetMocks = (): void => {
   mockAuthState.supabaseUser = {
     id: 'user-1',
     email_confirmed_at: new Date().toISOString(),
+    user_metadata: { role: 'seller' },
   };
   mockAuthState.authMethod = 'supabase';
   mockAuthState.isInitialized = true;
@@ -119,10 +120,20 @@ describe('<AuthGate>', () => {
     });
   });
 
-  it('sends a fresh signup to /onboarding', async () => {
-    renderAt('/post-login?fresh=1');
+  it('sends a user with no role and no firm to /profile-setup', async () => {
+    mockAuthState.supabaseUser = { id: 'user-1', email_confirmed_at: new Date().toISOString() };
+    renderAt();
     await waitFor(() => {
-      expect(screen.getByTestId('at-onboarding')).toBeInTheDocument();
+      expect(screen.getByTestId('at-profile-setup')).toBeInTheDocument();
+    });
+  });
+
+  it('sends a conveyancer with no role to the conveyancer workspace', async () => {
+    mockAuthState.supabaseUser = { id: 'user-1', email_confirmed_at: new Date().toISOString() };
+    mockKindsState.kinds = ['conveyancer'];
+    renderAt();
+    await waitFor(() => {
+      expect(screen.getByTestId('at-conveyancer')).toBeInTheDocument();
     });
   });
 

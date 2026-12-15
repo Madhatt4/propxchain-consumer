@@ -67,7 +67,7 @@ const RegisterPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated && !isRegistered && regMethod !== 'ii-role') {
-      navigate(inviteCode ? joinRouteFor(inviteCode) : '/dashboard');
+      navigate(inviteCode ? joinRouteFor(inviteCode) : '/post-login');
     }
   }, [isAuthenticated, navigate, inviteCode, isRegistered, regMethod]);
 

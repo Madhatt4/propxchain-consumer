@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import TransactionInvite from '@/components/TransactionInvite';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Key, Loader2 } from 'lucide-react';
@@ -25,8 +25,7 @@ export default function OnboardingJoinPage(): JSX.Element {
     );
   }
   if (role !== 'buyer' && !hasJoinedRef.current) {
-    navigate('/onboarding/role');
-    return <></>;
+    return <Navigate to="/onboarding/role" replace />;
   }
 
   const handleJoinSuccess = (_transaction: Transaction): void => {

@@ -21,6 +21,7 @@ import SupportChatWidget from './components/support/SupportChatWidget';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RequirePrincipal from './components/auth/RequirePrincipal';
 import RequireProfile from './components/auth/RequireProfile';
+import RequireAdmin from './components/auth/RequireAdmin';
 import { logger } from './utils/logger';
 
 // Maintenance mode — set VITE_MAINTENANCE_MODE=true to disable registration.
@@ -59,22 +60,13 @@ const CompliancePage = lazy(() => import('./pages/CompliancePage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const SalesPage = lazy(() => import('./pages/SalesPage'));
 const PartnersPage = lazy(() => import('./pages/PartnersPage'));
-const DashboardModern = lazy(() => import('./pages/Dashboard_Modern'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const PropertiesPage = lazy(() => import('./pages/PropertiesPage'));
-const StakeholdersPage = lazy(() => import('./pages/StakeholdersPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const MobileHomePage = lazy(() => import('./pages/mobile/MobileHomePage'));
-// TransactionStatusPage + TransactionDetail no longer route-mounted — both now
-// redirect to /transaction/:id/flow (canonical page). Files retained in the
-// repo for reference during the two-week soak before deletion.
-const TransactionDashboardPage = lazy(() => import('./pages/TransactionDashboardPage'));
 // PropertyWizard removed - using simple CreateTransactionPage instead
 const CreateTransactionPage = lazy(() => import('./pages/CreateTransactionPage'));
 const StartTransactionPage = lazy(() => import('./pages/StartTransactionPage'));
 const ExchangeStatusPage = lazy(() => import('./pages/ExchangeStatusPage'));
-const BlockchainLedgerPage = lazy(() => import('./pages/BlockchainLedgerPage'));
 const DashboardSupportPage = lazy(() => import('./pages/DashboardSupportPage'));
 const TicketListPage = lazy(() => import('./pages/support/TicketListPage'));
 const TicketPage = lazy(() => import('./pages/support/TicketPage'));
@@ -107,6 +99,7 @@ import PaymentSuccessPage from './pages/payment/PaymentSuccessPage';
 import QuoteFormPage from './pages/quote/QuoteFormPage';
 const AuthCallback = lazy(() => import('./pages/auth/AuthCallback'));
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
 const RoleSelectionPage = lazy(() => import('./pages/onboarding/RoleSelectionPage'));
 const OnboardingJoinPage = lazy(() => import('./pages/onboarding/OnboardingJoinPage'));
 const OnboardingKycPage = lazy(() => import('./pages/onboarding/OnboardingKycPage'));
@@ -286,6 +279,7 @@ function App() {
               <Route path="/auth/callback" element={<Suspense fallback={<div />}><AuthCallback /></Suspense>} />
               <Route path="/reset-password" element={<Suspense fallback={<div />}><ResetPasswordPage /></Suspense>} />
               <Route path="/forgot-password" element={<PasswordResetForm />} />
+              <Route path="/verify" element={<ProtectedRoute><VerifyEmailPage /></ProtectedRoute>} />
               <Route path="/quote/:token" element={<QuoteFormPage />} />
 
               {/* Protected routes (auth required) */}
@@ -301,10 +295,6 @@ function App() {
               <Route path="/onboarding/verify-identity" element={<Navigate to="/onboarding/profile" replace />} />
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/app" element={<ProtectedRoute><RequirePrincipal><RequireProfile><Suspense fallback={<LoadingFallback />}><MobileHomePage /></Suspense></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/dashboard/modern" element={<ProtectedRoute><DashboardModern /></ProtectedRoute>} />
-              <Route path="/dashboard/ledger" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-              <Route path="/dashboard/properties" element={<ProtectedRoute><PropertiesPage /></ProtectedRoute>} />
-              <Route path="/dashboard/stakeholders" element={<ProtectedRoute><StakeholdersPage /></ProtectedRoute>} />
               <Route path="/dashboard/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
               <Route path="/dashboard/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
               <Route path="/dashboard/support" element={<ProtectedRoute><DashboardSupportPage /></ProtectedRoute>} />
@@ -318,7 +308,6 @@ function App() {
               <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
               {/* /wizard now redirects to simplified create-transaction flow */}
               <Route path="/wizard" element={<Navigate to="/create-transaction" replace />} />
-              <Route path="/transaction-dashboard" element={<ProtectedRoute><TransactionDashboardPage /></ProtectedRoute>} />
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/seller-fee/success" element={<Navigate to="/dashboard" replace />} />
 
@@ -340,14 +329,13 @@ function App() {
               {/* The hand-over confirm page (agent CRM): the email tap signs the client in, the grant happens here. */}
               <Route path="/delegate/:id" element={<ProtectedRoute><RequirePrincipal><RequireProfile><DelegatePage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/exchange/:transactionId" element={<ProtectedRoute><RequirePrincipal><RequireProfile><ExchangeStatusPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/dashboard/blockchain-ledger" element={<ProtectedRoute><RequirePrincipal><RequireProfile><BlockchainLedgerPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AdminDashboard /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/audit" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AllTransactionsAuditPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/testing" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AdminTestingPanel /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SagasPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/support" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SupportDeskPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/buyer-reset" element={<ProtectedRoute><RequirePrincipal><RequireProfile><BuyerResetPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/agency-websites" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AgencyWebsitesPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminDashboard /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/audit" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AllTransactionsAuditPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/testing" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminTestingPanel /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><SagasPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/support" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><SupportDeskPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/buyer-reset" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><BuyerResetPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/agency-websites" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AgencyWebsitesPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/conveyancer" element={<ConveyancerRedirect />} />
               {/* Pro applies its own guards per route: the conveyancer join page opens signed out. */}
               <Route path="/pro/*" element={<Suspense fallback={<LoadingFallback />}><ProApp /></Suspense>} />
