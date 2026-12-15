@@ -11,11 +11,11 @@ export interface BroadbandCoverage {
 
 const UK_POSTCODE_RE = /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/;
 const SHORTEST_PLACE_NAME = 3;
-const STREET_WORDS: Record<string, string> = {
+const STREET_WORDS = new Map<string, string>(Object.entries({
   st: 'street', rd: 'road', ave: 'avenue', av: 'avenue', ln: 'lane', cl: 'close', dr: 'drive', ct: 'court',
   cres: 'crescent', cresc: 'crescent', gdns: 'gardens', pl: 'place', sq: 'square', ter: 'terrace', terr: 'terrace',
   gr: 'grove', gro: 'grove', pk: 'park', hl: 'hill', mws: 'mews', wy: 'way',
-};
+}));
 
 export function cleanPostcode(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -30,7 +30,7 @@ function normaliseAddress(text: string): string {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .split(' ')
-    .map((word) => STREET_WORDS[word] ?? word)
+    .map((word) => STREET_WORDS.get(word) ?? word)
     .join(' ');
 }
 

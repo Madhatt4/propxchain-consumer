@@ -35,6 +35,7 @@ Deno.test('findPremises should match an address written without commas or with a
   }
   assertEquals(find([named('28A, IVEL ROAD'), named('28, IVEL ROAD')], '28A Ivel Rd Sandy'), '28A, IVEL ROAD');
   assertEquals(find([named('2, ST JOHNS ROAD')], '2 St Johns Rd, Sandy'), '2, ST JOHNS ROAD');
+  assertEquals(find([named('2, CONSTRUCTOR WAY')], '2 Constructor Way, Sandy'), '2, CONSTRUCTOR WAY');
 });
 
 Deno.test('findPremises should match a flat to its own line', () => {
