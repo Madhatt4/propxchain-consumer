@@ -16,6 +16,7 @@ import type { PortalKind } from '@/components/navigation/portalSections';
 
 export const CONVEYANCER_WORKSPACE_PATH = '/pro/conveyancer';
 export const ESTATE_AGENT_PORTAL_PATH = '/pro/estate-agent';
+export const VERIFY_EMAIL_PATH = '/verify';
 
 export type OrganisationType =
   | 'consumer'
@@ -36,7 +37,7 @@ export interface DecideRouteUser {
 export interface DecideRouteArgs {
   user: DecideRouteUser | null;
   emailVerified: boolean;
-  freshSignup: boolean;
+  hasRole: boolean;
   /** True inside the iOS or Android app, whose signed-in home is the phone screen. */
   native?: boolean;
   /** The professional portals this user has (usePortalKinds); empty for a consumer. */
@@ -49,18 +50,18 @@ export interface RouteDecision {
 }
 
 export function decideRoute(args: DecideRouteArgs): RouteDecision {
-  const { user, emailVerified, freshSignup, native = false, portalKinds = [] } = args;
+  const { user, emailVerified, hasRole, native = false, portalKinds = [] } = args;
 
   if (!user) {
     return { path: '/login', reason: 'no authenticated user' };
   }
 
   if (!emailVerified) {
-    return { path: '/verify', reason: 'email not verified' };
+    return { path: VERIFY_EMAIL_PATH, reason: 'email not verified' };
   }
 
-  if (freshSignup) {
-    return { path: '/onboarding', reason: 'fresh signup flow' };
+  if (!hasRole && portalKinds.length === 0) {
+    return { path: '/profile-setup', reason: 'no role and no firm yet' };
   }
 
   if (native) {

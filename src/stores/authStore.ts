@@ -63,7 +63,6 @@ interface AuthState {
   error: string | null;
   errorCode: string | null;
   identityError: string | null;
-  orgJustCreated: boolean;
   selectedRole: string | null;
 
   initialize: () => Promise<void>;
@@ -142,7 +141,6 @@ export const useAuthStore = create<AuthState>()(
       principalId: null,
       authClient: null,
       supabaseUser: null,
-      orgJustCreated: false,
       selectedRole: null,
       userProfile: null,
       isLoading: false,
@@ -309,7 +307,6 @@ export const useAuthStore = create<AuthState>()(
             supabaseUser: result.user,
             selectedRole: null,
             isLoading: false,
-            orgJustCreated: result.orgJustCreated === true,
           });
 
           await get().fetchProfile();
@@ -359,7 +356,6 @@ export const useAuthStore = create<AuthState>()(
             supabaseUser: result.user,
             selectedRole: null,
             isLoading: false,
-            orgJustCreated: result.orgJustCreated === true,
           });
 
           await get().fetchProfile();

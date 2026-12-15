@@ -30,16 +30,7 @@ export function getPostLoginRoute(fromPath?: string): string {
 
   if (fromPath) return fromPath;
 
-  const authState = useAuthStore.getState();
-  if (authState.orgJustCreated) return '/post-login?fresh=1';
-  if (authState.authMethod === 'ii') return '/dashboard';
-
-  const role = authState.supabaseUser?.user_metadata?.role as string | undefined;
-
-  // Role gate: a Supabase user with no role is a social sign-up (Google /
-  // Microsoft give a name + email but no role). Send them to /profile-setup to
-  // choose a role + mobile before any dashboard.
-  if (authState.authMethod === 'supabase' && !role) return '/profile-setup';
+  if (useAuthStore.getState().authMethod === 'ii') return '/dashboard';
 
   return '/post-login';
 }

@@ -12,7 +12,6 @@ const buyerMetadata = { role: 'buyer', propxchain_needs_onboarding: true };
 beforeEach(() => {
   localStorage.clear();
   useAuthStore.setState({
-    orgJustCreated: false,
     principalId: 'principal-test',
     authMethod: 'supabase',
     supabaseUser: { id: 'user-1', user_metadata: buyerMetadata } as never,
@@ -22,7 +21,7 @@ beforeEach(() => {
 describe('login for a buyer with a transaction and no onboarded flag', () => {
   it('should end on the dashboard', () => {
     const loginRoute = getPostLoginRoute();
-    const gateRoute = decideRoute({ user: { id: 'user-1' }, emailVerified: true, freshSignup: false });
+    const gateRoute = decideRoute({ user: { id: 'user-1' }, emailVerified: true, hasRole: true });
     const dashboardDecision = decideRoleSelection({
       adminLoading: false,
       adminError: false,

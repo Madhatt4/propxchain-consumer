@@ -107,6 +107,7 @@ import PaymentSuccessPage from './pages/payment/PaymentSuccessPage';
 import QuoteFormPage from './pages/quote/QuoteFormPage';
 const AuthCallback = lazy(() => import('./pages/auth/AuthCallback'));
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
 const RoleSelectionPage = lazy(() => import('./pages/onboarding/RoleSelectionPage'));
 const OnboardingJoinPage = lazy(() => import('./pages/onboarding/OnboardingJoinPage'));
 const OnboardingKycPage = lazy(() => import('./pages/onboarding/OnboardingKycPage'));
@@ -286,6 +287,7 @@ function App() {
               <Route path="/auth/callback" element={<Suspense fallback={<div />}><AuthCallback /></Suspense>} />
               <Route path="/reset-password" element={<Suspense fallback={<div />}><ResetPasswordPage /></Suspense>} />
               <Route path="/forgot-password" element={<PasswordResetForm />} />
+              <Route path="/verify" element={<ProtectedRoute><VerifyEmailPage /></ProtectedRoute>} />
               <Route path="/quote/:token" element={<QuoteFormPage />} />
 
               {/* Protected routes (auth required) */}

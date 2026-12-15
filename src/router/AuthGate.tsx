@@ -2,7 +2,7 @@
 // Copyright (C) 2025 PropXchain Ltd
 
 import React, { useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { decideRoute } from './decideRoute';
@@ -32,7 +32,6 @@ const FullPageSpinner: React.FC = () => (
 
 const AuthGate: React.FC = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const navigatedRef = useRef(false);
 
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
@@ -83,14 +82,14 @@ const AuthGate: React.FC = () => {
     const decision = decideRoute({
       user: supabaseUser ? { id: supabaseUser.id } : null,
       emailVerified: supabaseUser?.email_confirmed_at != null,
-      freshSignup: searchParams.get('fresh') === '1',
+      hasRole: typeof supabaseUser?.user_metadata?.role === 'string' && supabaseUser.user_metadata.role !== '',
       native: isNativeApp(),
       portalKinds,
     });
 
     navigatedRef.current = true;
     navigate(decision.path, { replace: true });
-  }, [authReady, authMethod, supabaseUser, searchParams, navigate, isAdmin, portalKinds]);
+  }, [authReady, authMethod, supabaseUser, navigate, isAdmin, portalKinds]);
 
   return <FullPageSpinner />;
 };

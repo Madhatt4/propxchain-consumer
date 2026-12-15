@@ -27,13 +27,6 @@ interface SignInResult {
   session: Session | null;
   identity: Ed25519KeyIdentity | null;
   error: AuthError | null;
-  /**
-   * True if a pending developer org was found in user_metadata and
-   * successfully created on this sign-in. Read by AuthCallback to
-   * route through `/post-login?fresh=1` instead of the normal post-login
-   * destination, which triggers the freshSignup branch in decideRoute.
-   */
-  orgJustCreated?: boolean;
   failureReason?: RestoreFailureReason;
 }
 
@@ -197,20 +190,18 @@ export const supabaseAuthService = {
     const identity = outcome.identity;
     const principalText = identity.getPrincipal().toText();
     await this._upsertEmailRegistration(user, storedPrincipal || principalText);
-    const orgJustCreated = await this._runPostKeySteps(user, session, identity);
-    return { user, session, identity, error: null, orgJustCreated };
+    await this._runPostKeySteps(user, session, identity);
+    return { user, session, identity, error: null };
   },
 
-  async _runPostKeySteps(user: User, session: Session, identity: Ed25519KeyIdentity): Promise<boolean> {
+  async _runPostKeySteps(user: User, session: Session, identity: Ed25519KeyIdentity): Promise<void> {
     try {
       await registerVerifiedPrincipal(identity, user.id);
-      const orgJustCreated = await this._maybeCreatePendingDeveloperOrg(user, session);
+      await this._maybeCreatePendingDeveloperOrg(user, session);
       await this._maybeCreatePendingEstateAgentOrg(user, session);
       await this._maybeLockDeveloperPrincipal(user.id, identity.getPrincipal().toText());
-      return orgJustCreated;
     } catch (postKeyError) {
       logger.error('A sign-in step after the ICP key was settled failed (login continues):', postKeyError);
-      return false;
     }
   },
 

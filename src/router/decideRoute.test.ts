@@ -7,7 +7,7 @@ import { decideRoute, type DecideRouteArgs } from './decideRoute';
 const baseArgs = (): DecideRouteArgs => ({
   user: { id: 'user-1' },
   emailVerified: true,
-  freshSignup: false,
+  hasRole: true,
 });
 
 describe('decideRoute', () => {
@@ -21,9 +21,9 @@ describe('decideRoute', () => {
     expect(result.path).toBe('/verify');
   });
 
-  it('should send a fresh signup to /onboarding', () => {
-    const result = decideRoute({ ...baseArgs(), freshSignup: true });
-    expect(result.path).toBe('/onboarding');
+  it('should send a user with no role and no firm to /profile-setup', () => {
+    const result = decideRoute({ ...baseArgs(), hasRole: false });
+    expect(result.path).toBe('/profile-setup');
   });
 
   it('should send every verified, signed-in user to the shared /dashboard', () => {
@@ -31,13 +31,18 @@ describe('decideRoute', () => {
     expect(result.path).toBe('/dashboard');
   });
 
-  it('should put signed-out ahead of the fresh signup flag', () => {
-    const result = decideRoute({ ...baseArgs(), user: null, freshSignup: true });
+  it('should send a firm member with no role to their workspace, not /profile-setup', () => {
+    expect(decideRoute({ ...baseArgs(), hasRole: false, portalKinds: ['conveyancer'] }).path).toBe('/pro/conveyancer');
+    expect(decideRoute({ ...baseArgs(), hasRole: false, portalKinds: ['developer'] }).path).toBe('/dashboard');
+  });
+
+  it('should put signed-out ahead of a missing role', () => {
+    const result = decideRoute({ ...baseArgs(), user: null, hasRole: false });
     expect(result.path).toBe('/login');
   });
 
-  it('should put an unverified email ahead of the fresh signup flag', () => {
-    const result = decideRoute({ ...baseArgs(), emailVerified: false, freshSignup: true });
+  it('should put an unverified email ahead of a missing role', () => {
+    const result = decideRoute({ ...baseArgs(), emailVerified: false, hasRole: false });
     expect(result.path).toBe('/verify');
   });
 

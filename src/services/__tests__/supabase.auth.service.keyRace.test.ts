@@ -347,7 +347,6 @@ describe('an existing key is reused, never regenerated', () => {
     const result = await supabaseAuthService._completePostAuthSetup(user, makeSession(user));
 
     expect(result.identity).toBe(existing);
-    expect(result.orgJustCreated).toBe(false);
     expect(mocks.generate).not.toHaveBeenCalled();
   });
 });
