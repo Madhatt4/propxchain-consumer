@@ -21,6 +21,7 @@ import SupportChatWidget from './components/support/SupportChatWidget';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RequirePrincipal from './components/auth/RequirePrincipal';
 import RequireProfile from './components/auth/RequireProfile';
+import RequireAdmin from './components/auth/RequireAdmin';
 import { logger } from './utils/logger';
 
 // Maintenance mode — set VITE_MAINTENANCE_MODE=true to disable registration.
@@ -343,13 +344,13 @@ function App() {
               <Route path="/delegate/:id" element={<ProtectedRoute><RequirePrincipal><RequireProfile><DelegatePage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/exchange/:transactionId" element={<ProtectedRoute><RequirePrincipal><RequireProfile><ExchangeStatusPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/dashboard/blockchain-ledger" element={<ProtectedRoute><RequirePrincipal><RequireProfile><BlockchainLedgerPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AdminDashboard /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/audit" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AllTransactionsAuditPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/testing" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AdminTestingPanel /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SagasPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/support" element={<ProtectedRoute><RequirePrincipal><RequireProfile><SupportDeskPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/buyer-reset" element={<ProtectedRoute><RequirePrincipal><RequireProfile><BuyerResetPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin/agency-websites" element={<ProtectedRoute><RequirePrincipal><RequireProfile><AgencyWebsitesPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminDashboard /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/audit" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AllTransactionsAuditPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/testing" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminTestingPanel /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><SagasPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/support" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><SupportDeskPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/buyer-reset" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><BuyerResetPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/agency-websites" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AgencyWebsitesPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/conveyancer" element={<ConveyancerRedirect />} />
               {/* Pro applies its own guards per route: the conveyancer join page opens signed out. */}
               <Route path="/pro/*" element={<Suspense fallback={<LoadingFallback />}><ProApp /></Suspense>} />
