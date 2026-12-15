@@ -29,6 +29,14 @@ Deno.test('findPremises should match the whole address, with or without town and
   assertEquals(find([named('28A, IVEL ROAD'), named('28, IVEL ROAD')], '28A Ivel Road, Sandy'), '28A, IVEL ROAD');
 });
 
+Deno.test('findPremises should match an address written without commas or with a short street word', () => {
+  for (const address of ['1 High Street Sandy SG19 1AA', '1 High Street Sandy England', '1 High St, Sandy', '1 High St. Sandy SG19 1AA']) {
+    assertEquals(find([named('11, HIGH STREET'), one], address), '1, HIGH STREET');
+  }
+  assertEquals(find([named('28A, IVEL ROAD'), named('28, IVEL ROAD')], '28A Ivel Rd Sandy'), '28A, IVEL ROAD');
+  assertEquals(find([named('2, ST JOHNS ROAD')], '2 St Johns Rd, Sandy'), '2, ST JOHNS ROAD');
+});
+
 Deno.test('findPremises should match a flat to its own line', () => {
   const block = [named('FLAT 1, 10, HIGH STREET'), named('FLAT 2, 10, HIGH STREET'), named('10, HIGH STREET')];
   assertEquals(find(block, 'Flat 2, 10 High Street, Sandy, SG19 1AA'), 'FLAT 2, 10, HIGH STREET');
@@ -57,6 +65,10 @@ const ANOTHER_HOME: [listing: string, ofcom: string][] = [
   ['10 High Street, The Old Bakery, Sandy', '10, HIGH STREET'],
   ['10 High Street, Loft, Sandy', '10, HIGH STREET'],
   ['10 High Street, Top, Sandy', '10, HIGH STREET'],
+  ['10 High Street The Granary Sandy', '10, HIGH STREET'],
+  ['10 High Street Flat 2 Sandy SG19 1AA', '10, HIGH STREET'],
+  ['10 High St Sandy', '10, HIGH ROAD'],
+  ['1 High Street Potton', '1, HIGH STREET'],
 ];
 
 for (const [listing, ofcom] of ANOTHER_HOME) {
