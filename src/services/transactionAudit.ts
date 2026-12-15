@@ -319,6 +319,17 @@ const MILESTONE_MAP: Record<string, string> = {
   chain_unlinked: 'Property Details',
   scan_completed: 'Property Details',
 
+  ta6_uploaded: 'Property Forms',
+  ta6_upload_withdrawn: 'Property Forms',
+  ta6_updated: 'Property Forms',
+  ta7_uploaded: 'Property Forms',
+  ta7_upload_withdrawn: 'Property Forms',
+  ta7_updated: 'Property Forms',
+  ta10_uploaded: 'Property Forms',
+  ta10_upload_withdrawn: 'Property Forms',
+  ta10_updated: 'Property Forms',
+  ta6_wording_acknowledged: 'Property Forms',
+
   enquiry_raised: 'Enquiries',
   enquiry_answered: 'Enquiries',
   enquiry_closed: 'Enquiries',
@@ -355,7 +366,7 @@ const MILESTONE_ORDER = [
   'Documents Uploaded', 'Documents Verified', 'AML Verified',
   'Stages Completed', 'Contracts Signed', 'Contracts Exchanged',
   'Payment', 'Completion Confirmed', 'Completion', 'Land Registry',
-  'Property Details', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing', 'Other',
+  'Property Details', 'Property Forms', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing', 'Other',
 ];
 
 // Reaching either of these means the transaction has finished its journey, so
@@ -364,7 +375,7 @@ const TERMINAL_MILESTONES = new Set(['Completion', 'Land Registry']);
 // Recorded and shown, but never where the deal "is": 'Other' is the catch-all
 // and an agent joining or leaving is not a step of the sale itself.
 const NON_PROGRESS_MILESTONES = new Set([
-  'Other', 'Estate Agent', 'Property Details', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing',
+  'Other', 'Estate Agent', 'Property Details', 'Property Forms', 'Parties & Access', 'Enquiries', 'Buyer Pack', 'Progress Chasing',
 ]);
 
 const DELEGATION_DETAILS: Record<string, string> = {

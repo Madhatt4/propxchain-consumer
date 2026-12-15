@@ -9,7 +9,7 @@ const mockSend = vi.fn();
 const mockDealSide = vi.fn();
 
 vi.mock('@/hooks/useDealSide', () => ({
-  useDealSide: (...a: unknown[]) => mockDealSide(...a),
+  useDealParties: (...a: unknown[]) => mockDealSide(...a),
 }));
 
 vi.mock('@/services/conveyancerBrief.service', async () => {
@@ -46,12 +46,22 @@ beforeEach(() => {
   mockGet.mockReset();
   mockSend.mockReset();
   mockDealSide.mockReset();
-  mockDealSide.mockReturnValue('buyer');
+  mockDealSide.mockReturnValue({ parties: { seller: 'p-seller', buyer: 'p-buyer', delegates: [['p-seller', 'p-agent']] }, principal: 'p-buyer' });
 });
 
 describe('ConveyancerBriefTab', () => {
+  it("should tell the seller's estate agent the brief is for the seller, buyer and their conveyancers", async () => {
+    mockDealSide.mockReturnValue({ parties: { seller: 'p-seller', buyer: 'p-buyer', delegates: [['p-seller', 'p-agent']] }, principal: 'p-agent' });
+    mockGet.mockRejectedValue(new ConveyancerBriefError(403, 'forbidden'));
+    renderTab();
+    expect(
+      await screen.findByText(/only the seller, the buyer and their conveyancers can see the conveyancer brief/i),
+    ).toBeInTheDocument();
+  });
+
+
   it('should tell a non-party the brief is for the seller, buyer and their conveyancers', async () => {
-    mockDealSide.mockReturnValue('other');
+    mockDealSide.mockReturnValue({ parties: { seller: 'p-seller', buyer: 'p-buyer', delegates: [] }, principal: 'p-stranger' });
     mockGet.mockRejectedValue(new ConveyancerBriefError(403, 'forbidden'));
     renderTab();
     expect(

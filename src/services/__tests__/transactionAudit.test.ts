@@ -909,6 +909,7 @@ describe('audit report coverage of the whole deal', () => {
       'party_added', 'conveyancer_joined', 'doc_shared', 'enquiry_raised', 'buyer_pack_item_ready',
       'stall_nudge_sent', 'listing_updated', 'price_changed', 'offer_accepted', 'completion_side_confirmed',
       'keys_released', 'deposit_sent', 'provider_changed', 'seller_conveyancer_client_confirmed',
+      'ta6_uploaded', 'ta10_uploaded', 'ta6_updated', 'ta10_updated', 'ta7_updated', 'ta6_wording_acknowledged',
     ];
     const milestones = groupEventsIntoMilestones(
       types.map((eventType, i) => ({
