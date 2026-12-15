@@ -10,6 +10,7 @@
 import { useCallback } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
 
+import { homeAddressKey } from '@/utils/homeAddress';
 import { buildMaterialInfo } from '@/utils/materialInfo';
 import { estateAgentListingsService } from '@/services/estateAgentListings.service';
 import { agentDetailsColumns } from '@/components/forms/listingAgentDetails';
@@ -37,6 +38,7 @@ export function useListingDetailHandlers(
   epc: EpcCertificate | null,
   seller: SellerPartB = {},
   records: PublicRecordFacts = {},
+  current: PropertyListing | null = null,
 ): UseListingDetailHandlersResult {
   const handleDetailsSave = useCallback(
     (updated: PropertyListing, provenance: ProvenanceMap, agentUrl: string | null | undefined, agentDetails?: AgentListingDetails): void => {
@@ -44,7 +46,8 @@ export function useListingDetailHandlers(
       // saving the stale merged view — otherwise the saved panel can lag
       // an edit to price/tenure/etc. until the agent separately hits
       // "Save material information".
-      const rebuiltInfo = buildMaterialInfo(updated, epc, overrides, seller, records);
+      const isSameHome = !current || homeAddressKey(current) === homeAddressKey(updated);
+      const rebuiltInfo = buildMaterialInfo(updated, epc, overrides, seller, isSameHome ? records : {});
       // Omit the column entirely when the form wasn't managing it. Sending
       // `null` here would blank an agency's saved URL on any save from a
       // surface that doesn't show the field.
@@ -56,7 +59,7 @@ export function useListingDetailHandlers(
         ...(agentDetails ? agentDetailsColumns(agentDetails) : {}),
       });
     },
-    [updateMutation, epc, overrides, seller, records],
+    [updateMutation, epc, overrides, seller, records, current],
   );
 
   const handleMaterialInfoSave = useCallback((): void => {

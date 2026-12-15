@@ -3,6 +3,7 @@
 
 import { MAX_GEOMETRY_WKT_LENGTH } from '@/services/propertyIntelligenceService';
 import type { PriceSale, PropertyIntelligenceReport } from '@/services/propertyIntelligenceService';
+import type { BroadbandAnswer } from '@/services/broadband.service';
 import type { SurfaceWaterBand } from '@/services/groundRiskService';
 import type { MaterialInfo, PublicRecordFacts } from '@/types/materialInfo.types';
 
@@ -11,7 +12,7 @@ const SURFACE_WATER_RANK: Record<SurfaceWaterBand, number> = { very_low: 0, low:
 const FLOOD_ZONE_RANK: Record<'none' | 'zone_2' | 'zone_3', number> = { none: 0, zone_2: 2, zone_3: 3 };
 const MEDIUM_RANK = 2;
 const LISTED_GRADES_HIGHEST_FIRST = ['I', 'II*', 'II'];
-const RECORD_KEYS: readonly (keyof PublicRecordFacts)[] = ['tenure', 'floodRisk', 'conservationArea', 'listedBuilding'];
+const RECORD_KEYS: readonly (keyof PublicRecordFacts)[] = ['tenure', 'floodRisk', 'conservationArea', 'listedBuilding', 'broadband'];
 
 export function floodRiskFromReport(report: PropertyIntelligenceReport): string | undefined {
   const zone = report.floodZone?.status;
@@ -59,12 +60,24 @@ export function tenureFromSales(sales: PriceSale[], addressLine: string | null |
   return match?.tenure ?? undefined;
 }
 
-export function publicRecordFacts(report: PropertyIntelligenceReport, addressLine: string | null | undefined): PublicRecordFacts {
+export function broadbandFromAnswer(answer: BroadbandAnswer): string | undefined {
+  if (typeof answer === 'string') return undefined;
+  const mbps = (speed: number): string => `${speed.toLocaleString('en-GB')} Mbps`;
+  const upload = answer.maxUpMbps === null ? '' : `, ${mbps(answer.maxUpMbps)} upload`;
+  return `Up to ${mbps(answer.maxDownMbps)} download${upload} (Ofcom estimate)`;
+}
+
+export function publicRecordFacts(
+  report: PropertyIntelligenceReport,
+  addressLine: string | null | undefined,
+  broadband: BroadbandAnswer = 'unavailable',
+): PublicRecordFacts {
   const facts: PublicRecordFacts = {
     tenure: tenureFromSales(report.pricePaid?.sales ?? [], addressLine),
     floodRisk: floodRiskFromReport(report),
     conservationArea: report.heritage && report.coordinateSource === 'os-open-uprn' ? report.heritage.conservationAreas.length > 0 : undefined,
     listedBuilding: listedBuildingFromReport(report),
+    broadband: broadbandFromAnswer(broadband),
   };
   return Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined)) as PublicRecordFacts;
 }

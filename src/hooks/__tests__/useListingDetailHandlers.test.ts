@@ -52,3 +52,23 @@ describe('useListingDetailHandlers — handleDetailsSave', () => {
     expect(patch).not.toHaveProperty('agent_url');
   });
 });
+
+describe('useListingDetailHandlers public records', () => {
+  function savedBroadband(updated: PropertyListing): unknown {
+    const mutate = vi.fn();
+    const updateMutation = { mutate } as unknown as UseMutationResult<unknown, Error, AgentListingPatch>;
+    const records = { broadband: 'Up to 80 Mbps download (Ofcom estimate)' };
+    const { result } = renderHook(() => useListingDetailHandlers(updateMutation, emptyMaterialInfo(), {}, null, {}, records, listing));
+    result.current.handleDetailsSave(updated, provenance, undefined);
+    return (mutate.mock.calls[0][0] as AgentListingPatch).material_info?.broadband;
+  }
+
+  it('should keep them when the address is unchanged', () => {
+    expect(savedBroadband({ ...listing, price: 260000 })).toEqual({ value: 'Up to 80 Mbps download (Ofcom estimate)', source: 'records' });
+  });
+
+  it('should drop them when the address or postcode changes', () => {
+    expect(savedBroadband({ ...listing, address: '47 Laburnum Road' })).toEqual({ value: null, source: 'missing' });
+    expect(savedBroadband({ ...listing, postcode: 'SG19 2BB' })).toEqual({ value: null, source: 'missing' });
+  });
+});

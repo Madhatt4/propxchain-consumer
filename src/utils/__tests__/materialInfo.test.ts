@@ -55,6 +55,18 @@ describe('buildMaterialInfo with public records', () => {
   });
 });
 
+describe('buildMaterialInfo broadband', () => {
+  const records = { broadband: 'Up to 80 Mbps download (Ofcom estimate)' };
+  it('should use the Ofcom estimate when nobody has answered', () => {
+    expect(buildMaterialInfo(listing, null, {}, {}, records).broadband).toEqual({ value: records.broadband, source: 'records' });
+  });
+  it('should keep the seller answer, then the agent answer, over the estimate', () => {
+    const seller = { broadband: 'BT' };
+    expect(buildMaterialInfo(listing, null, {}, seller, records).broadband).toEqual({ value: 'BT', source: 'seller' });
+    expect(buildMaterialInfo(listing, null, { broadband: 'Fibre' }, seller, records).broadband).toEqual({ value: 'Fibre', source: 'agent' });
+  });
+});
+
 describe('normalizeMaterialInfo', () => {
   it('fills every field as missing for the DB default of {}', () => {
     expect(normalizeMaterialInfo({})).toEqual(emptyMaterialInfo());

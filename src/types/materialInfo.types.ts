@@ -35,6 +35,6 @@ export type MaterialInfoOverrides = Partial<{
   electricity: string; water: string; sewerage: string; heating: string; broadband: string;
   mobileSignal: string; parking: string;
 }>;
-export type PublicRecordFacts = Partial<{ tenure: string; floodRisk: string; conservationArea: boolean; listedBuilding: string }>;
+export type PublicRecordFacts = Partial<{ tenure: string; floodRisk: string; conservationArea: boolean; listedBuilding: string; broadband: string }>;
 /** Part B values read from the seller's TA6 answers (sections 10–12). */
 export type SellerPartB = Partial<Record<'electricity' | 'water' | 'sewerage' | 'heating' | 'broadband' | 'parking', string>>;

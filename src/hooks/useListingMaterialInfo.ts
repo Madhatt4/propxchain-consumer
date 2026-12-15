@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { lookupEpc } from '@/services/epc.service';
 import { icpService } from '@/services/icp.service';
-import { buildMaterialInfo, emptyMaterialInfo, normalizeMaterialInfo } from '@/utils/materialInfo';
+import { buildMaterialInfo, emptyMaterialInfo, normalizeMaterialInfo, savedSellerAnswers } from '@/utils/materialInfo';
 import { partBFromTa6 } from '@/utils/materialInfoFromTa6';
 import { useListingPublicRecords } from './useListingPublicRecords';
 import type { PublicRecordFacts } from '@/types/materialInfo.types';
@@ -98,13 +98,16 @@ export function useListingMaterialInfo(row: AgentListingRow | null): UseListingM
   // A linked sale's TA6 already answers most of Part B. Any failure (no
   // access yet, no TA6 yet) just means the agent fills those rows by hand.
   const transactionId = row?.transaction_id ?? null;
-  const { data: seller = {} } = useQuery({
+  const { data: ta6Answers = null, isLoading: isSellerLoading } = useQuery({
     queryKey: ['listing-ta6-part-b', transactionId],
     enabled: !!transactionId,
-    queryFn: async (): Promise<SellerPartB> => partBFromTa6(await icpService.getTA6(transactionId!).catch(() => null)),
+    queryFn: (): Promise<SellerPartB | null> => icpService.getTA6(transactionId!).then(partBFromTa6, () => null),
   });
+  const savedAnswers = useMemo(() => (row ? savedSellerAnswers(normalizeMaterialInfo(row.material_info)) : {}), [row]);
+  const seller = ta6Answers ?? savedAnswers;
 
-  const { records, status: recordsStatus, checkPublicRecords } = useListingPublicRecords(row);
+  const { records, status, checkPublicRecords } = useListingPublicRecords(row);
+  const recordsStatus = status === 'found' && isSellerLoading ? 'checking' : status;
 
   const info = useMemo(
     () => (row ? buildMaterialInfo(row.listing, epc, overrides, seller, records) : emptyMaterialInfo()),

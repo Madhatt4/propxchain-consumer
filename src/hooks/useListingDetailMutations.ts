@@ -29,9 +29,9 @@ export function useListingDetailMutations(
 ): UseListingDetailMutationsResult {
   const queryClient = useQueryClient();
 
-  const invalidate = (): void => {
-    queryClient.invalidateQueries({ queryKey: ['estate-agent-listings', organisationId] });
-    queryClient.invalidateQueries({ queryKey: ['estate-agent-listing', id] });
+  const invalidate = (): Promise<void> => {
+    void queryClient.invalidateQueries({ queryKey: ['estate-agent-listings', organisationId] });
+    return queryClient.invalidateQueries({ queryKey: ['estate-agent-listing', id] });
   };
 
   const updateMutation = useMutation({

@@ -57,6 +57,17 @@ export function normalizeMaterialInfo(info: Partial<MaterialInfo>): MaterialInfo
   };
 }
 
+const SELLER_KEYS: readonly (keyof SellerPartB)[] = ['electricity', 'water', 'sewerage', 'heating', 'broadband', 'parking'];
+
+export function savedSellerAnswers(info: MaterialInfo): SellerPartB {
+  const answers: SellerPartB = {};
+  SELLER_KEYS.forEach((key) => {
+    const { value, source } = info[key];
+    if (source === 'seller' && value !== null) answers[key] = value;
+  });
+  return answers;
+}
+
 /** Merge listing facts, EPC certificate, the seller's TA6 answers, public
  *  records and agent overrides. Precedence: agent > seller > epc > listing > records. */
 export function buildMaterialInfo(
@@ -82,7 +93,7 @@ export function buildMaterialInfo(
     water: pick([overrides.water, 'agent'], [seller.water, 'seller']),
     sewerage: pick([overrides.sewerage, 'agent'], [seller.sewerage, 'seller']),
     heating: pick([overrides.heating, 'agent'], [seller.heating, 'seller']),
-    broadband: pick([overrides.broadband, 'agent'], [seller.broadband, 'seller']),
+    broadband: pick([overrides.broadband, 'agent'], [seller.broadband, 'seller'], [records.broadband, 'records']),
     mobileSignal: field(overrides.mobileSignal, 'agent'),
     parking: pick([overrides.parking, 'agent'], [seller.parking, 'seller']),
     floodRisk: pick([overrides.floodRisk, 'agent'], [records.floodRisk, 'records']),
