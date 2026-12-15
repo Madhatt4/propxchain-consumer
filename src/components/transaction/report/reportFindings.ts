@@ -32,6 +32,7 @@ export type ReportSectionId =
   | 'designations'
   | 'prices'
   | 'energy'
+  | 'broadband'
   | 'planning'
   | 'ask';
 

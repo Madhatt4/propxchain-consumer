@@ -12,10 +12,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { FeatureCollection } from 'geojson';
 
+import type { ReportBroadband } from '../../../hooks/useReportBroadband';
 import type { CrossReferenceResult } from '../../../services/formCrossReferenceService';
 import type { PropertyIntelligenceReport } from '../../../services/propertyIntelligenceService';
 import { AnomaliesSection } from '../PropertyIntelSections';
 
+import { BroadbandSection } from './BroadbandSection';
 import { FloodSection, GroundSection } from './HazardSections';
 import { DesignationsSection, PlanningSection } from './PlanningSections';
 import { ReportNav, type NavItem } from './ReportNav';
@@ -30,6 +32,7 @@ const NAV: NavItem[] = [
   { id: 'designations', label: 'Heritage and rules' },
   { id: 'prices', label: 'Sold prices' },
   { id: 'energy', label: 'Energy' },
+  { id: 'broadband', label: 'Broadband' },
   { id: 'planning', label: 'Planning' },
   { id: 'ask', label: 'Who to ask' },
 ];
@@ -84,9 +87,12 @@ interface PropertyReportProps {
   /** Header actions, e.g. the PDF download button. */
   actions?: ReactNode;
   onRetry?: () => void;
+  broadband?: ReportBroadband;
+  onBroadbandRetry?: () => void;
 }
 
-export function PropertyReport({ report, geometry, addressLine, anomalies, actions, onRetry }: PropertyReportProps): ReactElement {
+export function PropertyReport({ report, geometry, addressLine, anomalies, actions, onRetry, broadband, onBroadbandRetry }: PropertyReportProps): ReactElement {
+  const nav = broadband === undefined ? NAV.filter((item) => item.id !== 'broadband') : NAV;
   const loc = report.location;
   const postcode = loc?.postcode ?? report.postcode;
   const place = [addressLine?.trim(), postcode].filter(Boolean).join(', ');
@@ -105,7 +111,7 @@ export function PropertyReport({ report, geometry, addressLine, anomalies, actio
         {actions && <div className="mt-4 flex flex-wrap gap-2.5">{actions}</div>}
       </header>
 
-      <ReportNav items={NAV} />
+      <ReportNav items={nav} />
 
       <div className="px-4 sm:px-7 lg:px-10 2xl:px-14">
         <SummarySection report={report} geometry={geometry} placeName={place} />
@@ -119,6 +125,7 @@ export function PropertyReport({ report, geometry, addressLine, anomalies, actio
         <DesignationsSection report={report} geometry={geometry} />
         <PricesSection report={report} />
         <EnergySection report={report} />
+        {broadband !== undefined && <BroadbandSection broadband={broadband} onRetry={onBroadbandRetry} />}
         <PlanningSection report={report} onRetry={onRetry} />
         <AskSection report={report} />
         <SourcesNote report={report} onRetry={onRetry} />

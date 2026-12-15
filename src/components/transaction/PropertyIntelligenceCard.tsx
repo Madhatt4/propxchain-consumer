@@ -24,6 +24,7 @@ import {
   getPropertyIntelligence,
   type PropertyIntelligenceReport,
 } from '../../services/propertyIntelligenceService';
+import { useReportBroadband } from '../../hooks/useReportBroadband';
 import { getPropertyGeometry } from '../../services/propertyGeometryService';
 import type { CrossReferenceResult } from '../../services/formCrossReferenceService';
 import { postcodeService } from '../../services/postcodeService';
@@ -164,6 +165,7 @@ export function PropertyIntelligenceCard({
     }
   };
   const retry = (): void => setAttempt((n) => n + 1);
+  const { broadband, retry: retryBroadband } = useReportBroadband(effectivePostcode, addressLine, reportOverride === undefined && !needsCompletion);
 
   if (!postcode) return null;
 
@@ -222,7 +224,7 @@ export function PropertyIntelligenceCard({
 
   return (
     <>
-      <PropertyReport report={report} geometry={geometry} addressLine={addressLine} anomalies={anomalies} actions={actions} onRetry={reportOverride === undefined ? retry : undefined} />
+      <PropertyReport report={report} geometry={geometry} addressLine={addressLine} anomalies={anomalies} actions={actions} onRetry={reportOverride === undefined ? retry : undefined} broadband={broadband} onBroadbandRetry={retryBroadband} />
       {downloadable && <HomeMoverReportPdf ref={pdfRef} report={report} addressLine={addressLine} />}
     </>
   );
