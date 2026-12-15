@@ -572,6 +572,16 @@ export async function fetchAuditReport(transactionId: string): Promise<AuditRepo
       ? Promise.resolve().then(() => txm.getHmlrFetch(transactionId))
       : Promise.reject(new Error('HMLR fetch query is not available'));
 
+  const platformQueries = Promise.allSettled([
+    // Named columns, never '*': "Payment" also holds server-only columns that
+    // clients cannot read (migration 20260917130000), so '*' would be refused.
+    supabase.from('Payment').select('id, amount_pence, currency, status, transaction_id, created_at').eq('transaction_id', transactionId),
+    supabase.from('skill_executions').select('*').eq('transaction_id', transactionId),
+    supabase.from('consent_requests').select('*').eq('transaction_id', transactionId),
+    supabase.from('notification_events').select('*').eq('transaction_id', transactionId),
+  ]);
+  const delegatesQuery = icpService.getDelegates(transactionId);
+
   // Phase 1: Parallel canister queries
   const [
     txResult,
@@ -619,7 +629,7 @@ export async function fetchAuditReport(transactionId: string): Promise<AuditRepo
     if (tx.landRegistryIntegration) {
       landRegistry = tx.landRegistryIntegration as Record<string, unknown>;
     }
-    parties = withDelegates(extractParties(tx), await icpService.getDelegates(transactionId));
+    parties = withDelegates(extractParties(tx), await delegatesQuery);
   } else if (txResult.status === 'rejected') {
     errors['transaction_manager'] = String(txResult.reason);
   } else if (txResult.value === undefined) {
@@ -720,14 +730,7 @@ export async function fetchAuditReport(transactionId: string): Promise<AuditRepo
   }
 
   // Phase 2: Supabase queries (parallel)
-  const [paymentsRes, skillsRes, consentRes, notificationsRes] = await Promise.allSettled([
-    // Named columns, never '*': "Payment" also holds server-only columns that
-    // clients cannot read (migration 20260917130000), so '*' would be refused.
-    supabase.from('Payment').select('id, amount_pence, currency, status, transaction_id, created_at').eq('transaction_id', transactionId),
-    supabase.from('skill_executions').select('*').eq('transaction_id', transactionId),
-    supabase.from('consent_requests').select('*').eq('transaction_id', transactionId),
-    supabase.from('notification_events').select('*').eq('transaction_id', transactionId),
-  ]);
+  const [paymentsRes, skillsRes, consentRes, notificationsRes] = await platformQueries;
 
   const payments: PaymentRecord[] = [];
   if (paymentsRes.status === 'fulfilled' && paymentsRes.value.data) {
