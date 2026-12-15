@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useMembershipsQuery } from '@/router/useMembershipsQuery';
+import { useConveyancerPanelQuery } from '@/router/useConveyancerPanelQuery';
 import type { SectionTab } from './SectionTabs';
 import { portalKindsFor, sectionsFor, type PortalKind } from './portalSections';
 
@@ -16,13 +17,14 @@ import { portalKindsFor, sectionsFor, type PortalKind } from './portalSections';
 export function usePortalKindsQuery(): { kinds: PortalKind[]; isLoading: boolean } {
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
   const { data: memberships, isLoading } = useMembershipsQuery(supabaseUser?.id);
+  const { data: onPanel, isLoading: isPanelLoading } = useConveyancerPanelQuery(supabaseUser?.id);
   const signupRole = supabaseUser?.user_metadata?.role as string | undefined;
 
-  const kinds = useMemo(
-    () => portalKindsFor((memberships ?? []).map((m) => m.organisationType), signupRole),
-    [memberships, signupRole],
-  );
-  return { kinds, isLoading: Boolean(supabaseUser?.id) && isLoading };
+  const kinds = useMemo(() => {
+    const types = (memberships ?? []).map((m) => m.organisationType);
+    return portalKindsFor(onPanel ? [...types, 'solicitor_firm'] : types, signupRole);
+  }, [memberships, onPanel, signupRole]);
+  return { kinds, isLoading: Boolean(supabaseUser?.id) && (isLoading || isPanelLoading) };
 }
 
 /** Which professional portals (agent, developer, conveyancer) this user has. */
