@@ -302,7 +302,7 @@
   "src/components/navigation/AppTopBar.tsx": 17,
   "src/components/navigation/DashboardHeader.tsx": 7,
   "src/components/navigation/MobileNavMenu.tsx": 14,
-  "src/components/navigation/portalSections.ts": 5,
+  "src/components/navigation/portalSections.ts": 3,
   "src/components/navigation/PortalShell.tsx": 2,
   "src/components/navigation/PremiumSidebar.tsx": 11,
   "src/components/navigation/RoleIndicator.tsx": 1,
