@@ -215,11 +215,12 @@ describe('ConveyancerQuotesStage agent pick failures', () => {
 
   it('should retry only the unfinished step when turning the pick down fails after the firm was removed', async () => {
     mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'Network down' } }).mockResolvedValue({ data: true, error: null });
-    renderStage({ stageSide: 'seller', viewerSide: 'seller' });
+    renderStage({ stageSide: 'seller', viewerSide: 'seller', joinedConveyancer: { firmName: 'Picked & Co' } as Props['joinedConveyancer'] });
     fireEvent.click(await screen.findByRole('button', { name: 'Choose a different conveyancer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, choose another firm' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Picked & Co is off this transaction, but we couldn\'t finish: Network down');
     expect(screen.queryByRole('button', { name: 'Keep Picked & Co' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('conveyancer-joined')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByTestId('panel')).toHaveTextContent('panel:sale');
     expect(mockRemoveSolicitor).toHaveBeenCalledTimes(1);

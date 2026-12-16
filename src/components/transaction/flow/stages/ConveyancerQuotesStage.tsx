@@ -221,7 +221,9 @@ export function ConveyancerQuotesStage({
     <div className="flex flex-col gap-4">
       {referral && (
         <ConveyancerReferralLine
+          key={`${transactionId}:${stageSide}:${referral.referralId}`}
           transactionId={transactionId}
+          onFirmRemoved={() => setFirmCleared(true)}
           side={stageSide}
           line={referral}
           onChoseOther={(firmWasOnDeal) => {

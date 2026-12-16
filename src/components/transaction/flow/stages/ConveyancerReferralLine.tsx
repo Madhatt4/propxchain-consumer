@@ -12,9 +12,10 @@ interface ConveyancerReferralLineProps {
   side: ReferralSide;
   line: Line;
   onChoseOther: (firmWasOnDeal: boolean) => void;
+  onFirmRemoved: () => void;
 }
 
-export function ConveyancerReferralLine({ transactionId, side, line, onChoseOther }: ConveyancerReferralLineProps): ReactNode {
+export function ConveyancerReferralLine({ transactionId, side, line, onChoseOther, onFirmRemoved }: ConveyancerReferralLineProps): ReactNode {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
         await clearConveyancerSlot(transactionId, side);
         slotCleared.current = true;
         setFirmRemoved(true);
+        onFirmRemoved();
       }
       await declineConveyancerReferral(line.referralId);
       onChoseOther(wasJoined);
