@@ -37,6 +37,7 @@ export async function loadMyConveyancerReferral(
   if (error) throw new Error(error.message);
   const row = (data as ReferralRow[] | null)?.[0];
   if (!row) return null;
+  if (row.status === 'invited' && row.expires_at && Date.parse(row.expires_at) <= Date.now()) return null;
   return {
     referralId: row.referral_id,
     firmName: row.firm_name,

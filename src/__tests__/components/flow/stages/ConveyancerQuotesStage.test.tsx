@@ -10,6 +10,9 @@ vi.mock('../../../../services/conveyancerQuote.service', () => ({
   },
 }));
 
+vi.mock('../../../../services/conveyancerReferral.service', () => ({
+  loadMyConveyancerReferral: vi.fn().mockResolvedValue(null),
+}));
 vi.mock('../../../../components/providers/ConveyancerPanel', () => ({
   ConveyancerPanel: () => <div data-testid="conveyancer-panel" />,
 }));

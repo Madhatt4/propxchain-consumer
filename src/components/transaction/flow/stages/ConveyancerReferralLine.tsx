@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
-import { clearConveyancerSlot, declineConveyancerReferral, referralLineText } from '../../../../services/conveyancerReferral.service';
+import { clearConveyancerSlot, declineConveyancerReferral, loadMyConveyancerReferral, referralLineText } from '../../../../services/conveyancerReferral.service';
 import type { ConveyancerReferralLine as Line, ReferralSide } from '../../../../services/conveyancerReferral.service';
 
 interface ConveyancerReferralLineProps {
@@ -18,14 +18,19 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const slotCleared = useRef(line.status !== 'joined');
+  const slotCleared = useRef(false);
   const [firmRemoved, setFirmRemoved] = useState(false);
 
   const choose = async (): Promise<void> => {
     setBusy(true);
     setError(null);
     try {
-      if (!slotCleared.current) {
+      const fresh = slotCleared.current ? line : await loadMyConveyancerReferral(transactionId, side);
+      if (!fresh || fresh.referralId !== line.referralId) {
+        onChoseOther();
+        return;
+      }
+      if (!slotCleared.current && fresh.status === 'joined') {
         await clearConveyancerSlot(transactionId, side);
         slotCleared.current = true;
         setFirmRemoved(true);
@@ -79,7 +84,7 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
             {!firmRemoved && <button
               type="button"
               disabled={busy}
-              onClick={() => setConfirming(false)}
+              onClick={() => { setConfirming(false); setError(null); }}
               className="text-xs font-medium text-gray-600 dark:text-slate-300 hover:underline"
             >
               Keep {line.firmName}

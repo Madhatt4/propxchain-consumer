@@ -236,6 +236,44 @@ describe('ConveyancerQuotesStage agent pick failures', () => {
   });
 });
 
+describe('ConveyancerQuotesStage agent pick that changed while open', () => {
+  beforeEach(() => {
+    panelProps.mockClear();
+    mockGetQuotes.mockReset().mockResolvedValue([]);
+    mockRemoveSolicitor.mockReset().mockResolvedValue({ ok: null });
+    mockRpc.mockReset().mockResolvedValue({ data: true, error: null });
+  });
+
+  it('should take the firm off the chain when it joined after the page loaded', async () => {
+    mockLoadReferral.mockReset().mockResolvedValueOnce(invitedPick).mockResolvedValue({ ...invitedPick, status: 'joined' });
+    renderStage({ stageSide: 'buyer', viewerSide: 'buyer' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose a different conveyancer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, choose another firm' }));
+    expect(await screen.findByTestId('panel')).toHaveTextContent('panel:purchase');
+    expect(mockRemoveSolicitor).toHaveBeenCalledWith('tx_1', { buyer: null });
+  });
+
+  it('should just open the panel when the pick already ended elsewhere', async () => {
+    mockLoadReferral.mockReset().mockResolvedValueOnce(invitedPick).mockResolvedValue(null);
+    renderStage({ stageSide: 'seller', viewerSide: 'seller' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose a different conveyancer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, choose another firm' }));
+    expect(await screen.findByTestId('panel')).toHaveTextContent('panel:sale');
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadMyConveyancerReferral', () => {
+  it('should treat an invitation that ran out as no pick', async () => {
+    const real = await vi.importActual<typeof import('../../../../../services/conveyancerReferral.service')>('../../../../../services/conveyancerReferral.service');
+    const row = { referral_id: 'r1', firm_name: 'F', agency_name: 'A', fee_pence: 1, fee_vat_included: true, status: 'invited', expires_at: '2020-01-01T00:00:00Z' };
+    mockRpc.mockReset().mockResolvedValue({ data: [row], error: null });
+    expect(await real.loadMyConveyancerReferral('tx_1', 'seller')).toBeNull();
+    mockRpc.mockResolvedValue({ data: [{ ...row, expires_at: '2999-01-01T00:00:00Z' }], error: null });
+    expect((await real.loadMyConveyancerReferral('tx_1', 'seller'))?.firmName).toBe('F');
+  });
+});
+
 describe('referralFeeText', () => {
   it('should show pence only when there are any', async () => {
     const { referralFeeText } = await import('../../../../../services/conveyancerReferral.service');
