@@ -237,7 +237,8 @@ html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.ins
 
 html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.inset-0 > *):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80),
 html:has([data-app-shell]) :is([role='dialog'], [role='alertdialog'], .fixed.inset-0) :is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80),
-html:has([data-app-shell]) :is([role='menu'], [role='listbox'], [data-radix-popper-content-wrapper] *):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+html:has([data-app-shell]) :is([role='menu'], [role='listbox'], [data-radix-popper-content-wrapper] *):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80),
+html:has([data-app-shell]) .absolute:is(.z-40, .z-50):is([class*="bg-[var(--bg-card)]"], .bg-card, .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
   background: var(--gx-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
