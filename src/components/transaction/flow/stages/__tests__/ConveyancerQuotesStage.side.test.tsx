@@ -246,11 +246,16 @@ describe('ConveyancerQuotesStage agent pick that changed while open', () => {
 
   it('should take the firm off the chain when it joined after the page loaded', async () => {
     mockLoadReferral.mockReset().mockResolvedValueOnce(invitedPick).mockResolvedValue({ ...invitedPick, status: 'joined' });
-    renderStage({ stageSide: 'buyer', viewerSide: 'buyer' });
+    renderStage({
+      stageSide: 'buyer',
+      viewerSide: 'buyer',
+      joinedConveyancer: { firmName: 'Picked & Co' } as Props['joinedConveyancer'],
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Choose a different conveyancer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, choose another firm' }));
     expect(await screen.findByTestId('panel')).toHaveTextContent('panel:purchase');
     expect(mockRemoveSolicitor).toHaveBeenCalledWith('tx_1', { buyer: null });
+    expect(screen.queryByTestId('conveyancer-joined')).not.toBeInTheDocument();
   });
 
   it('should just open the panel when the pick already ended elsewhere', async () => {

@@ -11,7 +11,7 @@ interface ConveyancerReferralLineProps {
   transactionId: string;
   side: ReferralSide;
   line: Line;
-  onChoseOther: () => void;
+  onChoseOther: (firmWasOnDeal: boolean) => void;
 }
 
 export function ConveyancerReferralLine({ transactionId, side, line, onChoseOther }: ConveyancerReferralLineProps): ReactNode {
@@ -27,16 +27,17 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
     try {
       const fresh = slotCleared.current ? line : await loadMyConveyancerReferral(transactionId, side);
       if (!fresh || fresh.referralId !== line.referralId) {
-        onChoseOther();
+        onChoseOther(false);
         return;
       }
+      const wasJoined = slotCleared.current || fresh.status === 'joined';
       if (!slotCleared.current && fresh.status === 'joined') {
         await clearConveyancerSlot(transactionId, side);
         slotCleared.current = true;
         setFirmRemoved(true);
       }
       await declineConveyancerReferral(line.referralId);
-      onChoseOther();
+      onChoseOther(wasJoined);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
       setBusy(false);

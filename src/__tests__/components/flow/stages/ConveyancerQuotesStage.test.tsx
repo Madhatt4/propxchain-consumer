@@ -10,7 +10,8 @@ vi.mock('../../../../services/conveyancerQuote.service', () => ({
   },
 }));
 
-vi.mock('../../../../services/conveyancerReferral.service', () => ({
+vi.mock('../../../../services/conveyancerReferral.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../services/conveyancerReferral.service')>()),
   loadMyConveyancerReferral: vi.fn().mockResolvedValue(null),
 }));
 vi.mock('../../../../components/providers/ConveyancerPanel', () => ({

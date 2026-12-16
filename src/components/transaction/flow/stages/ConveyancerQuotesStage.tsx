@@ -224,8 +224,8 @@ export function ConveyancerQuotesStage({
           transactionId={transactionId}
           side={stageSide}
           line={referral}
-          onChoseOther={() => {
-            if (referral.status === 'joined') setFirmCleared(true);
+          onChoseOther={(firmWasOnDeal) => {
+            if (firmWasOnDeal) setFirmCleared(true);
             setReferral(null);
             setShowPanel(true);
           }}
