@@ -279,7 +279,7 @@ export function ConveyancerQuotesStage({
           onClick={() => setShowPanel(true)}
           className="self-start text-sm font-medium text-teal-600 dark:text-teal-400 hover:underline"
         >
-          Request more quotes
+          Ask more firms for estimates
         </button>
       )}
     </div>

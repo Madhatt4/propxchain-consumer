@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ConveyancerQuote } from './types';
 import { conveyancerQuoteService } from '../../services/conveyancerQuote.service';
 import { PexaFact } from './PexaFact';
+import { showCallLine, waitingText } from './quoteChaseStatus';
 
 interface QuoteComparisonViewProps {
   quotes: ConveyancerQuote[];
@@ -33,7 +34,7 @@ const STATUS_CONFIG: Record<QuoteStatus, StatusConfig> = {
     classes: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
   },
   expired: {
-    label: 'Expired',
+    label: 'No reply',
     classes: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
   },
 };
@@ -56,6 +57,9 @@ function QuoteCard({ quote, hasAccepted, onAccept, isAccepting }: QuoteCardProps
   const hasBreakdown = quote.legalFee != null || quote.disbursementsEstimate != null || quote.vat != null;
   const total =
     (quote.legalFee ?? 0) + (quote.disbursementsEstimate ?? 0) + (quote.vat ?? 0);
+  const now = new Date();
+  const waiting = waitingText(quote, now);
+  const callLine = showCallLine(quote, now);
 
   return (
     <div
@@ -86,6 +90,22 @@ function QuoteCard({ quote, hasAccepted, onAccept, isAccepting }: QuoteCardProps
           {cfg.label}
         </span>
       </div>
+
+      {waiting && (
+        <p className="text-sm text-[#6B7280] dark:text-[#94A3B8]">{waiting}</p>
+      )}
+      {callLine && (
+        <p className="text-sm text-[#1A1A1A] dark:text-[#F1F5F9]">
+          You can call {quote.conveyancerName} on{' '}
+          <a
+            href={`tel:${quote.conveyancerTelephone?.replace(/[^0-9+]/g, '')}`}
+            className="font-medium text-teal-600 dark:text-teal-400 hover:underline"
+          >
+            {quote.conveyancerTelephone}
+          </a>
+          , or ask more firms below.
+        </p>
+      )}
 
       {/* Fee breakdown */}
       {hasBreakdown && (
