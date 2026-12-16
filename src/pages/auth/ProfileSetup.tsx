@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { icpService } from '../../services/icp.service';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { logger } from '@/utils/logger';
 import { useToast } from '@/hooks/use-toast';
 import { useAuthStore } from '../../stores/authStore';
@@ -311,8 +311,7 @@ const ProfileSetup: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar title="Profile" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-[var(--bg-main)]" title="Profile" backTo="/dashboard" backLabel="Back to dashboard">
 
       {/* Main Content */}
       <main className="px-4 sm:px-6 lg:px-8 py-8">
@@ -569,7 +568,7 @@ const ProfileSetup: React.FC = () => {
         </form>
           </div>
         </main>
-    </div>
+    </UserPageFrame>
   );
 };
 

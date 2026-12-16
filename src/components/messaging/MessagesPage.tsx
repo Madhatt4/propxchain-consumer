@@ -28,7 +28,7 @@ import {
   RefreshCw,
   ArrowLeft,
 } from 'lucide-react';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { getStorePrincipalId, getStoreIsAuthenticated } from '../../stores/authStore';
 
 type Tab = 'inbox' | 'sent' | 'archived';
@@ -186,8 +186,7 @@ export const MessagesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppTopBar title="Messages" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen" title="Messages" backTo="/dashboard" backLabel="Back to dashboard">
 
       {/* Main Content */}
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
@@ -480,7 +479,7 @@ export const MessagesPage: React.FC = () => {
           mode={selectedThread ? 'reply' : 'new'}
         />
       </div>
-    </div>
+    </UserPageFrame>
   );
 };
 

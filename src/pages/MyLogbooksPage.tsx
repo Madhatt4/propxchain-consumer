@@ -10,7 +10,7 @@
  */
 import { useEffect, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { getMyLogbooks } from '../services/logbook.service';
 import {
   describeEntry,
@@ -110,8 +110,7 @@ export default function MyLogbooksPage(): JSX.Element {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <AppTopBar title="Property logbook" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-background" title="Property logbook" backTo="/dashboard" backLabel="Back to dashboard">
       <main className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           <div>
@@ -163,6 +162,6 @@ export default function MyLogbooksPage(): JSX.Element {
           )}
         </div>
       </main>
-    </div>
+    </UserPageFrame>
   );
 }

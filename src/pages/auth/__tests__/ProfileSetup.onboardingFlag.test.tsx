@@ -11,6 +11,7 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 vi.mock('@/components/navigation/AppTopBar', () => ({ default: () => null }));
+vi.mock('@/components/navigation/usePortalSections', () => ({ usePortalKinds: () => [] }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/utils/logger', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
 

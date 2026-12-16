@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import NextStepCard from '@/components/common/NextStepCard';
 import { PhaseChecklist } from '@/components/transaction/PhaseChecklist';
 import { icpService } from '../services/icp.service';
@@ -55,8 +55,7 @@ const AnalyticsPage: React.FC = () => {
   const targetDate = selectedTransaction ? formatTargetDate(selectedTransaction.completionDate) : null;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar title="Analytics" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-[var(--bg-main)]" title="Analytics" backTo="/dashboard" backLabel="Back to dashboard">
 
       {/* Main Content */}
       <main className="px-4 sm:px-6 lg:px-8 py-8">
@@ -204,7 +203,7 @@ const AnalyticsPage: React.FC = () => {
         )}
       </main>
 
-    </div>
+    </UserPageFrame>
   );
 };
 
