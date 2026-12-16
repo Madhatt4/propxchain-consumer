@@ -24,6 +24,9 @@ import type { PropertyListing } from '../../../../types/listing.types';
 import { getRightmoveData, getTitleNumber, syncListingFromChain } from '../../../../utils/rightmoveStorage';
 import { seedTransactionFactsFromListing, tenureLabel } from '../../../../services/transactionFacts.service';
 import { quoteTransactionTypeFor, sideOfQuoteType } from './conveyancerQuoteSide';
+import { ConveyancerReferralLine } from './ConveyancerReferralLine';
+import { loadMyConveyancerReferral } from '../../../../services/conveyancerReferral.service';
+import type { ConveyancerReferralLine as ReferralLine } from '../../../../services/conveyancerReferral.service';
 import type { QuoteSideBlock } from './conveyancerQuoteSide';
 import type { DealSide } from '../../../../lib/dealAccess';
 import type { DealConveyancer } from '../../../../lib/dealConveyancers';
@@ -80,6 +83,9 @@ export function ConveyancerQuotesStage({
   const [buyerIsCash, setBuyerIsCash] = useState(false);
   const [quotes, setQuotes] = useState<ConveyancerQuote[] | null>(null);
   const [showPanel, setShowPanel] = useState(false);
+  const ownSide = viewerSide === stageSide && !!transactionId;
+  const [referral, setReferral] = useState<ReferralLine | null | undefined>(ownSide ? undefined : null);
+  const [firmCleared, setFirmCleared] = useState(false);
   // The listing supplies tenure and title number for the quote request, and
   // seeds transaction_facts so the quote scope and the conveyancer brief see
   // property type and tenure without the party answering them again.
@@ -101,6 +107,17 @@ export function ConveyancerQuotesStage({
   useEffect(() => {
     void loadQuotes();
   }, [loadQuotes]);
+  useEffect(() => {
+    if (!ownSide) {
+      setReferral(null);
+      return;
+    }
+    let live = true;
+    loadMyConveyancerReferral(transactionId, stageSide)
+      .then((r) => { if (live) setReferral(r); })
+      .catch(() => { if (live) setReferral(null); });
+    return () => { live = false; };
+  }, [ownSide, transactionId, stageSide]);
   useEffect(() => {
     if (!transactionId) return;
     let live = true;
@@ -127,7 +144,7 @@ export function ConveyancerQuotesStage({
     return () => { live = false; };
   }, [readBuyerLender, lenderName, transactionId]);
 
-  if (quotes === null) {
+  if (quotes === null || referral === undefined) {
     return (
       <div className="flex items-center gap-2 py-6 text-sm text-gray-500 dark:text-slate-400">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -137,7 +154,8 @@ export function ConveyancerQuotesStage({
   }
 
   // A firm already on this side needs no panel: only an explicit ask opens it.
-  const needsPanel = showPanel || (quotes.length === 0 && !joinedConveyancer);
+  const joined = firmCleared ? null : joinedConveyancer;
+  const needsPanel = showPanel || (quotes.length === 0 && !joined && !referral);
 
   if (needsPanel && !side.ok) {
     return (
@@ -172,12 +190,24 @@ export function ConveyancerQuotesStage({
 
   const acceptedQuote = quotes.find((q) => q.status === 'accepted');
 
-  const joinedFirm = joinedConveyancer
-    ? joinedConveyancer.firmName ?? acceptedQuote?.conveyancerName ?? 'A firm on the PropXchain panel'
+  const joinedFirm = joined
+    ? joined.firmName ?? acceptedQuote?.conveyancerName ?? referral?.firmName ?? 'A firm on the PropXchain panel'
     : null;
 
   return (
     <div className="flex flex-col gap-4">
+      {referral && (
+        <ConveyancerReferralLine
+          transactionId={transactionId}
+          side={stageSide}
+          line={referral}
+          onChoseOther={() => {
+            if (referral.status === 'joined') setFirmCleared(true);
+            setReferral(null);
+            setShowPanel(true);
+          }}
+        />
+      )}
       {joinedFirm && (
         <div
           data-testid="conveyancer-joined"
@@ -218,7 +248,7 @@ export function ConveyancerQuotesStage({
 
       {quotes.length > 0 && <QuoteComparisonView quotes={quotes} onAccepted={() => { void loadQuotes(); }} />}
 
-      {!acceptedQuote && !joinedFirm && side.ok && (
+      {!acceptedQuote && !joinedFirm && !referral && side.ok && (
         <button
           type="button"
           onClick={() => setShowPanel(true)}
