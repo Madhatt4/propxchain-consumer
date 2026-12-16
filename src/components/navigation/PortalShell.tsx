@@ -3,7 +3,7 @@
 
 /**
  * The signed-in page frame: top bar, then a left side menu beside the
- * content. On screens under lg the side menu hides and the same sections
+ * content. On screens under md the side menu hides and the same sections
  * show as a tab strip above the content instead. Dashboard, builder and
  * agent portal all render through this so they look like one app.
  */
@@ -31,7 +31,7 @@ export default function PortalShell({ sections, portalName, topBar, children }: 
       <div className="flex min-h-0 flex-1 items-stretch">
         <AppSidebar sections={sections} ariaLabel={`${portalName} menu`} />
         <main className="main-content main-content--bare min-w-0 flex-1">
-          <div className="lg:hidden">
+          <div className="md:hidden">
             <SectionTabs sections={sections} ariaLabel={`${portalName} sections`} />
           </div>
           {children}

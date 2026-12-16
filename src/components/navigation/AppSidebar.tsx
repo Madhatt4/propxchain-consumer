@@ -40,7 +40,7 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
     <nav
       aria-label={ariaLabel}
       data-app-sidebar
-      className="sticky top-16 hidden min-h-[calc(100vh-4rem)] w-[220px] shrink-0 flex-col gap-1 self-start border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 lg:flex"
+      className="sticky top-16 hidden min-h-[calc(100vh-4rem)] w-[220px] shrink-0 flex-col gap-1 self-start border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex"
     >
       {sections.map((section) => (
         <NavLink
