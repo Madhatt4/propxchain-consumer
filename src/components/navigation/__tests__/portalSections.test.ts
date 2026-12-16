@@ -34,7 +34,13 @@ describe('portalKindsFor', () => {
 describe('sectionsFor', () => {
   it('should give a professional the common sections first, with their deals called Transactions', () => {
     expect(labels(sectionsFor(['agent'])).slice(0, COMMON_SECTIONS.length)).toEqual(labels(COMMON_SECTIONS));
-    expect(labels(sectionsFor(['conveyancer']))[0]).toBe('Transactions');
+    expect(labels(sectionsFor(['developer']))[0]).toBe('Transactions');
+  });
+
+  it('should put a conveyancer\'s Dashboard at the very top, above the common sections', () => {
+    const menu = sectionsFor(['conveyancer']);
+    expect(menu[0]).toEqual({ label: 'Dashboard', to: '/pro/conveyancer', end: true });
+    expect(labels(menu).slice(1, COMMON_SECTIONS.length + 1)).toEqual(labels(COMMON_SECTIONS));
   });
 
   it('should call a customer\'s deals My moves and keep the rest of the menu the same', () => {
@@ -52,10 +58,9 @@ describe('sectionsFor', () => {
     expect(labels(sectionsFor(['developer'])).slice(COMMON_SECTIONS.length)).toEqual(['Sites']);
   });
 
-  it('should add Dashboard, Matters, Quotes and Invites for a conveyancer, under the conveyancer workspace', () => {
-    const extras = sectionsFor(['conveyancer']).slice(COMMON_SECTIONS.length);
+  it('should add Matters, Quotes and Invites for a conveyancer, under the conveyancer workspace', () => {
+    const extras = sectionsFor(['conveyancer']).slice(COMMON_SECTIONS.length + 1);
     expect(extras.map((s) => [s.label, s.to])).toEqual([
-      ['Dashboard', '/pro/conveyancer'],
       ['Matters', '/pro/conveyancer/matters'],
       ['Quotes', '/pro/conveyancer/quotes'],
       ['Invites', '/pro/conveyancer/invites'],
@@ -63,9 +68,9 @@ describe('sectionsFor', () => {
   });
 
   it('should match Dashboard exactly so it stays unlit on the other conveyancer pages, and light Matters on a matter page', () => {
-    const extras = sectionsFor(['conveyancer']).slice(COMMON_SECTIONS.length);
+    const extras = sectionsFor(['conveyancer']);
     expect(extras.find((s) => s.label === 'Dashboard')?.end).toBe(true);
-    expect(extras.filter((s) => s.label !== 'Dashboard').every((s) => !s.end)).toBe(true);
+    expect(extras.slice(COMMON_SECTIONS.length + 1).every((s) => !s.end)).toBe(true);
   });
 
   it('should link each extra to its existing page', () => {
