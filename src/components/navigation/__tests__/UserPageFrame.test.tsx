@@ -40,7 +40,7 @@ describe('<UserPageFrame>', () => {
     kinds.value = ['conveyancer'];
     renderFrame();
     const menu = screen.getByRole('navigation', { name: 'Conveyancer portal menu' });
-    expect(Array.from(menu.querySelectorAll('a')).map((a) => a.textContent).slice(0, 5)).toEqual(['Dashboard', 'Matters', 'Clients', 'Quotes', 'Invites']);
+    expect(Array.from(menu.querySelectorAll('a')).map((a) => a.textContent).slice(0, 6)).toEqual(['Dashboard', 'Matters', 'Clients', 'Diary', 'Quotes', 'Invites']);
     expect(menu).not.toHaveTextContent(/Transactions|Analytics|Wallet|Property logbook|AI agents|Messages/);
     expect(screen.getByTestId('topbar')).toHaveAttribute('data-back', '/pro/conveyancer');
     expect(screen.getByText('page body')).toBeInTheDocument();
