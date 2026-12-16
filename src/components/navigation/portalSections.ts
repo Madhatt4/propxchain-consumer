@@ -68,6 +68,7 @@ export function portalKindsFor(
 export const CONVEYANCER_SECTIONS: readonly SectionTab[] = [
   { label: 'Dashboard', to: CONVEYANCER_WORKSPACE_PATH, end: true },
   { label: 'Matters', to: `${CONVEYANCER_WORKSPACE_PATH}/matters` },
+  { label: 'Clients', to: `${CONVEYANCER_WORKSPACE_PATH}/clients` },
   { label: 'Quotes', to: `${CONVEYANCER_WORKSPACE_PATH}/quotes` },
   { label: 'Invites', to: `${CONVEYANCER_WORKSPACE_PATH}/invites` },
   { label: 'Team', to: `${CONVEYANCER_WORKSPACE_PATH}/team` },
