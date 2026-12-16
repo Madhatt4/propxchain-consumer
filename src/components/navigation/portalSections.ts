@@ -70,6 +70,7 @@ export const CONVEYANCER_SECTIONS: readonly SectionTab[] = [
   { label: 'Matters', to: `${CONVEYANCER_WORKSPACE_PATH}/matters` },
   { label: 'Quotes', to: `${CONVEYANCER_WORKSPACE_PATH}/quotes` },
   { label: 'Invites', to: `${CONVEYANCER_WORKSPACE_PATH}/invites` },
+  { label: 'Team', to: `${CONVEYANCER_WORKSPACE_PATH}/team` },
 ];
 
 export function sectionsFor(kinds: readonly PortalKind[]): SectionTab[] {

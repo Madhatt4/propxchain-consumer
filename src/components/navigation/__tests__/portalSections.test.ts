@@ -40,7 +40,7 @@ describe('sectionsFor', () => {
   it('should give a conveyancer only the conveyancer menu, Dashboard first, with none of the user items', () => {
     const menu = sectionsFor(['conveyancer']);
     expect(menu[0]).toEqual({ label: 'Dashboard', to: '/pro/conveyancer', end: true });
-    expect(labels(menu)).toEqual(['Dashboard', 'Matters', 'Quotes', 'Invites']);
+    expect(labels(menu)).toEqual(['Dashboard', 'Matters', 'Quotes', 'Invites', 'Team']);
   });
 
   it('should call a customer\'s deals My moves and keep the rest of the menu the same', () => {
@@ -58,12 +58,13 @@ describe('sectionsFor', () => {
     expect(labels(sectionsFor(['developer'])).slice(COMMON_SECTIONS.length)).toEqual(['Sites']);
   });
 
-  it('should add Matters, Quotes and Invites for a conveyancer, under the conveyancer workspace', () => {
+  it('should add Matters, Quotes, Invites and Team for a conveyancer, under the conveyancer workspace', () => {
     const extras = sectionsFor(['conveyancer']).slice(1);
     expect(extras.map((s) => [s.label, s.to])).toEqual([
       ['Matters', '/pro/conveyancer/matters'],
       ['Quotes', '/pro/conveyancer/quotes'],
       ['Invites', '/pro/conveyancer/invites'],
+      ['Team', '/pro/conveyancer/team'],
     ]);
   });
 
