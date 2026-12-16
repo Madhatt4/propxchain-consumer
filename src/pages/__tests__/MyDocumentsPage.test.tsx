@@ -8,6 +8,7 @@ vi.mock('@/utils/logger', () => ({
 
 // Sidebar pulls in stores/router; stub it to keep this test focused on the page.
 vi.mock('@/components/navigation/AppTopBar', () => ({ default: () => <nav /> }));
+vi.mock('@/components/navigation/usePortalSections', () => ({ usePortalKinds: () => [] }));
 
 const listMyDocuments = vi.fn();
 vi.mock('../../services/vaultDocument.service', () => ({

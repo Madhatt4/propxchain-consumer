@@ -10,7 +10,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Wallet } from 'lucide-react';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { WalletDocumentUpload } from '../components/wallet/WalletDocumentUpload';
 import { WalletMigrationBanner } from '../components/wallet/WalletMigrationBanner';
 import { vaultDocumentService } from '../services/vaultDocument.service';
@@ -72,8 +72,7 @@ export default function MyDocumentsPage(): JSX.Element {
     }));
 
   return (
-    <div className="min-h-screen bg-background">
-      <AppTopBar title="PropXchain Wallet" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-background" title="PropXchain Wallet" backTo="/dashboard" backLabel="Back to dashboard">
       <main className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           <div>
@@ -115,6 +114,6 @@ export default function MyDocumentsPage(): JSX.Element {
           )}
         </div>
       </main>
-    </div>
+    </UserPageFrame>
   );
 }

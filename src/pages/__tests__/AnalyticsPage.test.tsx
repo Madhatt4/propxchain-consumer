@@ -23,6 +23,7 @@ vi.mock('../../stores/authStore', () => ({
 
 
 vi.mock('@/components/navigation/AppTopBar', () => ({ default: () => null }));
+vi.mock('@/components/navigation/usePortalSections', () => ({ usePortalKinds: () => [] }));
 
 vi.mock('@/components/common/NextStepCard', () => ({
   default: ({ txId }: { txId: string }) => <div data-testid="next-step">next step for {txId}</div>,

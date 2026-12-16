@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -158,8 +158,7 @@ const BotAgentSettings: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar title="AI Agents" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-[var(--bg-main)]" title="AI Agents" backTo="/dashboard" backLabel="Back to dashboard">
       <main className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           <div>
@@ -389,7 +388,7 @@ const BotAgentSettings: React.FC = () => {
         </div>
       </main>
       <Toaster />
-    </div>
+    </UserPageFrame>
   );
 };
 

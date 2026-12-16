@@ -32,15 +32,7 @@ const EXTRA_SECTIONS: Record<PortalKind, readonly SectionTab[]> = {
     { label: 'Pipeline', to: '/pro/estate-agent/pipeline' },
   ],
   developer: [{ label: 'Sites', to: '/pro/builder' }],
-  conveyancer: [
-    { label: 'Matters', to: `${CONVEYANCER_WORKSPACE_PATH}/matters` },
-    { label: 'Quotes', to: `${CONVEYANCER_WORKSPACE_PATH}/quotes` },
-    { label: 'Invites', to: `${CONVEYANCER_WORKSPACE_PATH}/invites` },
-  ],
-};
-
-const HOME_SECTIONS: Partial<Record<PortalKind, SectionTab>> = {
-  conveyancer: { label: 'Dashboard', to: CONVEYANCER_WORKSPACE_PATH, end: true },
+  conveyancer: [],
 };
 
 const KIND_ORDER: readonly PortalKind[] = ['agent', 'developer', 'conveyancer'];
@@ -73,12 +65,19 @@ export function portalKindsFor(
   return KIND_ORDER.filter((kind) => kinds.has(kind));
 }
 
+export const CONVEYANCER_SECTIONS: readonly SectionTab[] = [
+  { label: 'Dashboard', to: CONVEYANCER_WORKSPACE_PATH, end: true },
+  { label: 'Matters', to: `${CONVEYANCER_WORKSPACE_PATH}/matters` },
+  { label: 'Quotes', to: `${CONVEYANCER_WORKSPACE_PATH}/quotes` },
+  { label: 'Invites', to: `${CONVEYANCER_WORKSPACE_PATH}/invites` },
+];
+
 export function sectionsFor(kinds: readonly PortalKind[]): SectionTab[] {
+  if (kinds.includes('conveyancer')) return [...CONVEYANCER_SECTIONS];
   const [, ...otherCommonSections] = COMMON_SECTIONS;
   const isCustomer = kinds.length === 0;
   const ordered = KIND_ORDER.filter((k) => kinds.includes(k));
   return [
-    ...ordered.flatMap((k) => HOME_SECTIONS[k] ?? []),
     dealsSection(isCustomer ? CUSTOMER_DEALS_LABEL : PROFESSIONAL_DEALS_LABEL),
     ...otherCommonSections,
     ...ordered.flatMap((k) => EXTRA_SECTIONS[k]),

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -45,8 +45,7 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar title="Settings" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen bg-[var(--bg-main)]" title="Settings" backTo="/dashboard" backLabel="Back to dashboard">
 
       {/* Main Content */}
       <main className="px-4 sm:px-6 lg:px-8 py-8">
@@ -176,7 +175,7 @@ const SettingsPage: React.FC = () => {
         </main>
 
       <Toaster />
-    </div>
+    </UserPageFrame>
   );
 };
 

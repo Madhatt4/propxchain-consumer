@@ -15,7 +15,7 @@
  */
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 
 interface SupportShellProps {
   title: string;
@@ -39,9 +39,8 @@ export default function SupportShell({ title, backTo, backLabel = 'Back', childr
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <AppTopBar title={title} backTo={backTo} onBack={backTo ? undefined : goBack} backLabel={backLabel} />
+    <UserPageFrame className="min-h-screen bg-gray-50 dark:bg-gray-900" title={title} backTo={backTo} onBack={backTo ? undefined : goBack} backLabel={backLabel}>
       <main className="px-4 py-8 sm:px-6 lg:px-8">{children}</main>
-    </div>
+    </UserPageFrame>
   );
 }

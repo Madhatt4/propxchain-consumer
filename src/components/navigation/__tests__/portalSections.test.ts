@@ -37,10 +37,10 @@ describe('sectionsFor', () => {
     expect(labels(sectionsFor(['developer']))[0]).toBe('Transactions');
   });
 
-  it('should put a conveyancer\'s Dashboard at the very top, above the common sections', () => {
+  it('should give a conveyancer only the conveyancer menu, Dashboard first, with none of the user items', () => {
     const menu = sectionsFor(['conveyancer']);
     expect(menu[0]).toEqual({ label: 'Dashboard', to: '/pro/conveyancer', end: true });
-    expect(labels(menu).slice(1, COMMON_SECTIONS.length + 1)).toEqual(labels(COMMON_SECTIONS));
+    expect(labels(menu)).toEqual(['Dashboard', 'Matters', 'Quotes', 'Invites']);
   });
 
   it('should call a customer\'s deals My moves and keep the rest of the menu the same', () => {
@@ -59,7 +59,7 @@ describe('sectionsFor', () => {
   });
 
   it('should add Matters, Quotes and Invites for a conveyancer, under the conveyancer workspace', () => {
-    const extras = sectionsFor(['conveyancer']).slice(COMMON_SECTIONS.length + 1);
+    const extras = sectionsFor(['conveyancer']).slice(1);
     expect(extras.map((s) => [s.label, s.to])).toEqual([
       ['Matters', '/pro/conveyancer/matters'],
       ['Quotes', '/pro/conveyancer/quotes'],
@@ -70,11 +70,11 @@ describe('sectionsFor', () => {
   it('should match Dashboard exactly so it stays unlit on the other conveyancer pages, and light Matters on a matter page', () => {
     const extras = sectionsFor(['conveyancer']);
     expect(extras.find((s) => s.label === 'Dashboard')?.end).toBe(true);
-    expect(extras.slice(COMMON_SECTIONS.length + 1).every((s) => !s.end)).toBe(true);
+    expect(extras.slice(1).every((s) => !s.end)).toBe(true);
   });
 
   it('should link each extra to its existing page', () => {
-    const byLabel = Object.fromEntries(sectionsFor(['agent', 'developer', 'conveyancer']).map((s) => [s.label, s.to]));
+    const byLabel = Object.fromEntries(sectionsFor(['agent', 'developer']).map((s) => [s.label, s.to]));
     expect(byLabel).toMatchObject({
       Listings: '/pro/estate-agent/listings',
       Pipeline: '/pro/estate-agent/pipeline',
