@@ -57,16 +57,12 @@ export function referralLineText(line: ConveyancerReferralLine): string {
   return `${line.agencyName} chose ${line.firmName} as your conveyancer. ${line.firmName} pays ${line.agencyName} a referral fee of ${referralFeeText(line.feePence, line.feeVatIncluded)} for introducing you.`;
 }
 
-export async function chooseDifferentConveyancer(
-  transactionId: string,
-  side: ReferralSide,
-  line: ConveyancerReferralLine,
-): Promise<void> {
-  if (line.status === 'joined') {
-    const removed = await icpService.removeSolicitor(transactionId, side === 'buyer' ? { buyer: null } : { seller: null });
-    if ('err' in removed) throw new Error(removed.err);
-  }
-  const { data, error } = await supabase.rpc('decline_conveyancer_referral', { p_referral_id: line.referralId });
+export async function clearConveyancerSlot(transactionId: string, side: ReferralSide): Promise<void> {
+  const removed = await icpService.removeSolicitor(transactionId, side === 'buyer' ? { buyer: null } : { seller: null });
+  if ('err' in removed) throw new Error(removed.err);
+}
+
+export async function declineConveyancerReferral(referralId: string): Promise<void> {
+  const { error } = await supabase.rpc('decline_conveyancer_referral', { p_referral_id: referralId });
   if (error) throw new Error(error.message);
-  if (data !== true) throw new Error('This pick has already ended.');
 }

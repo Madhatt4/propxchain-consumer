@@ -85,6 +85,8 @@ export function ConveyancerQuotesStage({
   const [showPanel, setShowPanel] = useState(false);
   const ownSide = viewerSide === stageSide && !!transactionId;
   const [referral, setReferral] = useState<ReferralLine | null | undefined>(ownSide ? undefined : null);
+  const [referralFailed, setReferralFailed] = useState(false);
+  const [referralAttempt, setReferralAttempt] = useState(0);
   const [firmCleared, setFirmCleared] = useState(false);
   // The listing supplies tenure and title number for the quote request, and
   // seeds transaction_facts so the quote scope and the conveyancer brief see
@@ -108,16 +110,22 @@ export function ConveyancerQuotesStage({
     void loadQuotes();
   }, [loadQuotes]);
   useEffect(() => {
+    setFirmCleared(false);
+    setShowPanel(false);
+  }, [transactionId, stageSide, viewerSide]);
+  useEffect(() => {
+    setReferralFailed(false);
     if (!ownSide) {
       setReferral(null);
       return;
     }
+    setReferral(undefined);
     let live = true;
     loadMyConveyancerReferral(transactionId, stageSide)
       .then((r) => { if (live) setReferral(r); })
-      .catch(() => { if (live) setReferral(null); });
+      .catch(() => { if (live) setReferralFailed(true); });
     return () => { live = false; };
-  }, [ownSide, transactionId, stageSide]);
+  }, [ownSide, transactionId, stageSide, referralAttempt]);
   useEffect(() => {
     if (!transactionId) return;
     let live = true;
@@ -143,6 +151,21 @@ export function ConveyancerQuotesStage({
       .catch(() => undefined); // no pack yet is not an error for the quotes stage
     return () => { live = false; };
   }, [readBuyerLender, lenderName, transactionId]);
+
+  if (referralFailed) {
+    return (
+      <div role="alert" className="flex flex-col gap-2 py-4 text-sm text-gray-600 dark:text-slate-300">
+        <p>We couldn&rsquo;t check whether your estate agent has picked a conveyancer for you.</p>
+        <button
+          type="button"
+          onClick={() => setReferralAttempt((n) => n + 1)}
+          className="self-start text-sm font-medium text-teal-600 dark:text-teal-400 hover:underline"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (quotes === null || referral === undefined) {
     return (
@@ -188,7 +211,7 @@ export function ConveyancerQuotesStage({
     );
   }
 
-  const acceptedQuote = quotes.find((q) => q.status === 'accepted');
+  const acceptedQuote = firmCleared ? undefined : quotes.find((q) => q.status === 'accepted');
 
   const joinedFirm = joined
     ? joined.firmName ?? acceptedQuote?.conveyancerName ?? referral?.firmName ?? 'A firm on the PropXchain panel'

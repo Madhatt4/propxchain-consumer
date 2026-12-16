@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
-import { chooseDifferentConveyancer, referralLineText } from '../../../../services/conveyancerReferral.service';
+import { clearConveyancerSlot, declineConveyancerReferral, referralLineText } from '../../../../services/conveyancerReferral.service';
 import type { ConveyancerReferralLine as Line, ReferralSide } from '../../../../services/conveyancerReferral.service';
 
 interface ConveyancerReferralLineProps {
@@ -18,12 +18,19 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const slotCleared = useRef(line.status !== 'joined');
+  const [firmRemoved, setFirmRemoved] = useState(false);
 
   const choose = async (): Promise<void> => {
     setBusy(true);
     setError(null);
     try {
-      await chooseDifferentConveyancer(transactionId, side, line);
+      if (!slotCleared.current) {
+        await clearConveyancerSlot(transactionId, side);
+        slotCleared.current = true;
+        setFirmRemoved(true);
+      }
+      await declineConveyancerReferral(line.referralId);
       onChoseOther();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
@@ -67,19 +74,23 @@ export function ConveyancerReferralLine({ transactionId, side, line, onChoseOthe
               onClick={() => { void choose(); }}
               className="rounded-md bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
             >
-              {busy ? 'Working…' : 'Yes, choose another firm'}
+              {busy ? 'Working…' : firmRemoved ? 'Try again' : 'Yes, choose another firm'}
             </button>
-            <button
+            {!firmRemoved && <button
               type="button"
               disabled={busy}
               onClick={() => setConfirming(false)}
               className="text-xs font-medium text-gray-600 dark:text-slate-300 hover:underline"
             >
               Keep {line.firmName}
-            </button>
+            </button>}
           </div>
         )}
-        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {error && (
+          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+            {firmRemoved ? `${line.firmName} is off this transaction, but we couldn't finish: ${error}` : error}
+          </p>
+        )}
       </div>
     </div>
   );

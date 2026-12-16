@@ -204,6 +204,38 @@ describe('ConveyancerQuotesStage agent pick', () => {
   });
 });
 
+describe('ConveyancerQuotesStage agent pick failures', () => {
+  beforeEach(() => {
+    panelProps.mockClear();
+    mockGetQuotes.mockReset().mockResolvedValue([]);
+    mockLoadReferral.mockReset().mockResolvedValue({ ...invitedPick, status: 'joined' });
+    mockRemoveSolicitor.mockReset().mockResolvedValue({ ok: null });
+    mockRpc.mockReset();
+  });
+
+  it('should retry only the unfinished step when turning the pick down fails after the firm was removed', async () => {
+    mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'Network down' } }).mockResolvedValue({ data: true, error: null });
+    renderStage({ stageSide: 'seller', viewerSide: 'seller' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose a different conveyancer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, choose another firm' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Picked & Co is off this transaction, but we couldn\'t finish: Network down');
+    expect(screen.queryByRole('button', { name: 'Keep Picked & Co' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId('panel')).toHaveTextContent('panel:sale');
+    expect(mockRemoveSolicitor).toHaveBeenCalledTimes(1);
+    expect(mockRpc).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not open the estimate panel when the agent pick could not be checked', async () => {
+    mockLoadReferral.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(null);
+    renderStage({ stageSide: 'seller', viewerSide: 'seller' });
+    expect(await screen.findByRole('alert')).toHaveTextContent("couldn’t check whether your estate agent has picked a conveyancer");
+    expect(panelProps).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId('panel')).toHaveTextContent('panel:sale');
+  });
+});
+
 describe('referralFeeText', () => {
   it('should show pence only when there are any', async () => {
     const { referralFeeText } = await import('../../../../../services/conveyancerReferral.service');
