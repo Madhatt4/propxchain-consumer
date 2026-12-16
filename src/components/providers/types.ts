@@ -89,6 +89,9 @@ export interface ConveyancerQuote {
   quotedAt?: string;
   acceptedAt?: string;
   createdAt: string;
+  remindersSent?: number;
+  expiredAt?: string;
+  conveyancerTelephone?: string;
 }
 
 export interface RequestQuotesPayload {

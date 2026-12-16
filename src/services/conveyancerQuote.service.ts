@@ -13,7 +13,7 @@ interface ConveyancerQuoteRow {
   id: string;
   transaction_id: string;
   conveyancer_id: string;
-  conveyancer_panel?: { practice_name?: string; pexa_enabled?: boolean | null } | null;
+  conveyancer_panel?: { practice_name?: string; pexa_enabled?: boolean | null; telephone?: string | null } | null;
   status: ConveyancerQuote['status'];
   property_address: string;
   title_number?: string | null;
@@ -27,6 +27,8 @@ interface ConveyancerQuoteRow {
   quoted_at?: string | null;
   accepted_at?: string | null;
   created_at: string;
+  reminders_sent?: number | null;
+  expired_at?: string | null;
 }
 
 // Named, never `*`: signed-in users have no read grant on quote_token (the
@@ -36,7 +38,7 @@ interface ConveyancerQuoteRow {
 export const QUOTE_COLUMNS =
   'id, transaction_id, conveyancer_id, status, property_address, title_number, tenure, ' +
   'transaction_type, legal_fee, disbursements_estimate, vat, estimated_weeks, conditions, ' +
-  'quoted_at, accepted_at, created_at';
+  'quoted_at, accepted_at, created_at, reminders_sent, expired_at';
 
 function mapQuoteRow(row: ConveyancerQuoteRow): ConveyancerQuote {
   return {
@@ -58,6 +60,9 @@ function mapQuoteRow(row: ConveyancerQuoteRow): ConveyancerQuote {
     quotedAt: row.quoted_at ?? undefined,
     acceptedAt: row.accepted_at ?? undefined,
     createdAt: row.created_at,
+    remindersSent: row.reminders_sent ?? 0,
+    expiredAt: row.expired_at ?? undefined,
+    conveyancerTelephone: row.conveyancer_panel?.telephone?.trim() || undefined,
   };
 }
 
@@ -179,7 +184,7 @@ async function getQuotesForTransaction(transactionId: string): Promise<Conveyanc
   const { data, error } = await supabase
     .from('conveyancer_quotes')
     // pexa_enabled needs migration 20261106120000 applied first, or this embed errors.
-    .select(`${QUOTE_COLUMNS}, conveyancer_panel!inner(practice_name, pexa_enabled)`)
+    .select(`${QUOTE_COLUMNS}, conveyancer_panel!inner(practice_name, pexa_enabled, telephone)`)
     .eq('transaction_id', transactionId)
     .order('created_at', { ascending: true });
 

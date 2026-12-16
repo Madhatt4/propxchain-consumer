@@ -280,12 +280,12 @@ describe('getQuotesForTransaction integration', () => {
     await vi.waitFor(() => expect(mockRecordQuoteReceived).toHaveBeenCalledTimes(2));
   });
 
-  it('should read only the PEXA flag beyond the firm name and map it onto each estimate', async () => {
+  it('should read only the PEXA flag and phone number beyond the firm name and map them onto each estimate', async () => {
     const select = vi.fn().mockReturnValue({
       eq: vi.fn().mockReturnValue({
         order: vi.fn().mockResolvedValue({
           data: [
-            makeRow({ id: 'q-1', status: 'requested', conveyancer_panel: { practice_name: 'A LLP', pexa_enabled: true } }),
+            makeRow({ id: 'q-1', status: 'requested', conveyancer_panel: { practice_name: 'A LLP', pexa_enabled: true, telephone: ' 01234 567890 ' }, reminders_sent: 1 }),
             makeRow({ id: 'q-2', status: 'requested', conveyancer_panel: { practice_name: 'B LLP', pexa_enabled: false } }),
           ],
           error: null,
@@ -297,11 +297,13 @@ describe('getQuotesForTransaction integration', () => {
     const quotes = await conveyancerQuoteService.getQuotesForTransaction('tx-1');
 
     const selected = select.mock.calls[0][0] as string;
-    expect(selected.endsWith(', conveyancer_panel!inner(practice_name, pexa_enabled)')).toBe(true);
+    expect(selected.endsWith(', conveyancer_panel!inner(practice_name, pexa_enabled, telephone)')).toBe(true);
     // Never `*`: signed-in users have no grant on quote_token, so `*` is refused.
     expect(selected).not.toContain('*');
     expect(selected).not.toContain('quote_token');
     expect(quotes.map((q) => q.isConveyancerPexaEnabled)).toEqual([true, false]);
+    expect(quotes.map((q) => q.conveyancerTelephone)).toEqual(['01234 567890', undefined]);
+    expect(quotes.map((q) => q.remindersSent)).toEqual([1, 0]);
   });
 });
 

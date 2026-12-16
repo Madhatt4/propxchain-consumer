@@ -72,7 +72,7 @@ describe('ConveyancerQuotesStage', () => {
     await waitFor(() => {
       expect(screen.getByTestId('quote-comparison')).toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: /request more quotes/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ask more firms for estimates/i })).toBeInTheDocument();
   });
 
   it('should show the instructed banner when a quote is accepted', async () => {
@@ -87,7 +87,7 @@ describe('ConveyancerQuotesStage', () => {
       expect(screen.getByText(/Smith Conveyancing instructed/i)).toBeInTheDocument();
     });
     expect(screen.getByText(/activation link/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /request more quotes/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ask more firms for estimates/i })).not.toBeInTheDocument();
   });
 
   describe('once the firm for the side has joined', () => {
