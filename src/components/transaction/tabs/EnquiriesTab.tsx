@@ -18,14 +18,16 @@ import { STATUS_CLASS, categoryLabel, statusLabel, statusTone } from './enquirie
 
 type View = { kind: 'loading' } | { kind: 'not_party' } | { kind: 'error'; message: string } | { kind: 'ready'; party: MyParty; rows: Enquiry[] };
 
-export function EnquiriesTab({ transactionId }: TransactionTabProps): JSX.Element {
+const READ_ONLY_VIEWER: MyParty = { role: 'conveyancer', side: null };
+
+export function EnquiriesTab({ transactionId, readOnly = false }: TransactionTabProps): JSX.Element {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [selected, setSelected] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
 
   const load = useCallback(async (isLive: () => boolean) => {
     try {
-      const party = await myPartyOn(transactionId);
+      const party = (await myPartyOn(transactionId)) ?? (readOnly ? READ_ONLY_VIEWER : null);
       if (!isLive()) return;
       if (!party) { setView({ kind: 'not_party' }); return; }
       const rows = await listEnquiries(transactionId);
@@ -33,7 +35,7 @@ export function EnquiriesTab({ transactionId }: TransactionTabProps): JSX.Elemen
     } catch (e) {
       if (isLive()) setView({ kind: 'error', message: e instanceof Error ? e.message : 'Could not load enquiries' });
     }
-  }, [transactionId]);
+  }, [transactionId, readOnly]);
   useEffect(() => {
     let live = true;
     void load(() => live);

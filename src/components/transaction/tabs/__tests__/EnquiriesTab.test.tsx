@@ -62,4 +62,13 @@ describe('EnquiriesTab', () => {
     render(<EnquiriesTab {...props} />);
     await waitFor(() => expect(screen.getByText(/not a party/i)).toBeInTheDocument());
   });
+
+  it('a firm colleague reading without a party role sees the list but no controls', async () => {
+    mockList.mockResolvedValue([ROW]);
+    mockParty.mockResolvedValue(null);
+    render(<EnquiriesTab {...props} readOnly />);
+    await waitFor(() => expect(screen.getByText('Confirm the title number.')).toBeInTheDocument());
+    expect(screen.queryByTestId('composer')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Upload a PDF/ })).toBeNull();
+  });
 });

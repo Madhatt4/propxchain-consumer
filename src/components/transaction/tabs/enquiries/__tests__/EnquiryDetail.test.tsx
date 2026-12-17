@@ -58,6 +58,13 @@ describe('EnquiryDetail for a client', () => {
     mocks.explainEnquiry.mockResolvedValue({ plain_english: 'Fresh line.', model: 'm' });
   });
 
+  it('a read-only firm colleague gets no check, note or answer controls', async () => {
+    renderFor({ role: 'conveyancer', side: null });
+    await waitFor(() => expect(screen.getByText('Was consent obtained?')).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /Run check/ })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
   it('shows the cached plain-English line under the question and the "tell your conveyancer" box', async () => {
     mocks.getEnquiryExplanation.mockResolvedValue({ enquiry_id: 'e1', plain_english: 'Your buyer wants to know if the loft had consent.', model: 'm', created_at: 'x' });
     renderFor({ role: 'seller', side: 'seller' } as MyParty);
