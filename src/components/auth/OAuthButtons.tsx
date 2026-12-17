@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2025 PropXchain Ltd
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { supabaseAuthService } from '../../services/supabase.auth.service';
-import {
-  clearOAuthSignUpIntent,
-  rememberOAuthSignUpIntent,
-} from '../../utils/oauthSignUpIntent';
-import { goToAuthCallback } from '../../utils/authCallbackNavigation';
-import { isGoogleProviderNotAllowed, readGoogleSignInClientId } from '../../lib/googleIdentitySignIn';
+import { readGoogleSignInClientId } from '../../lib/googleIdentitySignIn';
 import { useGoogleIdentityButton } from './useGoogleIdentityButton';
-
-type Provider = 'google' | 'azure';
+import { useOAuthSignIn, type OAuthProvider } from './useOAuthSignIn';
 
 interface OAuthButtonsProps {
   disabled?: boolean;
@@ -42,48 +35,16 @@ const MicrosoftMark: React.FC = () => (
   </svg>
 );
 
-const PROVIDERS: { id: Provider; label: string; Mark: React.FC }[] = [
+const PROVIDERS: { id: OAuthProvider; label: string; Mark: React.FC }[] = [
   { id: 'google', label: 'Continue with Google', Mark: GoogleMark },
   { id: 'azure', label: 'Continue with Microsoft', Mark: MicrosoftMark },
 ];
 
-const GOOGLE_SIGN_IN_FAILED_MESSAGE = 'We could not sign you in with Google. Please try again.';
+const PROVIDER_BUTTON_CLASS =
+  'flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60';
 
 const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in' }) => {
-  const [pending, setPending] = useState<Provider | null>(null);
-  const [googleError, setGoogleError] = useState<string | null>(null);
-
-  const start = async (provider: Provider): Promise<void> => {
-    setPending(provider);
-    if (intent === 'sign-up') rememberOAuthSignUpIntent();
-    const { error } = await supabaseAuthService.signInWithOAuth(provider);
-    // On success the browser redirects away; if it returns, the redirect
-    // failed, so clear the spinner — and the intent with it, or it would
-    // still be sitting there on an unrelated sign-in later in this tab.
-    if (error) {
-      clearOAuthSignUpIntent();
-      setPending(null);
-    }
-  };
-
-  const signInWithGoogleCredential = async (credential: string, rawNonce: string): Promise<void> => {
-    setGoogleError(null);
-    setPending('google');
-    if (intent === 'sign-up') rememberOAuthSignUpIntent();
-    const { error } = await supabaseAuthService.signInWithGoogleIdToken(credential, rawNonce);
-    if (!error) {
-      goToAuthCallback();
-      return;
-    }
-    if (isGoogleProviderNotAllowed(error)) {
-      await start('google');
-      return;
-    }
-    clearOAuthSignUpIntent();
-    setPending(null);
-    setGoogleError(GOOGLE_SIGN_IN_FAILED_MESSAGE);
-  };
-
+  const { pending, googleError, startRedirect, signInWithGoogleCredential } = useOAuthSignIn(intent);
   const google = useGoogleIdentityButton({
     clientId: readGoogleSignInClientId(),
     intent,
@@ -92,6 +53,7 @@ const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in
     },
   });
   const isLocked = disabled || pending !== null;
+  const visibleProviders = PROVIDERS.filter(({ id }) => id !== 'google' || google.status !== 'ready');
 
   return (
     <div className="space-y-3">
@@ -108,14 +70,8 @@ const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in
           {googleError}
         </p>
       )}
-      {PROVIDERS.filter(({ id }) => id !== 'google' || google.status !== 'ready').map(({ id, label, Mark }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => start(id)}
-          disabled={isLocked}
-          className="flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60"
-        >
+      {visibleProviders.map(({ id, label, Mark }) => (
+        <button key={id} type="button" onClick={() => startRedirect(id)} disabled={isLocked} className={PROVIDER_BUTTON_CLASS}>
           {pending === id ? <Loader2 className="h-5 w-5 animate-spin text-[#5F8A68]" /> : <Mark />}
           <span>{label}</span>
         </button>

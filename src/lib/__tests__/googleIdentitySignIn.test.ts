@@ -80,6 +80,14 @@ describe('isGoogleProviderNotAllowed', () => {
     expect(isGoogleProviderNotAllowed({ message: 'Provider (issuer "https://accounts.google.com") is not enabled' })).toBe(true);
   });
 
+  it('should recognise the provider_disabled error code before reading the message', () => {
+    expect(isGoogleProviderNotAllowed({ code: 'provider_disabled', message: 'Something else' })).toBe(true);
+  });
+
+  it('should not treat a sign-ups-disabled refusal as a provider refusal', () => {
+    expect(isGoogleProviderNotAllowed({ code: 'signup_disabled', message: 'Signups not allowed for this instance' })).toBe(false);
+  });
+
   it('should not treat other failures or a null error as provider refusals', () => {
     expect(isGoogleProviderNotAllowed({ message: 'Nonces mismatch' })).toBe(false);
     expect(isGoogleProviderNotAllowed(null)).toBe(false);

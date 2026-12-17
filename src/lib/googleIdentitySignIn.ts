@@ -9,7 +9,7 @@ export const GOOGLE_BUTTON_MAX_WIDTH_PX = 400;
 const NONCE_BYTES = 32;
 
 export interface GoogleCredentialResponse {
-  credential: string;
+  credential?: string;
 }
 
 export interface GoogleIdConfig {
@@ -98,8 +98,16 @@ export async function loadGoogleIdentity(
   return accountsId;
 }
 
-const PROVIDER_NOT_ALLOWED = /audience|not enabled|not allowed|unsupported provider/i;
+const PROVIDER_DISABLED_CODE = 'provider_disabled';
+const PROVIDER_NOT_ALLOWED = /audience|is not enabled/i;
 
-export function isGoogleProviderNotAllowed(error: { message?: string } | null): boolean {
-  return Boolean(error?.message && PROVIDER_NOT_ALLOWED.test(error.message));
+export interface SupabaseSignInError {
+  message?: string;
+  code?: string;
+}
+
+export function isGoogleProviderNotAllowed(error: SupabaseSignInError | null): boolean {
+  if (!error) return false;
+  if (error.code === PROVIDER_DISABLED_CODE) return true;
+  return Boolean(error.message && PROVIDER_NOT_ALLOWED.test(error.message));
 }

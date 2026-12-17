@@ -11,7 +11,7 @@ import {
 
 export type GoogleButtonStatus = 'loading' | 'ready' | 'fallback';
 
-export type GoogleCredentialHandler = (credential: string, rawNonce: string) => void;
+export type GoogleCredentialHandler = (credential: string | undefined, rawNonce: string) => void;
 
 interface UseGoogleIdentityButtonArgs {
   clientId: string | null;
@@ -29,9 +29,11 @@ async function mountGoogleButton(
   clientId: string,
   intent: 'sign-in' | 'sign-up',
   onCredential: GoogleCredentialHandler,
+  isCancelled: () => boolean,
 ): Promise<void> {
   const nonce = await createNoncePair();
   const accountsId = await loadGoogleIdentity();
+  if (isCancelled()) return;
   accountsId.initialize({
     client_id: clientId,
     callback: ({ credential }) => onCredential(credential, nonce.raw),
@@ -41,6 +43,7 @@ async function mountGoogleButton(
     use_fedcm_for_button: true,
     itp_support: true,
   });
+  if (isCancelled()) return;
   container.replaceChildren();
   accountsId.renderButton(container, {
     type: 'standard',
@@ -72,7 +75,9 @@ export function useGoogleIdentityButton({
     }
     let cancelled = false;
     setStatus('loading');
-    mountGoogleButton(container, clientId, intent, (credential, rawNonce) => handlerRef.current(credential, rawNonce))
+    const forwardCredential: GoogleCredentialHandler = (credential, rawNonce) =>
+      handlerRef.current(credential, rawNonce);
+    mountGoogleButton(container, clientId, intent, forwardCredential, () => cancelled)
       .then(() => {
         if (!cancelled) setStatus('ready');
       })

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import { OAUTH_SIGNUP_INTENT_KEY } from '../../../utils/oauthSignUpIntent';
 import type { GoogleIdConfig } from '../../../lib/googleIdentitySignIn';
 
@@ -38,14 +38,22 @@ async function renderWithGoogleReady(intent: 'sign-in' | 'sign-up' = 'sign-in'):
   return mockInitialize.mock.calls[0][0];
 }
 
-async function sendCredential(config: GoogleIdConfig): Promise<void> {
+async function sendCredential(config: GoogleIdConfig, credential: string | undefined = 'google.jwt'): Promise<void> {
   await act(async () => {
-    config.callback({ credential: 'google.jwt' });
+    config.callback({ credential });
   });
+}
+
+function expectUnlockedWithInlineError(): void {
+  expect(screen.getByRole('alert')).toHaveTextContent(/could not sign you in with google/i);
+  expect(screen.getByRole('button', { name: /continue with microsoft/i })).toBeEnabled();
+  expect(sessionStorage.getItem(OAUTH_SIGNUP_INTENT_KEY)).toBeNull();
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockGoToAuthCallback.mockReset();
+  mockInitialize.mockReset();
   sessionStorage.clear();
   vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'client-id.apps.googleusercontent.com');
   mockSignInWithOAuth.mockResolvedValue({ error: null });
@@ -124,6 +132,97 @@ describe('OAuthButtons with Google Identity Services', () => {
 
     expect(mockSignInWithOAuth).toHaveBeenCalledWith('google');
     expect(mockGoToAuthCallback).not.toHaveBeenCalled();
+  });
+});
+
+describe('OAuthButtons recovering from Google Identity failures', () => {
+  it('should unlock the buttons with an inline error when Supabase throws', async () => {
+    mockSignInWithGoogleIdToken.mockRejectedValue(new TypeError('Failed to fetch'));
+    const config = await renderWithGoogleReady('sign-up');
+
+    await sendCredential(config);
+
+    expectUnlockedWithInlineError();
+  });
+
+  it('should unlock the buttons with an inline error when moving to the callback throws', async () => {
+    mockGoToAuthCallback.mockImplementation(() => {
+      throw new Error('navigation blocked');
+    });
+    const config = await renderWithGoogleReady('sign-up');
+
+    await sendCredential(config);
+
+    expectUnlockedWithInlineError();
+  });
+
+  it('should show the inline error and never call Supabase when Google sends no credential', async () => {
+    const config = await renderWithGoogleReady();
+
+    await act(async () => {
+      config.callback({});
+    });
+    await sendCredential(config, '');
+
+    expect(mockSignInWithGoogleIdToken).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not sign you in with google/i);
+  });
+
+  it('should ignore a second credential while the first is still signing in', async () => {
+    mockSignInWithGoogleIdToken.mockReturnValue(new Promise(() => undefined));
+    const config = await renderWithGoogleReady();
+
+    await sendCredential(config);
+    await sendCredential(config);
+
+    expect(mockSignInWithGoogleIdToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('should fall back to the redirect when Supabase reports provider_disabled', async () => {
+    mockSignInWithGoogleIdToken.mockResolvedValue({ error: { code: 'provider_disabled', message: 'x' } });
+    const config = await renderWithGoogleReady();
+
+    await sendCredential(config);
+
+    expect(mockSignInWithOAuth).toHaveBeenCalledWith('google');
+  });
+
+  it('should show the inline error, not redirect, when sign-ups are disabled', async () => {
+    mockSignInWithGoogleIdToken.mockResolvedValue({
+      error: { code: 'signup_disabled', message: 'Signups not allowed for this instance' },
+    });
+    const config = await renderWithGoogleReady();
+
+    await sendCredential(config);
+
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should clear the Google error when the user clicks Microsoft', async () => {
+    mockSignInWithGoogleIdToken.mockResolvedValue({ error: new Error('Nonces mismatch') });
+    const config = await renderWithGoogleReady();
+    await sendCredential(config);
+
+    fireEvent.click(screen.getByRole('button', { name: /continue with microsoft/i }));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mockSignInWithOAuth).toHaveBeenCalledWith('azure');
+  });
+
+  it('should not initialize or render Google\'s button after unmounting mid-load', async () => {
+    let finishLoad: () => void = () => undefined;
+    mockLoadScriptOnce.mockReturnValue(new Promise<void>((resolve) => { finishLoad = resolve; }));
+    const { unmount } = render(<OAuthButtons />);
+    await waitFor(() => expect(mockLoadScriptOnce).toHaveBeenCalled());
+
+    unmount();
+    await act(async () => {
+      finishLoad();
+    });
+
+    expect(mockInitialize).not.toHaveBeenCalled();
+    expect(mockRenderButton).not.toHaveBeenCalled();
   });
 });
 
