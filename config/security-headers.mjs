@@ -46,7 +46,7 @@ const CSP_DIRECTIVES = {
     'https://apis.google.com/_/scs/',
     'https://accounts.google.com/gsi/',
   ],
-  'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+  'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style'],
   'img-src': [
     "'self'",
     'data:',
@@ -98,6 +98,7 @@ const CSP_DIRECTIVES = {
     'https://services-eu1.arcgis.com',
     'https://map.bgs.ac.uk',
     'https://www.googleapis.com',
+    'https://accounts.google.com/gsi/',
   ],
   'frame-src': [
     "'self'",

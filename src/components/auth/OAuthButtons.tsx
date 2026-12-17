@@ -8,6 +8,9 @@ import {
   clearOAuthSignUpIntent,
   rememberOAuthSignUpIntent,
 } from '../../utils/oauthSignUpIntent';
+import { goToAuthCallback } from '../../utils/authCallbackNavigation';
+import { isGoogleProviderNotAllowed, readGoogleSignInClientId } from '../../lib/googleIdentitySignIn';
+import { useGoogleIdentityButton } from './useGoogleIdentityButton';
 
 type Provider = 'google' | 'azure';
 
@@ -44,8 +47,11 @@ const PROVIDERS: { id: Provider; label: string; Mark: React.FC }[] = [
   { id: 'azure', label: 'Continue with Microsoft', Mark: MicrosoftMark },
 ];
 
+const GOOGLE_SIGN_IN_FAILED_MESSAGE = 'We could not sign you in with Google. Please try again.';
+
 const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in' }) => {
   const [pending, setPending] = useState<Provider | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   const start = async (provider: Provider): Promise<void> => {
     setPending(provider);
@@ -60,14 +66,54 @@ const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in
     }
   };
 
+  const signInWithGoogleCredential = async (credential: string, rawNonce: string): Promise<void> => {
+    setGoogleError(null);
+    setPending('google');
+    if (intent === 'sign-up') rememberOAuthSignUpIntent();
+    const { error } = await supabaseAuthService.signInWithGoogleIdToken(credential, rawNonce);
+    if (!error) {
+      goToAuthCallback();
+      return;
+    }
+    if (isGoogleProviderNotAllowed(error)) {
+      await start('google');
+      return;
+    }
+    clearOAuthSignUpIntent();
+    setPending(null);
+    setGoogleError(GOOGLE_SIGN_IN_FAILED_MESSAGE);
+  };
+
+  const google = useGoogleIdentityButton({
+    clientId: readGoogleSignInClientId(),
+    intent,
+    onCredential: (credential, rawNonce) => {
+      void signInWithGoogleCredential(credential, rawNonce);
+    },
+  });
+  const isLocked = disabled || pending !== null;
+
   return (
     <div className="space-y-3">
-      {PROVIDERS.map(({ id, label, Mark }) => (
+      {google.status !== 'fallback' && (
+        <div
+          ref={google.containerRef}
+          data-testid="google-identity-button"
+          aria-busy={pending === 'google'}
+          className={`flex w-full justify-center ${isLocked ? 'pointer-events-none opacity-60' : ''}`}
+        />
+      )}
+      {googleError && (
+        <p role="alert" className="font-dm-sans text-sm text-red-600">
+          {googleError}
+        </p>
+      )}
+      {PROVIDERS.filter(({ id }) => id !== 'google' || google.status !== 'ready').map(({ id, label, Mark }) => (
         <button
           key={id}
           type="button"
           onClick={() => start(id)}
-          disabled={disabled || pending !== null}
+          disabled={isLocked}
           className="flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending === id ? <Loader2 className="h-5 w-5 animate-spin text-[#5F8A68]" /> : <Mark />}

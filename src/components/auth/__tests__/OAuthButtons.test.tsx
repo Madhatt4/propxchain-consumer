@@ -10,6 +10,7 @@ import OAuthButtons from '../OAuthButtons';
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', '');
   mockSignInWithOAuth.mockResolvedValue({ error: null });
 });
 

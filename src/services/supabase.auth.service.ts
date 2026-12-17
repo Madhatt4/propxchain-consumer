@@ -147,6 +147,11 @@ export const supabaseAuthService = {
     return { error };
   },
 
+  async signInWithGoogleIdToken(credential: string, nonce: string): Promise<{ error: AuthError | null }> {
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: credential, nonce });
+    return { error };
+  },
+
   /** Sign in with email/password, restore or generate ICP identity */
   async signIn(email: string, password: string): Promise<SignInResult> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });

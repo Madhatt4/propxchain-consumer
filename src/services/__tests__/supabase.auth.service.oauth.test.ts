@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockSignInWithOAuth = vi.fn();
+const mockSignInWithIdToken = vi.fn();
 const mockGetSession = vi.fn();
 const mockGetUser = vi.fn();
 const mockUpdateUser = vi.fn().mockResolvedValue({ data: {}, error: null });
@@ -14,6 +15,7 @@ vi.mock('../../lib/supabase', () => ({
   supabase: {
     auth: {
       signInWithOAuth: (args: unknown) => mockSignInWithOAuth(args),
+      signInWithIdToken: (args: unknown) => mockSignInWithIdToken(args),
       getSession: () => mockGetSession(),
       getUser: () => mockGetUser(),
       updateUser: (args: unknown) => mockUpdateUser(args),
@@ -41,6 +43,26 @@ const fakeIdentity = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockSignInWithOAuth.mockResolvedValue({ data: {}, error: null });
+});
+
+describe('signInWithGoogleIdToken', () => {
+  it('should pass the google provider, the credential and the raw nonce to Supabase', async () => {
+    mockSignInWithIdToken.mockResolvedValue({ data: { session: {} }, error: null });
+
+    const result = await supabaseAuthService.signInWithGoogleIdToken('google.jwt', 'raw-nonce');
+
+    expect(mockSignInWithIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google.jwt', nonce: 'raw-nonce' });
+    expect(result).toEqual({ error: null });
+  });
+
+  it('should return the Supabase error when the token is refused', async () => {
+    const refused = new Error('Unacceptable audience in id_token');
+    mockSignInWithIdToken.mockResolvedValue({ data: { session: null }, error: refused });
+
+    const result = await supabaseAuthService.signInWithGoogleIdToken('google.jwt', 'raw-nonce');
+
+    expect(result.error).toBe(refused);
+  });
 });
 
 describe('signInWithOAuth', () => {
