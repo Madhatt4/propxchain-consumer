@@ -119,4 +119,4 @@ supabase/.temp/
 /dist-mobile/
 
 # PropXchain Pro: private package checked out by the deploy (config/pro-slot.ts)
-src/pro-private/
+src/pro-private

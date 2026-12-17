@@ -133,7 +133,7 @@ class PartyRoleService {
         transaction_id: input.transactionId,
         principal: input.principal,
         role: input.role,
-        side: input.side ?? null,
+        ...(input.side === undefined ? {} : { side: input.side }),
         invited_by_principal: input.invitedBy ?? null,
         user_id: userId,
       },

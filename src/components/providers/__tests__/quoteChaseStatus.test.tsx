@@ -54,4 +54,10 @@ describe('quote chase status', () => {
     expect(screen.getByText('No reply')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '01234 567890' })).toHaveAttribute('href', 'tel:01234567890');
   });
+
+  it('shows an estimate whose firm was replaced on the deal, with no accept button', () => {
+    render(<QuoteComparisonView quotes={[quote({ status: 'replaced' })]} />);
+    expect(screen.getByText('Replaced by another firm')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /accept|instruct/i })).toBeNull();
+  });
 });
