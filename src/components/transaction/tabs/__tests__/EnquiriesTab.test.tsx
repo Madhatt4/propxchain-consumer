@@ -63,6 +63,13 @@ describe('EnquiriesTab', () => {
     await waitFor(() => expect(screen.getByText(/not a party/i)).toBeInTheDocument());
   });
 
+  it('a real party given readOnly by the deal shell keeps its own controls', async () => {
+    mockList.mockResolvedValue([]);
+    mockParty.mockResolvedValue({ role: 'conveyancer', side: 'buyer' });
+    render(<EnquiriesTab {...props} readOnly />);
+    await waitFor(() => expect(screen.getByTestId('composer')).toBeInTheDocument());
+  });
+
   it('a firm colleague reading without a party role sees the list but no controls', async () => {
     mockList.mockResolvedValue([ROW]);
     mockParty.mockResolvedValue(null);
