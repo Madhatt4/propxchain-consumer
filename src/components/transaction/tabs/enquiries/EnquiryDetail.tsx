@@ -86,7 +86,7 @@ export function EnquiryDetail({ enquiry, party, onChanged }: Props): JSX.Element
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-medium">Pack check</h4>
-          <Button type="button" size="sm" variant="outline" disabled={busy === 'Check'} onClick={runCheck}>{busy === 'Check' ? 'Checking…' : latest ? 'Run again' : 'Run check'}</Button>
+          {canNote && <Button type="button" size="sm" variant="outline" disabled={busy === 'Check'} onClick={runCheck}>{busy === 'Check' ? 'Checking…' : latest ? 'Run again' : 'Run check'}</Button>}
         </div>
         {latest ? <CheckResultView result={latest.result} /> : <p className="text-sm text-muted-foreground">No check yet.</p>}
       </section>

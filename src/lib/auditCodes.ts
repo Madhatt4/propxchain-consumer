@@ -78,6 +78,7 @@ export const AUDIT_CODES: Readonly<Record<string, CodeSpec>> = {
   solicitor_assigned: fixed('Solicitor assigned'),
   solicitor_removed: fixed('Solicitor removed'),
   conveyancer_joined_quote: one(([side]) => `Conveyancer joined via accepted estimate, acting for ${side}`),
+  conveyancer_handed_over: one(([side]) => `The ${side}'s conveyancing firm handed the matter to another fee earner`),
   buyer_assigned: fixed('Buyer assigned'),
   buyer_joined_with_code: fixed("Buyer joined with the deal's invite code; the code was replaced"),
   buyer_join_refused_taken: fixed('A buyer join with the invite code was refused: the deal already has a buyer'),
@@ -120,7 +121,7 @@ export const AUDIT_CODES: Readonly<Record<string, CodeSpec>> = {
 };
 
 /** Codes whose payload must be a known side, checked before rendering. */
-const SIDE_CODES = new Set(['exchange_signed', 'conveyancer_joined_quote', 'completion_side_confirmed']);
+const SIDE_CODES = new Set(['exchange_signed', 'conveyancer_joined_quote', 'conveyancer_handed_over', 'completion_side_confirmed']);
 
 /** `contracts_exchanged|both_signed` is the one code with an optional value. */
 function contractsExchangedBoth(details: string): string | null {
