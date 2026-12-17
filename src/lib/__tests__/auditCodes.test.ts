@@ -36,6 +36,7 @@ const CASES: Array<[string, string]> = [
   ['solicitor_assigned', 'Solicitor assigned'],
   ['solicitor_removed', 'Solicitor removed'],
   ['conveyancer_joined_quote|seller', 'Conveyancer joined via accepted estimate, acting for seller'],
+  ['conveyancer_handed_over|buyer', "The buyer's conveyancing firm handed the matter to another fee earner"],
   ['buyer_assigned', 'Buyer assigned'],
   ['buyer_joined_with_code', "Buyer joined with the deal's invite code; the code was replaced"],
   ['buyer_join_refused_taken', 'A buyer join with the invite code was refused: the deal already has a buyer'],

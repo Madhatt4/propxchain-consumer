@@ -297,6 +297,7 @@ const MILESTONE_MAP: Record<string, string> = {
   buyer_revoked: 'Parties & Access',
   solicitor_assigned: 'Parties & Access',
   solicitor_removed: 'Parties & Access',
+  conveyancer_handed_over: 'Parties & Access',
   conveyancer_joined: 'Parties & Access',
   doc_shared: 'Parties & Access',
   doc_share_revoked: 'Parties & Access',
