@@ -56,6 +56,12 @@ describe('partyRoleService.recordMyRole', () => {
     );
   });
 
+  it('should leave a recorded side alone when it is not given', async () => {
+    mockUpsert.mockResolvedValue({ error: null });
+    await partyRoleService.recordMyRole({ transactionId: 'tx1', principal: 'p1', role: 'conveyancer' });
+    expect(mockUpsert.mock.calls[0][0]).not.toHaveProperty('side');
+  });
+
   it('should return false without throwing when there is no session', async () => {
     mockGetSession.mockResolvedValueOnce({ data: { session: null } });
     await expect(partyRoleService.recordMyRole({ transactionId: 'tx1', principal: 'p1', role: 'other' })).resolves.toBe(

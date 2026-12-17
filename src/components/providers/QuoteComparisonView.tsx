@@ -37,6 +37,10 @@ const STATUS_CONFIG: Record<QuoteStatus, StatusConfig> = {
     label: 'No reply',
     classes: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
   },
+  replaced: {
+    label: 'Replaced by another firm',
+    classes: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+  },
 };
 
 function formatPence(pence: number): string {

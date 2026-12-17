@@ -76,7 +76,7 @@ export interface ConveyancerQuote {
   conveyancerName: string;
   /** The estimating firm completes on PEXA. A plain fact, never a ranking. */
   isConveyancerPexaEnabled?: boolean;
-  status: 'requested' | 'quoted' | 'accepted' | 'declined' | 'expired';
+  status: 'requested' | 'quoted' | 'accepted' | 'declined' | 'expired' | 'replaced';
   propertyAddress: string;
   titleNumber?: string;
   tenure?: string;
