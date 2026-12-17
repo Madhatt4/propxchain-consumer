@@ -142,6 +142,12 @@ describe('Google Drive picker hosts', () => {
     expect(frames).toEqual(expect.arrayContaining(['https://docs.google.com', 'https://accounts.google.com']))
     expect(frames).not.toContain('https://content.googleapis.com')
   })
+
+  it('should let the Google sign-in button reach and style itself from the gsi path only', () => {
+    expect(directive('connect-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive('style-src')).toContain('https://accounts.google.com/gsi/style')
+    expect(directive('connect-src')).not.toContain('https://accounts.google.com')
+  })
 })
 
 describe('listing photo hosts', () => {

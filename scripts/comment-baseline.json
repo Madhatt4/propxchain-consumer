@@ -107,7 +107,7 @@
   "src/components/auth/CredentialStep.tsx": 7,
   "src/components/auth/LoginEmailForm.tsx": 4,
   "src/components/auth/LoginForm.tsx": 15,
-  "src/components/auth/OAuthButtons.tsx": 4,
+  "src/components/auth/OAuthButtons.tsx": 1,
   "src/components/auth/PasswordResetForm.tsx": 5,
   "src/components/auth/PricingStep.tsx": 4,
   "src/components/auth/ProtectedRoute.tsx": 3,

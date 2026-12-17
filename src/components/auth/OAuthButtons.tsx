@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2025 PropXchain Ltd
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { supabaseAuthService } from '../../services/supabase.auth.service';
-import {
-  clearOAuthSignUpIntent,
-  rememberOAuthSignUpIntent,
-} from '../../utils/oauthSignUpIntent';
-
-type Provider = 'google' | 'azure';
+import { readGoogleSignInClientId } from '../../lib/googleIdentitySignIn';
+import { useGoogleIdentityButton } from './useGoogleIdentityButton';
+import { useOAuthSignIn, type OAuthProvider } from './useOAuthSignIn';
 
 interface OAuthButtonsProps {
   disabled?: boolean;
@@ -39,37 +35,43 @@ const MicrosoftMark: React.FC = () => (
   </svg>
 );
 
-const PROVIDERS: { id: Provider; label: string; Mark: React.FC }[] = [
+const PROVIDERS: { id: OAuthProvider; label: string; Mark: React.FC }[] = [
   { id: 'google', label: 'Continue with Google', Mark: GoogleMark },
   { id: 'azure', label: 'Continue with Microsoft', Mark: MicrosoftMark },
 ];
 
-const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in' }) => {
-  const [pending, setPending] = useState<Provider | null>(null);
+const PROVIDER_BUTTON_CLASS =
+  'flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60';
 
-  const start = async (provider: Provider): Promise<void> => {
-    setPending(provider);
-    if (intent === 'sign-up') rememberOAuthSignUpIntent();
-    const { error } = await supabaseAuthService.signInWithOAuth(provider);
-    // On success the browser redirects away; if it returns, the redirect
-    // failed, so clear the spinner — and the intent with it, or it would
-    // still be sitting there on an unrelated sign-in later in this tab.
-    if (error) {
-      clearOAuthSignUpIntent();
-      setPending(null);
-    }
-  };
+const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in' }) => {
+  const { pending, googleError, startRedirect, signInWithGoogleCredential } = useOAuthSignIn(intent);
+  const google = useGoogleIdentityButton({
+    clientId: readGoogleSignInClientId(),
+    intent,
+    onCredential: (credential, rawNonce) => {
+      void signInWithGoogleCredential(credential, rawNonce);
+    },
+  });
+  const isLocked = disabled || pending !== null;
+  const visibleProviders = PROVIDERS.filter(({ id }) => id !== 'google' || google.status !== 'ready');
 
   return (
     <div className="space-y-3">
-      {PROVIDERS.map(({ id, label, Mark }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => start(id)}
-          disabled={disabled || pending !== null}
-          className="flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60"
-        >
+      {google.status !== 'fallback' && (
+        <div
+          ref={google.containerRef}
+          data-testid="google-identity-button"
+          aria-busy={pending === 'google'}
+          className={`flex w-full justify-center ${isLocked ? 'pointer-events-none opacity-60' : ''}`}
+        />
+      )}
+      {googleError && (
+        <p role="alert" className="font-dm-sans text-sm text-red-600">
+          {googleError}
+        </p>
+      )}
+      {visibleProviders.map(({ id, label, Mark }) => (
+        <button key={id} type="button" onClick={() => startRedirect(id)} disabled={isLocked} className={PROVIDER_BUTTON_CLASS}>
           {pending === id ? <Loader2 className="h-5 w-5 animate-spin text-[#5F8A68]" /> : <Mark />}
           <span>{label}</span>
         </button>
