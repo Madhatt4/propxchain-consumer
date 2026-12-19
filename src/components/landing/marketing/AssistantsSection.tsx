@@ -15,18 +15,17 @@ export function AssistantsSection(): JSX.Element {
   return (
     <section
       id="assistants"
-      className="section-pad divider-top"
-      style={{ background: 'var(--ink)' }}
+      className="section-pad"
       data-screen-label="AI assistants"
     >
       <div className="wrap">
-        <div className="reveal">
+        <div>
           <span className="eyebrow">AI assistants</span>
         </div>
-        <h2 className="h-sec reveal">
+        <h2 className="h-sec">
           Your move, <span className="key">from your AI assistant.</span>
         </h2>
-        <p className="lead reveal" style={{ maxWidth: '38rem', fontSize: '1rem', margin: '1.1rem 0 0' }}>
+        <p className="lead" style={{ maxWidth: '38rem', fontSize: '1rem', margin: '1.1rem 0 0' }}>
           Connect PropXchain to your AI assistant, then just ask: where is my sale up to, what is holding it up,
           which documents are still missing. It can also upload documents, message the other parties and start a
           new transaction for you.
@@ -36,7 +35,7 @@ export function AssistantsSection(): JSX.Element {
           {ASSISTANTS.map((assistant) => (
             <div
               key={assistant.name}
-              className={`card reveal${assistant.status === 'available' ? ' card-teal' : ''}`}
+              className={`card${assistant.status === 'available' ? ' card-teal' : ''}`}
               style={{ padding: '1.6rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}
               data-assistant-status={assistant.status}
             >
@@ -75,7 +74,7 @@ export function AssistantsSection(): JSX.Element {
           ))}
         </div>
 
-        <p className="reveal" style={{ fontSize: '0.85rem', color: 'var(--fg-3)', margin: '1.75rem 0 0', maxWidth: '38rem' }}>
+        <p  style={{ fontSize: '0.85rem', color: 'var(--fg-3)', margin: '1.75rem 0 0', maxWidth: '38rem' }}>
           Each connection gets its own identity on PropXchain and lasts 30 days before you approve it again. The
           changes it makes are recorded on-chain, like everything else in your transaction.
         </p>

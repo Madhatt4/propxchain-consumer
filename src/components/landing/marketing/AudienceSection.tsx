@@ -23,8 +23,6 @@ export interface AudienceCta {
 
 interface AudienceSectionProps {
   id: string;
-  /** Alternating section background. */
-  background: 'ink' | 'ink2';
   eyebrow: string;
   titleLead: string;
   titleKey: string;
@@ -40,7 +38,6 @@ interface AudienceSectionProps {
 
 export function AudienceSection({
   id,
-  background,
   eyebrow,
   titleLead,
   titleKey,
@@ -58,18 +55,18 @@ export function AudienceSection({
 
   const copy = (
     <div>
-      <div className="reveal">
+      <div>
         <span className="eyebrow">{eyebrow}</span>
       </div>
-      <h2 className="h-sec reveal" style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.8rem)', lineHeight: 1.08 }}>
+      <h2 className="h-sec" style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.8rem)', lineHeight: 1.08 }}>
         {titleLead} <span className="key">{titleKey}</span>
       </h2>
-      <p className="lead reveal" style={{ maxWidth: '34rem', fontSize: '1rem', margin: '1.1rem 0 1.75rem' }}>
+      <p className="lead" style={{ maxWidth: '34rem', fontSize: '1rem', margin: '1.1rem 0 1.75rem' }}>
         {lead}
       </p>
       <div className="flex flex-col gap-3.5 mb-8">
         {points.map((point) => (
-          <div key={point} className="reveal flex gap-3 items-baseline">
+          <div key={point} className="flex gap-3 items-baseline">
             <span style={{ color: 'var(--t)' }}>✓</span>
             <span style={{ fontSize: '0.92rem', color: 'var(--fg-2)' }}>{point}</span>
           </div>
@@ -109,13 +106,12 @@ export function AudienceSection({
     </div>
   );
 
-  const visual = <div className="reveal">{side}</div>;
+  const visual = <div>{side}</div>;
 
   return (
     <section
       id={id}
-      className="section-pad divider-top"
-      style={{ background: `var(--${background})` }}
+      className="section-pad"
       data-screen-label={id}
     >
       <div className={`wrap ${sideFirst ? 'px-cols-rev' : 'px-cols'} items-center`} style={{ gap: '4rem' }}>

@@ -154,8 +154,7 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
     <>
       <AudienceSection
         id="sellers"
-        background="ink2"
-        eyebrow="🏠 For sellers"
+        eyebrow="For sellers"
         titleLead="The seller is"
         titleKey="in charge now."
         lead="List your property, complete your TA6 and TA10 yourself with guidance, order your own searches at a price shown up front — and watch every milestone land on-chain in real time."
@@ -179,8 +178,7 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
 
       <AudienceSection
         id="buyers"
-        background="ink"
-        eyebrow="👁️ For buyers"
+        eyebrow="For buyers"
         titleLead="See everything."
         titleKey="Pay nothing."
         lead="Buyers use PropXchain completely free. The same on-chain milestones the seller sees, you see — so you know the sale is real, moving, and how close exchange actually is."
@@ -205,8 +203,7 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
 
       <AudienceSection
         id="conveyancers"
-        background="ink2"
-        eyebrow="⚖️ For conveyancers"
+        eyebrow="For conveyancers"
         titleLead="You quote from"
         titleKey="a clean brief."
         lead="When a referral lands, the brief already contains the HM Land Registry title summary, the searches the seller has ordered, plain-language party documents, and the AI-surfaced list of likely enquiries. You decide whether to quote with the facts in front of you — not after three rounds of email."
@@ -222,8 +219,7 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
 
       <AudienceSection
         id="developers"
-        background="ink"
-        eyebrow="🏗️ For developers & builders"
+        eyebrow="For developers & builders"
         titleLead="Track every plot."
         titleKey="Hit every completion."
         lead={

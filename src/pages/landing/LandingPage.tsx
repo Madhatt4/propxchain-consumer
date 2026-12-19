@@ -7,13 +7,13 @@
  * routing to separate audience pages. Built from the approved design reference
  * (design_handoff_unified_landing, hero option "1b — The chain").
  *
- * Theme is marketing-local: `data-theme` on <html>, default dark, persisted to
- * localStorage['px-theme']. The whole page (hero included) re-themes via scoped
+ * Theme is marketing-local: `data-theme` on <html>, default light (mint glass,
+ * dark is midnight glass), persisted to localStorage['px-theme']. The whole page (hero included) re-themes via scoped
  * CSS variables on `.px-landing`. The app-wide `.dark` ThemeProvider (used by
  * the dashboard) is intentionally left untouched.
  */
 
-import { useCallback, useEffect, useRef, type FC } from 'react';
+import { useCallback, useEffect, type FC } from 'react';
 
 import SignInDialog from '@/components/auth/SignInDialog';
 import { HeroSection } from '@/components/landing/marketing/HeroSection';
@@ -27,16 +27,14 @@ import { AudienceSections } from '@/components/landing/marketing/AudienceSection
 import { SecuritySection } from '@/components/landing/marketing/SecuritySection';
 import { FreeReportSection } from '@/components/landing/marketing/FreeReportSection';
 import { GuidesSection } from '@/components/landing/marketing/GuidesSection';
+import { FaqSection } from '@/components/landing/marketing/FaqSection';
 import { SiteFooter } from '@/components/landing/marketing/SiteFooter';
 import { useMarketingTheme } from '@/components/landing/marketing/hooks/useMarketingTheme';
-import { useScrollReveal } from '@/components/landing/marketing/hooks/useScrollReveal';
 
 import '@/components/landing/marketing/marketing-landing.css';
 
 const LandingPage: FC = () => {
   const { isDark, toggleTheme } = useMarketingTheme();
-  const contentRef = useRef<HTMLElement>(null);
-  useScrollReveal(contentRef);
 
   useEffect(() => {
     document.title = 'PropXchain — Your property. Your deal. Your control.';
@@ -71,16 +69,17 @@ const LandingPage: FC = () => {
     <div className="px-landing font-body">
       <HeroSection isDark={isDark} onToggleTheme={toggleTheme} onScrollTo={scrollTo} />
 
-      <main id="pg" ref={contentRef} className="px-pg">
+      <main id="pg" className="px-pg">
         <AudienceCards onScrollTo={scrollTo} />
         <PartnerStrip />
         <MediaStrip />
         <ProblemSection />
         <HowItWorksSection />
-        <AssistantsSection />
-        <AudienceSections onScrollTo={scrollTo} />
-        <SecuritySection />
         <FreeReportSection />
+        <AudienceSections onScrollTo={scrollTo} />
+        <AssistantsSection />
+        <SecuritySection />
+        <FaqSection />
         <GuidesSection />
         <SiteFooter onScrollTo={scrollTo} />
       </main>

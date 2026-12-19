@@ -2,11 +2,9 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 /**
- * Unified-landing hero (design option "1b — The chain"). Full-viewport, centred
- * editorial layout with a glass nav, an ambient London drone loop behind the copy,
- * an animated milestone chain, and a footer
- * stat strip. Unlike the old cinematic hero this one is fully theme-aware — it
- * re-themes with the toggle via the `.px-landing` root tokens.
+ * Landing hero (glass redesign, option A). Full-viewport, centred layout with a
+ * glass nav, the London drone loop under a shade that fades into the page
+ * ground, an address check in a glass card and an animated milestone chain.
  */
 
 import { type MouseEvent } from 'react';
@@ -14,7 +12,6 @@ import { Link } from 'react-router-dom';
 
 import { FREE_REPORT_PATH, IS_REGISTRATION_OPEN } from '@/config/registration';
 import { trackCtaClick } from '@/lib/analytics';
-import { liveCategories } from '@/pages/resources/resourcesMeta';
 
 import { HeroAddressCheck } from './HeroAddressCheck';
 import { MarketingNav } from './MarketingNav';
@@ -33,7 +30,7 @@ const MILESTONES: Milestone[] = [
   { label: 'Searches in', pending: '·' },
   { label: 'Enquiries', pending: '·' },
   { label: 'Exchange', pending: '⧗' },
-  { label: 'Complete', pending: '🔑' },
+  { label: 'Complete', pending: '·' },
 ];
 
 interface HeroSectionProps {
@@ -54,10 +51,6 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
   // Naming the live pillars keeps the promise the size of the library: the
   // registry is the only place that knows which categories have real articles,
   // so a pillar going live or dark rewords this line rather than stranding it.
-  const helpTopics = liveCategories()
-    .map((c) => c.name)
-    .join(', ');
-
   // The teal fill spans the six nodes: node centres sit at 8.3% and 91.7%, an
   // 83.4% run, so each completed step advances the line by a fifth of it.
   const lineWidth = `${(Math.min(activeIndex, 5) / 5) * 83.4}%`;
@@ -67,15 +60,13 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
       className="relative w-full flex flex-col overflow-hidden"
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(180deg, var(--ink) 0%, var(--ink2) 100%)',
-        transition: 'background 300ms ease-out',
       }}
       data-screen-label="Hero"
     >
       {/* Ambient drone loop over London housing behind the copy. Purely
           decorative, so it is hidden from assistive tech and carries no audio.
-          One render serves both themes — the `.px-hero-loop` opacity token is
-          what adapts it to each ground, so nothing remounts on a toggle.
+          One render serves both themes, under a shade that fades into the page
+          ground, so nothing remounts on a toggle.
           Playback starts from `useAmbientVideo` rather than `autoPlay`, which
           would ignore prefers-reduced-motion; with that preference on, the
           poster stays up. The last shot crossfades into the first, so `loop`
@@ -102,61 +93,42 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
         <source src="/videos/hero-london-drone-v2.webm" type="video/webm" />
         <source src="/videos/hero-london-drone-v2.mp4" type="video/mp4" />
       </video>
-      <div className="grid-bg absolute inset-0" />
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          width: 900,
-          height: 500,
-          top: -200,
-          left: '50%',
-          marginLeft: -450,
-          borderRadius: 9999,
-          filter: 'blur(80px)',
-          background: 'radial-gradient(circle, rgba(0,212,184,0.1), transparent 70%)',
-        }}
-      />
+      <div className="px-hero-shade absolute inset-0" />
 
       <div className="relative z-10 flex-1 flex flex-col px-6 md:px-14 pt-6">
         <MarketingNav isDark={isDark} onToggleTheme={onToggleTheme} onScrollTo={onScrollTo} />
 
-        <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-          <span
-            className="eyebrow center px-up"
-            style={{ marginBottom: '1.8rem', animationDelay: '300ms' }}
-          >
-            On-chain Property Transactions · England &amp; Wales
+        <div className="px-hero-copy flex-1 flex flex-col items-center justify-center text-center py-10">
+          <span className="px-hero-eyebrow px-up" style={{ marginBottom: '1.5rem', animationDelay: '300ms' }}>
+            Your property. Your deal. Your control.
           </span>
 
           <h1
-            className="font-display font-black px-up"
+            className="px-hero-title font-display px-up"
             style={{
-              color: 'var(--fg)',
-              fontSize: 'clamp(2.4rem, 8vw, 5.6rem)',
-              letterSpacing: '-0.035em',
-              lineHeight: 1,
-              margin: '0 0 1.6rem',
+              fontWeight: 800,
+              fontSize: 'clamp(2.5rem, 6vw, 5.25rem)',
+              lineHeight: 1.02,
+              margin: '0 0 1.4rem',
+              maxWidth: '62rem',
               animationDelay: '100ms',
             }}
           >
-            Your property. Your deal.
-            <br />
-            <em style={{ fontStyle: 'italic', fontWeight: 300, color: 'var(--t)' }}>Your control.</em>
+            Buy or sell your home <em>free</em>, with every step in view.
           </h1>
 
           <p
-            className="px-up"
+            className="px-hero-lead px-up"
             style={{
-              fontSize: '1.1rem',
-              color: 'var(--fg-2)',
+              fontSize: '1.15rem',
               maxWidth: '40rem',
-              lineHeight: 1.7,
-              margin: '0 0 2.2rem',
+              lineHeight: 1.6,
+              margin: '0 0 2rem',
               animationDelay: '500ms',
             }}
           >
-            Sellers, buyers, conveyancers, developers and agents — one transaction, one ledger, everyone
-            watching the same truth.
+            Sellers, buyers, conveyancers, developers and agents on one transaction and one ledger, across
+            England and Wales.
           </p>
 
           <HeroAddressCheck />
@@ -204,21 +176,7 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
             </Link>
           </div>
 
-          <p
-            className="px-up"
-            style={{
-              fontSize: '0.78rem',
-              color: 'var(--fg-3)',
-              margin: '1.1rem 0 4.5rem',
-              maxWidth: '34rem',
-              lineHeight: 1.6,
-              animationDelay: '900ms',
-            }}
-          >
-            Plain-English guides for every stage of your move &mdash; {helpTopics}.
-          </p>
-
-          <div className="px-chain px-up w-full" style={{ maxWidth: 1100, animationDelay: '1100ms' }}>
+          <div className="px-chain card px-up w-full" style={{ maxWidth: 1000, marginTop: '2.5rem', padding: '1rem 0.5rem', animationDelay: '1100ms' }}>
             <div className="px-chain-grid">
               <div className="px-chain-track" />
               <div className="px-chain-fill" style={{ width: lineWidth }} />
@@ -239,20 +197,6 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
         </div>
       </div>
 
-      <div
-        className="relative z-[2] flex flex-wrap justify-center num"
-        style={{
-          borderTop: '1px solid var(--border-teal)',
-          padding: '1.1rem 3.5rem',
-          gap: '1rem 4rem',
-          fontSize: '0.72rem',
-          color: 'var(--fg-3)',
-        }}
-      >
-        <span><span style={{ color: 'var(--t)' }}>Free</span> platform, for everyone</span>
-        <span><span style={{ color: 'var(--t)' }}>↑ £2,000</span> typical saving</span>
-        <span><span style={{ color: 'var(--t)' }}>AI title + search reads</span> included free</span>
-      </div>
     </section>
   );
 }

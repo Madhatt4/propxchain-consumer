@@ -11,26 +11,27 @@ export function SecuritySection(): JSX.Element {
   return (
     <section
       id="security"
-      className="section-pad divider-top"
-      style={{ background: 'var(--ink)' }}
+      className="section-pad"
       data-screen-label="Security"
     >
       <div className="wrap">
-        <div className="reveal">
+        <div>
           <span className="eyebrow">Security &amp; trust</span>
         </div>
-        <h2 className="h-sec reveal">
-          Every action. On-chain. <span className="key">In real time.</span>
+        <h2 className="h-sec">
+          Every action recorded on-chain, <span className="key">in real time.</span>
         </h2>
 
         <div className="px-g3 gap-5 mt-12">
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className={`card reveal${feature.teal ? ' card-teal' : ''}`}
+              className={`card${feature.teal ? ' card-teal' : ''}`}
               style={{ padding: '1.6rem' }}
             >
-              <div style={{ fontSize: '1.25rem', marginBottom: '0.9rem' }}>{feature.glyph}</div>
+              <span className="px-icon-tile" style={{ marginBottom: '0.9rem' }}>
+                <feature.icon size={22} aria-hidden="true" />
+              </span>
               <h3 className="font-display" style={{ fontWeight: 700, fontSize: '1.1rem', margin: '0 0 0.5rem', color: 'var(--fg)' }}>
                 {feature.title}
               </h3>

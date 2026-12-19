@@ -23,16 +23,16 @@ export function AudienceCards({ onScrollTo }: AudienceCardsProps): JSX.Element {
   return (
     <section
       id="audiences"
-      className="divider-top"
-      style={{ padding: '4.5rem 3.5rem', background: 'var(--ink)' }}
+      
+      style={{ padding: '4.5rem 3.5rem' }}
       data-screen-label="Audience picker"
     >
       <div className="wrap">
-        <div className="reveal">
-          <span className="eyebrow">Who are you?</span>
+        <div>
+          <span className="eyebrow">Who it is for</span>
         </div>
-        <h2 className="h-sec reveal" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.6rem)' }}>
-          One transaction. <span className="key">Five seats at the table.</span>
+        <h2 className="h-sec" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.6rem)' }}>
+          One property transaction. <span className="key">Five seats at the table.</span>
         </h2>
 
         <div className="px-g5 gap-4 mt-10">
@@ -41,14 +41,16 @@ export function AudienceCards({ onScrollTo }: AudienceCardsProps): JSX.Element {
               key={card.id}
               href={`#${card.id}`}
               onClick={scroll(card.id)}
-              className="card reveal flex flex-col gap-2.5"
-              style={{ padding: '1.4rem 1.25rem', color: 'var(--fg)' }}
+              className="card flex flex-col gap-2.5"
+              style={{ padding: '1.4rem 1.25rem', color: 'var(--fg)', minHeight: '13rem' }}
             >
-              <span style={{ fontSize: '1.3rem' }}>{card.glyph}</span>
-              <span className="font-display" style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+              <span className="px-icon-tile">
+                <card.icon size={22} aria-hidden="true" />
+              </span>
+              <span className="font-display" style={{ fontWeight: 700, fontSize: '1.2rem' }}>
                 {card.name}
               </span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--fg-3)', lineHeight: 1.5 }}>{card.line}</span>
+              <span style={{ fontSize: '0.9rem', color: 'var(--fg-2)', lineHeight: 1.5 }}>{card.line}</span>
               <span
                 className="num"
                 style={{

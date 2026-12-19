@@ -21,34 +21,25 @@ import { Link } from 'react-router-dom';
 
 export function FreeReportSection(): JSX.Element {
   return (
-    <section id="report" className="section-pad divider-top" style={{ background: 'var(--ink)' }} data-screen-label="Free report">
+    <section id="report" className="section-pad" data-screen-label="Free report">
       <div className="wrap sec-inner">
-        <div className="liquid-glass rounded-xl px-6 py-12 md:px-14 reveal">
-          <div className="text-center mb-10">
-            <span className="eyebrow center mb-5">Free property check</span>
-            <h2
-              className="font-display font-black text-white mt-4"
-              style={{ fontSize: 'clamp(2rem,4vw,3.2rem)', lineHeight: 1.05, letterSpacing: '-0.03em' }}
-            >
-              Know the property before you commit.
+        <div className="liquid-glass flex flex-wrap items-center gap-10 px-6 py-12 md:px-14">
+          <div style={{ flex: '1 1 24rem' }}>
+            <span className="eyebrow">Free property check</span>
+            <h2 className="h-sec">
+              Know the property <span className="key">before you commit.</span>
             </h2>
-            <p className="lead mx-auto" style={{ textAlign: 'center', marginTop: '1.2rem' }}>
+            <p className="lead" style={{ marginTop: '1.1rem' }}>
               Flood risk, planning history, sold prices, energy rating and heritage status for any address
               in England. Pulled live from official sources, free, in seconds. No sign-up needed.
             </p>
-          </div>
-
-          <div className="flex justify-center mb-12">
-            <Link to="/property-check" className="btn-primary px-12 py-4 text-base font-semibold min-h-14 items-center">
+            <Link to="/property-check" className="btn-primary px-10 py-4 text-base font-semibold min-h-14 items-center mt-7">
               Check a property free
             </Link>
           </div>
 
-          <div className="max-w-3xl mx-auto text-center">
-            <p className="font-micro uppercase text-[0.65rem] tracking-[0.12em] text-white/60 mb-2.5">
-              Watch the 52-second tour
-            </p>
-            <div className="rounded-xl overflow-hidden border border-white/10 shadow-xl">
+          <div style={{ flex: '1 1 26rem' }}>
+            <div className="rounded-xl overflow-hidden shadow-xl">
               <video
                 className="w-full block aspect-video bg-black"
                 controls
@@ -60,8 +51,9 @@ export function FreeReportSection(): JSX.Element {
                 Your browser does not support the video tag.
               </video>
             </div>
-            <p className="text-xs text-white/50 mt-2.5">
-              Selling? Fill in your details, pull your title, answer the TA forms and invite everyone with one code.
+            <p className="text-sm mt-3 text-center" style={{ color: 'var(--fg-2)' }}>
+              Watch the 52-second tour. Selling? Fill in your details, pull your title, answer the TA forms and
+              invite everyone with one code.
             </p>
           </div>
         </div>

@@ -33,7 +33,7 @@ export const HOMEPAGE_GUIDES: ReadonlyArray<{ category: CategorySlug; slug: stri
 
 function GuideCard({ article }: { article: PublishedArticle }): JSX.Element {
   return (
-    <Link to={articlePath(article)} className="card reveal block" style={{ padding: '1.6rem' }}>
+    <Link to={articlePath(article)} className="card block" style={{ padding: '1.6rem' }}>
       <span className="num" style={{ fontSize: '0.7rem', color: 'var(--t)', letterSpacing: '0.08em' }}>
         {getCategory(article.category)?.name} · {article.readingTime}
       </span>
@@ -54,15 +54,14 @@ export function GuidesSection(): JSX.Element {
   return (
     <section
       id="guides"
-      className="section-pad divider-top"
-      style={{ background: 'var(--ink)' }}
+      className="section-pad"
       data-screen-label="Guides"
     >
       <div className="wrap">
-        <div className="reveal">
+        <div>
           <span className="eyebrow">Guides</span>
         </div>
-        <h2 className="h-sec reveal">
+        <h2 className="h-sec">
           Know what happens next, <span className="key">in plain English.</span>
         </h2>
 
@@ -72,7 +71,7 @@ export function GuidesSection(): JSX.Element {
           ))}
         </div>
 
-        <p className="reveal mt-10" style={{ fontSize: '0.95rem', color: 'var(--fg-2)' }}>
+        <p className="mt-10" style={{ fontSize: '0.95rem', color: 'var(--fg-2)' }}>
           <Link to="/resources" className="hover:text-[color:var(--t)]" style={{ color: 'var(--t)' }}>
             See all guides →
           </Link>
