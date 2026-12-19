@@ -41,7 +41,7 @@ const SECTION_ROWS: React.ReactNode[][] = TA6_SECTIONS.map((s) => [
 ]);
 
 const TA6FormGuide: React.FC = () => (
-  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Fill in your TA6 answers online, section by section, free.', label: 'Start your transaction free' }}>
+  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Fill in your TA6 answers online, section by section, free.', label: 'Start on the free app' }}>
     <GuideH2 id="what">What is the TA6 form?</GuideH2>
     <GuideP>
       The TA6 is the Law Society&apos;s <Term>Property Information Form</Term>.

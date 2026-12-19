@@ -39,7 +39,7 @@ const LEDE =
 const FLASHPOINT_ROWS: React.ReactNode[][] = TA10_FLASHPOINTS.map((f) => [f.item, f.why, f.tip]);
 
 const TA10FormGuide: React.FC = () => (
-  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Fill in your TA10 room by room online, free.', label: 'Start your transaction free' }}>
+  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Fill in your TA10 room by room online, free.', label: 'Start on the free app' }}>
     <GuideH2 id="what">What is the TA10 form?</GuideH2>
     <GuideP>
       The TA10 is the Law Society&apos;s <Term>Fittings and Contents Form</Term>.

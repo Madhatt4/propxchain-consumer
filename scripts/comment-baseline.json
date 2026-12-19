@@ -785,7 +785,7 @@
   "src/pages/payment/PaymentSuccessPage.tsx": 39,
   "src/pages/PricingPage.tsx": 8,
   "src/pages/PrivacyPolicyPage.tsx": 3,
-  "src/pages/PropertyCheckPage.tsx": 3,
+  "src/pages/PropertyCheckPage.tsx": 2,
   "src/pages/PropertyCheckSpokePage.tsx": 1,
   "src/pages/public/PublicListingPage.tsx": 4,
   "src/pages/quote/__tests__/QuoteFormPage.test.tsx": 1,

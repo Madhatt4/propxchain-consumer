@@ -20,15 +20,6 @@ function CheckerLink(): ReactElement {
 }
 
 export function BroadbandSection({ broadband, onRetry }: { broadband: ReportBroadband; onRetry?: () => void }): ReactElement {
-  if (broadband === 'signed-out') {
-    return (
-      <ReportSection id="broadband" title="Broadband">
-        <Unavailable title="Broadband speeds show when you’re signed in.">
-          <a href="/login" className="font-medium text-[#0F766E] underline underline-offset-2 dark:text-[#14B8A6]">Sign in</a> or create a free account to see Ofcom’s figures for this home.
-        </Unavailable>
-      </ReportSection>
-    );
-  }
   if (broadband === 'checking') {
     return <ReportSection id="broadband" title="Broadband" lead="Checking Ofcom…" tone="unknown" />;
   }

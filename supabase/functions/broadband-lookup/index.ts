@@ -2,7 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsHeaders, preflight } from '../_shared/cors.ts';
-import { checkRateLimit } from '../_shared/rate-limit.ts';
+import { checkRateLimit, getClientIp } from '../_shared/rate-limit.ts';
 import { cleanPostcode, coverageOf, findPremises, type OfcomPremises } from './coverage.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
@@ -17,6 +17,7 @@ const UPSTREAM_TIMEOUT_MS = 7000;
 const MAX_ADDRESS_LENGTH = 300;
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 const RATE_LIMIT_MAX_PER_USER = 60;
+const RATE_LIMIT_MAX_PER_VISITOR = 20;
 const NO_SESSION = { persistSession: false, autoRefreshToken: false };
 
 async function signedInUserId(req: Request): Promise<string | null> {
@@ -61,11 +62,9 @@ serve(async (req) => {
   }
 
   const userId = await signedInUserId(req);
-  if (!userId) return reply({ error: 'unauthorized' }, 401);
-
   const limit = await checkRateLimit({
-    key: `broadband-lookup:user:${userId}`,
-    limit: RATE_LIMIT_MAX_PER_USER,
+    key: userId ? `broadband-lookup:user:${userId}` : `broadband-lookup:ip:${getClientIp(req)}`,
+    limit: userId ? RATE_LIMIT_MAX_PER_USER : RATE_LIMIT_MAX_PER_VISITOR,
     windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
     supabaseAdmin: createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: NO_SESSION }),
   });

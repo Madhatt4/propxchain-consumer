@@ -22,7 +22,7 @@ const LEDE =
   'Three forms stand between accepting an offer and a buyer who stops asking questions. They look like paperwork and they are not: what you write on them is a set of statements your buyer is entitled to rely on, and getting one wrong can follow you long after you have moved out.';
 
 const PropertyInfoFormsGuide: React.FC = () => (
-  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'The TA6 and TA10 in a PropXchain transaction are filled in once, with AI help, and tracked from there.', label: 'Start your transaction free' }}>
+  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'The TA6 and TA10 in a PropXchain transaction are filled in once, with AI help, and tracked from there.', label: 'Start on the free app' }}>
     <GuideH2 id="why">Why these forms exist</GuideH2>
     <GuideP>
       English property sales run on <Term>caveat emptor</Term> — buyer beware. The seller is not

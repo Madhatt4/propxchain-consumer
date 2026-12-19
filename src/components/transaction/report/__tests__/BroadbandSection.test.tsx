@@ -23,12 +23,6 @@ describe('BroadbandSection', () => {
     expect(screen.getByText('Up to 80 Mbps download.')).toBeInTheDocument();
   });
 
-  it('should ask a signed-out visitor to sign in', () => {
-    show('signed-out');
-    expect(screen.getByText('Broadband speeds show when you’re signed in.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-  });
-
   it('should point to Ofcom’s checker when there is no single match', () => {
     show('no-match');
     expect(screen.getByText('We couldn’t match this address to Ofcom’s records.')).toBeInTheDocument();
