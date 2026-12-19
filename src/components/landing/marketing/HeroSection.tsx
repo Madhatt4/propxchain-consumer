@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 
 import { FREE_REPORT_PATH, IS_REGISTRATION_OPEN } from '@/config/registration';
 import { trackCtaClick } from '@/lib/analytics';
+import { liveCategories } from '@/pages/resources/resourcesMeta';
 
 import { HeroAddressCheck } from './HeroAddressCheck';
 import { MarketingNav } from './MarketingNav';
@@ -53,6 +54,10 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
   // so a pillar going live or dark rewords this line rather than stranding it.
   // The teal fill spans the six nodes: node centres sit at 8.3% and 91.7%, an
   // 83.4% run, so each completed step advances the line by a fifth of it.
+  const helpTopics = liveCategories()
+    .map((c) => c.name)
+    .join(', ');
+
   const lineWidth = `${(Math.min(activeIndex, 5) / 5) * 83.4}%`;
 
   return (
@@ -175,6 +180,13 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
               Help &amp; Support
             </Link>
           </div>
+
+          <p
+            className="px-hero-lead px-up"
+            style={{ fontSize: '0.85rem', margin: '1.1rem 0 0', maxWidth: '36rem', lineHeight: 1.6, animationDelay: '900ms' }}
+          >
+            Plain-English guides for every stage of your move: {helpTopics}.
+          </p>
 
           <div className="px-chain card px-up w-full" style={{ maxWidth: 1000, marginTop: '2.5rem', padding: '1rem 0.5rem', animationDelay: '1100ms' }}>
             <div className="px-chain-grid">
