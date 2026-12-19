@@ -1,0 +1,130 @@
+.px-auth {
+  --ax-bg: #d5f0ec;
+  --ax-text: #1a1a1a;
+  --ax-muted: #3d4853;
+  --ax-glass: rgba(255, 255, 255, 0.42);
+  --ax-raised: rgba(255, 255, 255, 0.62);
+  --ax-hover: rgba(255, 255, 255, 0.85);
+  --ax-well: rgba(255, 255, 255, 0.6);
+  --ax-edge: rgba(148, 163, 184, 0.32);
+  --ax-hi: rgba(255, 255, 255, 0.95);
+  --ax-shadow: 0 10px 32px rgba(15, 60, 55, 0.1);
+  --ax-primary: #0f766e;
+  --ax-blur: blur(20px) saturate(160%);
+  color: var(--ax-text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.px-auth .font-fraunces {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+
+.px-auth .font-dm-sans {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.px-auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: var(--ax-bg);
+}
+
+.px-auth-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 12% 0%, rgba(20, 184, 166, 0.5), transparent 70%),
+    radial-gradient(45% 40% at 96% 18%, rgba(94, 234, 212, 0.55), transparent 70%),
+    radial-gradient(55% 45% at 62% 100%, rgba(13, 148, 136, 0.4), transparent 70%),
+    var(--ax-bg);
+}
+
+.px-auth-glass {
+  background: var(--ax-glass);
+  border: 1px solid var(--ax-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--ax-hi), var(--ax-shadow);
+  -webkit-backdrop-filter: var(--ax-blur);
+  backdrop-filter: var(--ax-blur);
+}
+
+.px-auth-card {
+  background: var(--ax-raised);
+  border: 1px solid var(--ax-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--ax-hi), var(--ax-shadow);
+  -webkit-backdrop-filter: var(--ax-blur);
+  backdrop-filter: var(--ax-blur);
+}
+
+.px-auth-sheet {
+  background: rgba(240, 250, 248, 0.82);
+  border: 1px solid var(--ax-edge);
+  box-shadow: inset 0 1px 0 var(--ax-hi), 0 24px 60px -12px rgba(6, 38, 42, 0.45);
+  -webkit-backdrop-filter: var(--ax-blur);
+  backdrop-filter: var(--ax-blur);
+}
+
+.px-auth-option {
+  background: var(--ax-raised);
+  border: 1px solid var(--ax-edge);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--ax-hi);
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.px-auth-option:hover:not(:disabled) {
+  background: var(--ax-hover);
+  border-color: rgba(15, 118, 110, 0.45);
+  transform: translateY(-1px);
+}
+
+.px-auth-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #14b8a6, #0f766e);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+}
+
+.px-auth-rule {
+  background: var(--ax-edge);
+}
+
+.px-auth .rounded-md {
+  border-radius: 12px;
+}
+
+.px-auth input:not([type='checkbox']):not([type='radio']):not([type='hidden']) {
+  background: var(--ax-well);
+  border-color: var(--ax-edge);
+}
+
+.px-auth input:not([type='checkbox']):not([type='radio']):not([type='hidden']):focus {
+  background: #ffffff;
+}
+
+.px-auth button[type='submit']:not(:disabled) {
+  background: var(--ax-primary);
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.3);
+}
+
+.px-auth button[type='submit']:not(:disabled):hover {
+  background: #115e59;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-auth-option { transition: none; }
+  .px-auth-option:hover:not(:disabled) { transform: none; }
+}

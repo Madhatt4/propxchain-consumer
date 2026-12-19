@@ -57,7 +57,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex items-center gap-1.5 font-dm-sans text-sm text-[#6B7280] transition-colors hover:text-[#0D9488]"
+        className="mb-6 inline-flex items-center gap-1.5 font-dm-sans text-sm text-[#3D4853] transition-colors hover:text-[#0F766E]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Choose another method
@@ -72,7 +72,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
             Email
           </label>
           <div className="relative mt-2">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3D4853]" />
             <input
               {...register('email')}
               type="email"
@@ -82,7 +82,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
               className={`${inputBase} ${
                 formErrors.email
                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
-                  : 'border-[#E5E7EB] focus:border-[#0D9488] focus:ring-[#0D9488]'
+                  : 'border-[#E5E7EB] focus:border-[#0F766E] focus:ring-[#0F766E]'
               }`}
             />
           </div>
@@ -101,7 +101,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
             Password
           </label>
           <div className="relative mt-2">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3D4853]" />
             <input
               {...register('password')}
               type={showPassword ? 'text' : 'password'}
@@ -111,14 +111,14 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
               className={`${inputBase} pr-12 ${
                 formErrors.password
                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
-                  : 'border-[#E5E7EB] focus:border-[#0D9488] focus:ring-[#0D9488]'
+                  : 'border-[#E5E7EB] focus:border-[#0F766E] focus:ring-[#0F766E]'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#6B7280] transition-colors hover:text-[#1A1A1A]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#3D4853] transition-colors hover:text-[#1A1A1A]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -137,7 +137,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
           <button
             type="button"
             onClick={() => navigate('/forgot-password')}
-            className="inline-flex min-h-11 items-center font-dm-sans text-sm font-medium text-[#0D9488] underline underline-offset-2 transition-colors hover:text-[#0F766E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D9488]"
+            className="inline-flex min-h-11 items-center font-dm-sans text-sm font-medium text-[#0F766E] underline underline-offset-2 transition-colors hover:text-[#0F766E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
             Forgot password?
           </button>
@@ -146,7 +146,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
         <button
           type="submit"
           disabled={disabled}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0D9488] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0F766E] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
         >
           {isSubmitting ? (
             <>

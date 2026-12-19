@@ -3,21 +3,8 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import BlueprintBackground from '../common/BlueprintBackground';
-
-/**
- * AuthShell — split-panel chrome for the consumer auth surface.
- *
- * Desktop (lg+): sage-tinted brand aside on the left (40%, max 480px) with the
- * BlueprintBackground site plan as a quiet watermark; form lives on the right,
- * vertically centred, max-width 440px, on the warm off-white field.
- *
- * Tablet/mobile (<lg): aside collapses to a slim banner strip with wordmark and
- * one secondary link; form fills the rest.
- *
- * The shell intentionally has no card chrome around the form — the warm field
- * carries the surface, like a letterhead.
- */
+import { Lock, ShieldCheck, Eye } from 'lucide-react';
+import './auth-glass.css';
 
 export interface AuthShellTopLink {
   label: string;
@@ -26,76 +13,69 @@ export interface AuthShellTopLink {
 
 interface AuthShellProps {
   children: React.ReactNode;
-  /** Optional contextual link rendered at the top of the form pane (and the
-   *  mobile banner). Used for "Sign in" on /register and "Get started" on
-   *  /login. */
   topLink?: AuthShellTopLink;
 }
 
+const TRUST_POINTS = [
+  { icon: Eye, text: 'Every step of your sale or purchase in view' },
+  { icon: ShieldCheck, text: 'Milestones recorded on-chain, in real time' },
+  { icon: Lock, text: 'HM Land Registry data, CLC-verified conveyancers' },
+];
+
+const Wordmark: React.FC<{ className: string }> = ({ className }) => (
+  <Link to="/" className={`font-fraunces font-bold tracking-tight text-[#1A1A1A] transition-colors hover:text-[#0F766E] ${className}`}>
+    PropX<span className="text-[#0F766E]">chain</span>
+  </Link>
+);
+
 const AuthShell: React.FC<AuthShellProps> = ({ children, topLink }) => {
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#1A1A1A]">
-      {/* Mobile / tablet banner (replaces the desktop aside) */}
-      <header className="border-b border-[#E5E7EB] bg-[#F0F5F0] lg:hidden">
-        <div className="flex items-center justify-between px-5 py-4">
-          <Link
-            to="/"
-            className="font-fraunces text-xl font-bold tracking-tight text-[#1A1A1A]"
-          >
-            PropX<span className="text-[#0D9488]">chain</span>
+    <div className="px-auth px-auth-page">
+      <header className="px-auth-glass mx-3 mt-3 flex items-center justify-between px-5 py-3 lg:hidden">
+        <Wordmark className="text-xl" />
+        {topLink && (
+          <Link to={topLink.to} className="font-dm-sans text-sm font-medium text-[#0F766E] hover:underline">
+            {topLink.label}
           </Link>
-          {topLink && (
-            <Link
-              to={topLink.to}
-              className="font-dm-sans text-sm text-[#1A1A1A] transition-colors hover:text-[#0D9488]"
-            >
-              {topLink.label}
-            </Link>
-          )}
-        </div>
+        )}
       </header>
 
-      <div className="grid min-h-[calc(100vh-65px)] lg:min-h-screen lg:grid-cols-[minmax(360px,40%)_1fr] xl:grid-cols-[minmax(420px,40%)_1fr]">
-        {/* Brand panel — desktop only */}
-        <aside className="relative hidden overflow-hidden bg-[#F0F5F0] lg:block">
-          <BlueprintBackground variant="contained" />
-          <div className="relative z-10 flex h-full flex-col px-12 py-10 xl:px-16">
-            <Link
-              to="/"
-              className="font-fraunces text-2xl font-bold tracking-tight text-[#1A1A1A] transition-colors hover:text-[#0D9488]"
-            >
-              PropX<span className="text-[#0D9488]">chain</span>
-            </Link>
+      <div className="grid min-h-[calc(100vh-76px)] gap-6 p-3 lg:min-h-screen lg:grid-cols-[minmax(360px,40%)_1fr] lg:p-6 xl:grid-cols-[minmax(420px,40%)_1fr]">
+        <aside className="px-auth-glass relative hidden overflow-hidden lg:block">
+          <div className="relative z-10 flex h-full flex-col px-12 py-10 xl:px-14">
+            <Wordmark className="text-2xl" />
 
             <div className="mt-auto pb-2">
-              <p className="max-w-[26ch] font-fraunces text-3xl font-light italic leading-tight text-[#1A1A1A] xl:text-4xl">
-                Conveyancing on the record.
+              <p className="font-dm-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
+                Your property. Your transaction. Your control.
               </p>
-              <div className="mt-10 flex items-center gap-5 font-geist-mono text-[11px] uppercase tracking-[0.18em] text-[#5F8A68]">
-                <span>HMLR</span>
-                <span aria-hidden className="text-[#84A98C]">·</span>
-                <span>ICP</span>
-                <span aria-hidden className="text-[#84A98C]">·</span>
-                <span>CLC</span>
-              </div>
+              <p className="mt-3 max-w-[18ch] font-fraunces text-4xl font-bold leading-[1.1] text-[#1A1A1A] xl:text-[2.75rem]">
+                Take control of your property transaction.
+              </p>
+              <ul className="mt-10 space-y-3">
+                {TRUST_POINTS.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3 font-dm-sans text-sm text-[#3D4853]">
+                    <span className="px-auth-tile !h-8 !w-8 !rounded-[10px]">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    {text}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </aside>
 
-        {/* Form pane */}
-        <main className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
-          <div className="w-full max-w-[440px]">
+        <main className="flex items-center justify-center py-6 sm:px-6 lg:py-0">
+          <div className="w-full max-w-[460px]">
             {topLink && (
-              <div className="mb-10 hidden justify-end lg:flex">
-                <Link
-                  to={topLink.to}
-                  className="font-dm-sans text-sm text-[#6B7280] transition-colors hover:text-[#0D9488]"
-                >
+              <div className="mb-4 hidden justify-end lg:flex">
+                <Link to={topLink.to} className="font-dm-sans text-sm font-medium text-[#0F766E] hover:underline">
                   {topLink.label}
                 </Link>
               </div>
             )}
-            {children}
+            <div className="px-auth-card px-6 py-8 sm:px-10 sm:py-10">{children}</div>
           </div>
         </main>
       </div>

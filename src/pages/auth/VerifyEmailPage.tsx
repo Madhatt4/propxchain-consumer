@@ -23,7 +23,7 @@ const VerifyEmailPage: React.FC = () => {
         <h1 className="font-fraunces text-[2rem] font-semibold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
           Check your email.
         </h1>
-        <p className="mt-4 font-dm-sans text-base text-[#6B7280]">
+        <p className="mt-4 font-dm-sans text-base text-[#3D4853]">
           {email ? (
             <>
               We sent a verification link to <strong>{email}</strong>. Click it, then sign in again.
@@ -33,9 +33,9 @@ const VerifyEmailPage: React.FC = () => {
           )}
         </p>
         {email && <ResendConfirmation email={email} align="center" />}
-        <p className="mt-8 font-dm-sans text-sm text-[#6B7280]">
+        <p className="mt-8 font-dm-sans text-sm text-[#3D4853]">
           Wrong account?{' '}
-          <button type="button" onClick={() => void signOut()} className="text-[#0D9488] hover:underline">
+          <button type="button" onClick={() => void signOut()} className="text-[#0F766E] hover:underline">
             Sign out
           </button>
         </p>

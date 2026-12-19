@@ -60,7 +60,7 @@ const LoginPage: React.FC = () => {
         IS_REGISTRATION_OPEN ? { label: 'Get started', to: '/register' } : undefined
       }
     >
-      <h1 className="font-fraunces text-[2rem] font-semibold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
+      <h1 className="font-fraunces text-[2rem] font-bold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
         Sign in.
       </h1>
 
