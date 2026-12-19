@@ -105,7 +105,7 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
 
         <div className="px-hero-copy flex-1 flex flex-col items-center justify-center text-center py-10">
           <span className="px-hero-eyebrow px-up" style={{ marginBottom: '1.5rem', animationDelay: '300ms' }}>
-            Your property. Your transaction. Your control.
+            Take control of your property transaction
           </span>
 
           <h1
@@ -119,7 +119,7 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
               animationDelay: '100ms',
             }}
           >
-            Take control of your <em>property transaction.</em>
+            Your property. Your deal. <em>Your control.</em>
           </h1>
 
           <p
