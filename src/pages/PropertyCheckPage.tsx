@@ -9,7 +9,8 @@ import { LaunchListOptIn } from '@/components/property/LaunchListOptIn';
 import { PropertyIntelligenceCard } from '@/components/transaction/PropertyIntelligenceCard';
 
 import MarketingShell from './marketing/MarketingShell';
-import { BAND_CLS, BODY_CLS, H1_CLS, H2_CLS, LINK_CLS, MUTED_CLS } from './marketing/propertyCheckStyles';
+import './marketing/property-check-glass.css';
+import { BODY_CLS, H1_CLS, H2_CLS, LINK_CLS, MUTED_CLS } from './marketing/propertyCheckStyles';
 import {
   PROPERTY_CHECK_COVERS,
   PROPERTY_CHECK_FAQS,
@@ -39,9 +40,9 @@ const GUIDES: ReadonlyArray<{ to: string; label: string }> = [
 
 function CoversList(): JSX.Element {
   return (
-    <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+    <ul className="mt-8 grid gap-4 sm:grid-cols-2">
       {PROPERTY_CHECK_COVERS.map((item) => (
-        <li key={item.label}>
+        <li key={item.label} className="px-check-card p-5">
           <p className={BODY_CLS}>
             <strong className="font-semibold">{item.label}</strong>
           </p>
@@ -61,13 +62,13 @@ function CheckResult({ address }: { address: CheckedAddress }): JSX.Element {
         uprn={address.uprn}
         downloadable
       />
-      <div className="rounded-lg border border-[#E5E7EB] bg-white p-6 dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="px-check-card p-6">
         <LaunchListOptIn address={address} />
       </div>
       <p className={MUTED_CLS}>
         Selling or buying this property?{' '}
-        <Link to="/register" className="font-medium text-[#0D9488] underline dark:text-[#14B8A6]">
-          Start your transaction free
+        <Link to="/register" className="font-medium text-[#0F766E] underline dark:text-[#14B8A6]">
+          Open it on the free PropXchain app
         </Link>{' '}
         and the same checks run inside your transaction.
       </p>
@@ -97,37 +98,36 @@ const PropertyCheckPage: React.FC = () => {
   }, [address]);
 
   return (
-    <MarketingShell>
-      <section className="mx-auto max-w-[860px] px-6 py-16 sm:py-24">
+    <MarketingShell glass>
+      <section className="mx-auto max-w-[960px] px-6 pb-10 pt-16 sm:pt-24">
         <h1 className={H1_CLS}>
           {PROPERTY_CHECK_HERO.h1}
         </h1>
         <p className={`mt-6 max-w-2xl text-lg ${MUTED_CLS}`}>{PROPERTY_CHECK_HERO.intro}</p>
-        <AddressCheckForm onCheck={setAddress} />
+        <div className="px-check-card mt-8 p-5 sm:p-6 [&>form]:mt-0">
+          <AddressCheckForm onCheck={setAddress} />
+        </div>
       </section>
 
       {address && (
-        <section ref={resultRef} className={BAND_CLS} aria-label="Your property check">
-          <div className="w-full px-3 py-8 sm:px-6 sm:py-12 lg:px-10 2xl:px-16">
-            {/* key: a second address mounts a fresh card rather than mixing two reports. */}
+        <section ref={resultRef} className="scroll-mt-24" aria-label="Your property check">
+          <div className="w-full px-3 py-8 sm:px-6 lg:px-10 2xl:px-16">
             <CheckResult key={`${address.uprn ?? address.houseNumber}|${address.postcode}`} address={address} />
           </div>
         </section>
       )}
 
-      <section className={`${BAND_CLS} bg-[#FFFFFF] dark:bg-[#0F172A]`}>
-        <div className="mx-auto max-w-[860px] px-6 py-20">
+      <div className="mx-auto max-w-[960px] space-y-6 px-6 pb-20 pt-6">
+        <section className="px-check-card p-6 sm:p-10">
           <h2 className={H2_CLS}>What the check covers</h2>
           <CoversList />
-        </div>
-      </section>
+        </section>
 
-      {PROPERTY_CHECK_SECTIONS.map((section) => (
-        <section key={section.id} id={section.id} className={BAND_CLS}>
-          <div className="mx-auto max-w-[760px] px-6 py-20">
+        {PROPERTY_CHECK_SECTIONS.map((section) => (
+          <section key={section.id} id={section.id} className="px-check-card scroll-mt-24 p-6 sm:p-10">
             <h2 className={H2_CLS}>{section.heading}</h2>
             {section.paragraphs.map((p) => (
-              <p key={p} className={`mt-5 ${BODY_CLS}`}>{p}</p>
+              <p key={p} className={`mt-5 max-w-[68ch] ${BODY_CLS}`}>{p}</p>
             ))}
             {section.more && (
               <p className="mt-5">
@@ -136,12 +136,10 @@ const PropertyCheckPage: React.FC = () => {
                 </Link>
               </p>
             )}
-          </div>
-        </section>
-      ))}
+          </section>
+        ))}
 
-      <section className={`${BAND_CLS} bg-[#FFFFFF] dark:bg-[#0F172A]`}>
-        <div className="mx-auto max-w-[760px] px-6 py-20">
+        <section className="px-check-card p-6 sm:p-10">
           <h2 className={H2_CLS}>Property check questions</h2>
           <div className="mt-8 space-y-8">
             {PROPERTY_CHECK_FAQS.map((faq) => (
@@ -151,25 +149,23 @@ const PropertyCheckPage: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={`${BAND_CLS} bg-[#F0F5F0] dark:bg-[#0D1526]`}>
-        <div className="mx-auto max-w-[760px] px-6 py-16">
+        <section className="px-check-card p-6 sm:p-10">
           <h2 className="font-[Fraunces] text-2xl font-semibold tracking-tight text-[#1A1A1A] dark:text-[#F1F5F9]">
             Before you buy or sell
           </h2>
           <ul className="mt-5 space-y-3">
             {GUIDES.map((g) => (
               <li key={g.to}>
-                <Link to={g.to} className="font-[DM_Sans] text-base font-medium text-[#0D9488] underline dark:text-[#14B8A6]">
+                <Link to={g.to} className="font-[DM_Sans] text-base font-medium text-[#0F766E] underline dark:text-[#14B8A6]">
                   {g.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </section>
+      </div>
     </MarketingShell>
   );
 };

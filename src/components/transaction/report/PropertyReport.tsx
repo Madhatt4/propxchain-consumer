@@ -97,7 +97,7 @@ export function PropertyReport({ report, geometry, addressLine, anomalies, actio
   const postcode = loc?.postcode ?? report.postcode;
   const place = [addressLine?.trim(), postcode].filter(Boolean).join(', ');
   return (
-    <article aria-label="Property report" className={`overflow-hidden rounded-xl border ${R.rule} ${R.paper}`}>
+    <article aria-label="Property report" className={`px-report overflow-hidden rounded-xl border ${R.rule} ${R.paper}`}>
       <header className="px-4 pb-5 pt-6 sm:px-7 lg:px-10 2xl:px-14">
         <p className={`m-0 text-sm ${R.ink2} ${R.mono}`}>{[place, loc?.admin_district].filter(Boolean).join(' · ')}</p>
         <h2 className="m-0 mt-1 font-[Fraunces] text-[2rem] 2xl:text-[2.5rem] font-black leading-[1.05] tracking-[-0.03em] text-[#1A1A1A] dark:text-[#F1F5F9]">Property report</h2>

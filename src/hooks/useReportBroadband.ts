@@ -4,9 +4,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { lookupBroadband, type BroadbandAnswer } from '../services/broadband.service';
-import { useAuthStore } from '../stores/authStore';
 
-export type ReportBroadband = BroadbandAnswer | 'signed-out' | 'checking';
+export type ReportBroadband = BroadbandAnswer | 'checking';
 
 export interface UseReportBroadbandResult {
   broadband: ReportBroadband | undefined;
@@ -19,11 +18,10 @@ interface HeldAnswer {
 }
 
 export function useReportBroadband(postcode: string | null, addressLine: string | null | undefined, isEnabled: boolean): UseReportBroadbandResult {
-  const isSignedIn = useAuthStore((state) => state.isAuthenticated);
   const [held, setHeld] = useState<HeldAnswer | null>(null);
   const [attempt, setAttempt] = useState(0);
   const address = addressLine?.trim() ?? '';
-  const shouldAsk = isEnabled && Boolean(postcode) && isSignedIn && address !== '';
+  const shouldAsk = isEnabled && Boolean(postcode) && address !== '';
   const key = `${postcode ?? ''}|${address}|${attempt}`;
 
   useEffect(() => {
@@ -39,7 +37,6 @@ export function useReportBroadband(postcode: string | null, addressLine: string 
 
   const retry = useCallback((): void => setAttempt((n) => n + 1), []);
   if (!isEnabled || !postcode) return { broadband: undefined, retry };
-  if (!isSignedIn) return { broadband: 'signed-out', retry };
   if (!address) return { broadband: 'no-match', retry };
   return { broadband: held?.key === key ? held.answer : 'checking', retry };
 }
