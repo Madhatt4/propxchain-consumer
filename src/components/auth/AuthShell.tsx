@@ -47,10 +47,10 @@ const AuthShell: React.FC<AuthShellProps> = ({ children, topLink }) => {
 
             <div className="mt-auto pb-2">
               <p className="font-dm-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
-                Your property. Your transaction. Your control.
+                Take control of your property transaction
               </p>
               <p className="mt-3 max-w-[18ch] font-fraunces text-4xl font-bold leading-[1.1] text-[#1A1A1A] xl:text-[2.75rem]">
-                Take control of your property transaction.
+                Your property. Your deal. Your control.
               </p>
               <ul className="mt-10 space-y-3">
                 {TRUST_POINTS.map(({ icon: Icon, text }) => (

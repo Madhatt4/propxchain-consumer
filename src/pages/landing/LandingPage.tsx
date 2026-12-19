@@ -37,7 +37,7 @@ const LandingPage: FC = () => {
   const { isDark, toggleTheme } = useMarketingTheme();
 
   useEffect(() => {
-    document.title = 'PropXchain — Your property. Your transaction. Your control.';
+    document.title = 'PropXchain — Your property. Your deal. Your control.';
   }, []);
 
   // Smooth-scroll to a section, with an instant fallback for embeds/webviews
