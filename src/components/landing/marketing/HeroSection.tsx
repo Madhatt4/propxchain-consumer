@@ -105,7 +105,7 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
 
         <div className="px-hero-copy flex-1 flex flex-col items-center justify-center text-center py-10">
           <span className="px-hero-eyebrow px-up" style={{ marginBottom: '1.5rem', animationDelay: '300ms' }}>
-            Your property. Your deal. Your control.
+            Your property. Your transaction. Your control.
           </span>
 
           <h1
@@ -119,7 +119,7 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
               animationDelay: '100ms',
             }}
           >
-            Buy or sell your home <em>free</em>, with every step in view.
+            Take control of your <em>property transaction.</em>
           </h1>
 
           <p
@@ -132,8 +132,8 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
               animationDelay: '500ms',
             }}
           >
-            Sellers, buyers, conveyancers, developers and agents on one transaction and one ledger, across
-            England and Wales.
+            Buy or sell your home free, with every step in view. Sellers, buyers, conveyancers, developers and
+            agents on one transaction and one ledger, across England and Wales.
           </p>
 
           <HeroAddressCheck />
