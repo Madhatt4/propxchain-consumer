@@ -13,7 +13,7 @@ const CompliancePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center cursor-pointer" onClick={() => navigate('/')}>
-              <Logo variant="mark" tone="onLight" to={null} className="h-11 w-auto" />
+              <Logo variant="mark" tone="onLight" to={null} className="h-8 sm:h-11 w-auto" />
             </div>
             <nav className="hidden md:flex space-x-8">
               <button
@@ -35,16 +35,16 @@ const CompliancePage: React.FC = () => {
                 About
               </button>
             </nav>
-            <div className="flex space-x-4">
+            <div className="flex shrink-0 gap-1 sm:gap-4">
               <button
                 onClick={() => navigate('/login')}
-                className="px-4 py-2 text-black dark:text-[#F1F5F9] hover:text-gray-700 dark:hover:text-[#CBD5E1] font-medium"
+                className="hidden min-[360px]:block px-3 sm:px-4 py-2 text-black dark:text-[#F1F5F9] hover:text-gray-700 dark:hover:text-[#CBD5E1] font-medium"
               >
                 Login
               </button>
               <button
                 onClick={() => navigate('/register')}
-                className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 dark:ring-1 dark:ring-[#334155] font-medium"
+                className="px-3 sm:px-4 py-2 whitespace-nowrap bg-black text-white rounded-lg hover:bg-gray-800 dark:ring-1 dark:ring-[#334155] font-medium"
               >
                 Get Started
               </button>
