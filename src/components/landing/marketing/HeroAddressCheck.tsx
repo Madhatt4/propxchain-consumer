@@ -21,10 +21,10 @@ export function HeroAddressCheck(): JSX.Element {
   };
 
   return (
-    <div className="px-up w-full max-w-2xl" style={{ margin: '0 0 2rem', animationDelay: '650ms' }}>
+    <div className="card px-up w-full max-w-2xl text-left" style={{ margin: '0 0 2rem', padding: '1.1rem', animationDelay: '650ms' }}>
       <p
         className="font-micro uppercase text-[0.7rem] tracking-[0.12em] mb-3"
-        style={{ color: 'var(--fg-2)' }}
+        style={{ color: 'var(--t)' }}
       >
         Free property check · flood, heritage, planning, sold prices
       </p>

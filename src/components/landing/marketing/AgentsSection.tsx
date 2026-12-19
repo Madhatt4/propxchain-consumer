@@ -58,8 +58,7 @@ export function AgentsSection({ onScrollTo }: AgentsSectionProps): JSX.Element {
   return (
     <AudienceSection
       id="agents"
-      background="ink2"
-      eyebrow="🏡 For estate agents"
+      eyebrow="For estate agents"
       titleLead="A full agency CRM."
       titleKey="Free."
       lead="Valuations, listings, applicants, viewings, offers and the memorandum of sale in one place. When an offer is accepted the sale carries on in the same record, so what you type once flows to the transaction, the pack and the conveyancer's brief."

@@ -2,9 +2,27 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 /**
- * Content for the cinematic marketing landing page. Copy is verbatim from the
- * approved design reference (_design-reference/landing.html) — do not paraphrase.
+ * Content for the marketing landing page (glass redesign, option A).
  */
+
+import type { LucideIcon } from 'lucide-react';
+import {
+  Bot,
+  Building,
+  Building2,
+  ClipboardList,
+  Eye,
+  FileSignature,
+  Home,
+  KeyRound,
+  Landmark,
+  Link2,
+  Lock,
+  PenLine,
+  Scale,
+  Search,
+  Users,
+} from 'lucide-react';
 
 /** In-page sections the nav links, in the header and the footer, scroll to. */
 export const NAV_LINKS: ReadonlyArray<{ id: string; label: string }> = [
@@ -43,7 +61,7 @@ export const PROBLEM_STATS: ProblemStat[] = [
 ];
 
 export interface Step {
-  glyph: string;
+  icon: LucideIcon;
   num: string;
   title: string;
   body: string;
@@ -51,37 +69,37 @@ export interface Step {
 
 export const STEPS: Step[] = [
   {
-    glyph: '🏠',
+    icon: Home,
     num: '01',
     title: 'List your property',
     body: 'Add the details once, or import the estate agent listing. Then hit the Title button to check who owns YOUR property — £7 for the official HM Land Registry record.',
   },
   {
-    glyph: '📋',
+    icon: ClipboardList,
     num: '02',
     title: 'Complete your forms',
     body: 'TA6 and TA10, done yourself with guidance. No gatekeeping, no jargon.',
   },
   {
-    glyph: '🔍',
+    icon: Search,
     num: '03',
     title: 'Order your searches',
     body: 'Local, drainage and environmental — you pay, you receive, you’re in control. No "We are waiting for searches" excuses.',
   },
   {
-    glyph: '⛓️',
+    icon: Link2,
     num: '04',
     title: 'Track every milestone',
     body: 'Each step recorded on-chain, visible to everyone who needs to see it, in real time.',
   },
   {
-    glyph: '📜',
+    icon: FileSignature,
     num: '05',
     title: 'Exchange with confidence',
     body: 'Legally valid e-signature. (coming soon)',
   },
   {
-    glyph: '🔑',
+    icon: KeyRound,
     num: '06',
     title: 'Complete and register',
     body: 'Filed directly with HM Land Registry through the Business Gateway. Keys in hand.',
@@ -91,22 +109,22 @@ export const STEPS: Step[] = [
 export interface AudienceCard {
   /** Section id the card scrolls to. */
   id: string;
-  glyph: string;
+  icon: LucideIcon;
   name: string;
   line: string;
   cta: string;
 }
 
 export const AUDIENCE_CARDS: AudienceCard[] = [
-  { id: 'sellers', glyph: '🏠', name: 'Sellers', line: 'Run your own sale. Save around £2,000.', cta: 'Take charge' },
-  { id: 'buyers', glyph: '👁️', name: 'Buyers', line: 'Watch the transaction live. Completely free.', cta: 'See it live' },
-  { id: 'conveyancers', glyph: '⚖️', name: 'Conveyancers', line: 'Referrals with a clean brief. You quote.', cta: 'Join the panel' },
-  { id: 'developers', glyph: '🏗️', name: 'Developers', line: 'Every plot tracked. Every completion hit.', cta: 'See the pipeline' },
-  { id: 'agents', glyph: '🏡', name: 'Estate agents', line: 'Sales progression without the phone calls.', cta: 'Partner up' },
+  { id: 'sellers', icon: Home, name: 'Sellers', line: 'Run your own sale. Save around £2,000.', cta: 'Take charge' },
+  { id: 'buyers', icon: Eye, name: 'Buyers', line: 'Watch the transaction live. Completely free.', cta: 'See it live' },
+  { id: 'conveyancers', icon: Scale, name: 'Conveyancers', line: 'Upfront information, ready for your case management system.', cta: 'Join the panel' },
+  { id: 'developers', icon: Building2, name: 'Developers', line: 'Every plot tracked. Every completion hit.', cta: 'See the pipeline' },
+  { id: 'agents', icon: Users, name: 'Estate agents', line: 'Sales progression without the phone calls.', cta: 'Partner up' },
 ];
 
 export interface Feature {
-  glyph: string;
+  icon: LucideIcon;
   title: string;
   body: string;
   /** Highlighted (teal) card — the AI guide. */
@@ -115,32 +133,32 @@ export interface Feature {
 
 export const FEATURES: Feature[] = [
   {
-    glyph: '⛓️',
+    icon: Link2,
     title: 'Recorded on the Internet Computer',
     body: 'Every milestone is written to the ICP blockchain — an immutable, shared source of truth.',
   },
   {
-    glyph: '🔒',
+    icon: Lock,
     title: 'Only hashes go on-chain',
     body: 'Only SHA-256 hashes go on-chain, never the documents themselves. GDPR-compliant by design.',
   },
   {
-    glyph: '✍️',
+    icon: PenLine,
     title: 'Legally valid exchange',
     body: 'This is done by your chosen Conveyancer, full legal weight for exchange of contracts in England & Wales.',
   },
   {
-    glyph: '💰',
+    icon: Landmark,
     title: 'Client funds with your conveyancer',
     body: 'Deposit and completion monies are handled by your chosen Conveyancer through their regulated client account, monitored at every step.',
   },
   {
-    glyph: '🏛️',
+    icon: Building,
     title: 'HM Land Registry integration',
     body: 'A direct connection to the Business Gateway. Hit the Title button when you list — £7 pulls the official record and names the registered owner.',
   },
   {
-    glyph: '🤖',
+    icon: Bot,
     title: 'AI guide',
     body: 'Walks you through each step, so you always know what happens next.',
     teal: true,

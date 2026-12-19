@@ -11,13 +11,13 @@ export function MediaStrip(): JSX.Element | null {
   }
 
   return (
-    <section id="media" className="px-media divider-top" data-screen-label="Media">
+    <section id="media" className="px-media" data-screen-label="Media">
       <div className="wrap">
-        <div className="reveal">
+        <div>
           <span className="eyebrow center">As featured in</span>
         </div>
 
-        <ul className="px-media-list reveal">
+        <ul className="px-media-list">
           {items.map((item) => (
             <li key={item.href}>
               <a

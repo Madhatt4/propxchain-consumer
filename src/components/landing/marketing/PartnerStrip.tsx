@@ -18,12 +18,11 @@ export function PartnerStrip(): JSX.Element {
   return (
     <section
       id="partners"
-      className="section-pad divider-top"
-      style={{ background: 'var(--ink2)' }}
+      className="section-pad"
       data-screen-label="Partners"
     >
       <div className="wrap">
-        <div className="reveal px-partner-head">
+        <div className="px-partner-head">
           <span className="eyebrow center">Working with</span>
           <h2 className="h-sec">
             Every report has a <span className="key">name on it.</span>
@@ -34,7 +33,7 @@ export function PartnerStrip(): JSX.Element {
           </p>
         </div>
 
-        <ul className="px-partner-grid reveal">
+        <ul className="px-partner-grid">
           {PARTNERS.map((partner) => (
             <li key={partner.name}>
               <a

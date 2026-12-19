@@ -27,9 +27,7 @@ export function SiteFooter({ onScrollTo }: SiteFooterProps): JSX.Element {
   const linkStyle = { fontSize: '0.8rem', color: 'var(--fg-3)' };
 
   return (
-    <footer
-      className="divider-top"
-      style={{ padding: '3rem 3.5rem', background: 'var(--ink2)', borderTop: '1px solid var(--card-border)' }}
+    <footer style={{ padding: '3rem 3.5rem', borderTop: '1px solid var(--card-border)' }}
     >
       <div className="wrap flex flex-wrap items-center justify-between gap-6">
         <Wordmark className="text-[1.2rem] text-[color:var(--fg)]" accentClassName="text-[color:var(--t)]" />
