@@ -16,9 +16,11 @@ import MarketingFooter from './MarketingFooter';
  * The existing v1 ConsumerLandingPage at `/` does NOT use this shell;
  * it has its own header/footer baked in and stays untouched.
  */
-const MarketingShell: React.FC<{ children: ReactNode }> = ({ children }) => {
+const SHELL_CLS = 'min-h-screen text-[#1A1A1A] dark:text-[#E5E7EB] transition-colors';
+
+const MarketingShell: React.FC<{ children: ReactNode; glass?: boolean }> = ({ children, glass = false }) => {
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#1A1A1A] dark:bg-[#0B1120] dark:text-[#E5E7EB] transition-colors">
+    <div className={glass ? `px-check ${SHELL_CLS}` : `bg-[#FAFAF8] dark:bg-[#0B1120] ${SHELL_CLS}`}>
       <MarketingHeader />
       <main>{children}</main>
       <MarketingFooter />

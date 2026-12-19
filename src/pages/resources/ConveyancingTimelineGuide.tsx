@@ -43,7 +43,7 @@ const TIMELINE_ROWS: React.ReactNode[][] = [
 ];
 
 const ConveyancingTimelineGuide: React.FC = () => (
-  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Every milestone in this timeline is tracked and time-stamped in a PropXchain transaction.', label: 'Start your transaction free' }}>
+  <ResourceLayout meta={meta} lede={LEDE} productLink={{ to: '/register', lead: 'Every milestone in this timeline is tracked and time-stamped in a PropXchain transaction.', label: 'Start on the free app' }}>
     <GuideH2>The quick answer</GuideH2>
     <GuideP>
       Rightmove reported that the average time from sale agreed to completion

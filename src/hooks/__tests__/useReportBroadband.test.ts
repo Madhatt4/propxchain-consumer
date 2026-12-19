@@ -20,11 +20,12 @@ describe('useReportBroadband', () => {
     signIn(true);
   });
 
-  it('should report signed-out without calling Ofcom when nobody is signed in', () => {
+  it('should ask Ofcom for a visitor who is not signed in', async () => {
     signIn(false);
+    lookupBroadband.mockResolvedValue({ maxDownMbps: 900, maxUpMbps: 100 });
     const { result } = renderHook(() => useReportBroadband('SG19 1AA', '1 High Street', true));
-    expect(result.current.broadband).toBe('signed-out');
-    expect(lookupBroadband).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.broadband).toEqual({ maxDownMbps: 900, maxUpMbps: 100 }));
+    expect(lookupBroadband).toHaveBeenCalledWith({ postcode: 'SG19 1AA', address: '1 High Street' });
   });
 
   it('should stay hidden when the report is not live', () => {

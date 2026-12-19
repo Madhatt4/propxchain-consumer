@@ -1,0 +1,103 @@
+.px-check {
+  --pc-bg: #d5f0ec;
+  --pc-glass: rgba(255, 255, 255, 0.42);
+  --pc-raised: rgba(255, 255, 255, 0.62);
+  --pc-well: rgba(255, 255, 255, 0.6);
+  --pc-edge: rgba(148, 163, 184, 0.32);
+  --pc-hi: rgba(255, 255, 255, 0.95);
+  --pc-shadow: 0 10px 32px rgba(15, 60, 55, 0.1);
+  --pc-bar: rgba(234, 248, 246, 0.82);
+  --pc-glow-1: rgba(20, 184, 166, 0.5);
+  --pc-glow-2: rgba(94, 234, 212, 0.55);
+  --pc-glow-3: rgba(13, 148, 136, 0.4);
+  --pc-blur: blur(20px) saturate(160%);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+html.dark .px-check {
+  --pc-bg: #06262a;
+  --pc-glass: rgba(255, 255, 255, 0.08);
+  --pc-raised: rgba(255, 255, 255, 0.11);
+  --pc-well: rgba(255, 255, 255, 0.06);
+  --pc-edge: rgba(148, 163, 184, 0.2);
+  --pc-hi: rgba(255, 255, 255, 0.14);
+  --pc-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --pc-bar: rgba(8, 44, 48, 0.82);
+  --pc-glow-1: rgba(45, 212, 191, 0.5);
+  --pc-glow-2: rgba(94, 234, 212, 0.3);
+  --pc-glow-3: rgba(20, 184, 166, 0.45);
+}
+
+.px-check::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 12% 0%, var(--pc-glow-1), transparent 70%),
+    radial-gradient(45% 40% at 96% 18%, var(--pc-glow-2), transparent 70%),
+    radial-gradient(55% 45% at 62% 100%, var(--pc-glow-3), transparent 70%),
+    var(--pc-bg);
+}
+
+.px-check .font-\[Fraunces\] {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.px-check .font-\[DM_Sans\] {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.px-check > header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--pc-bar);
+  border-color: var(--pc-edge);
+  -webkit-backdrop-filter: var(--pc-blur);
+  backdrop-filter: var(--pc-blur);
+}
+
+.px-check > footer {
+  background: transparent;
+}
+
+.px-check-card,
+.px-check.px-check .px-report {
+  background: var(--pc-glass);
+  border: 1px solid var(--pc-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--pc-hi), var(--pc-shadow);
+  -webkit-backdrop-filter: var(--pc-blur);
+  backdrop-filter: var(--pc-blur);
+}
+
+.px-check.px-check .px-report {
+  background: var(--pc-raised);
+}
+
+.px-check.px-check .px-report .bg-white {
+  background: var(--pc-well);
+}
+
+.px-check.px-check :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select) {
+  background: var(--pc-well);
+  border-color: var(--pc-edge);
+  border-radius: 12px;
+}
+
+.px-check.px-check .px-report nav[aria-label='Report sections'] {
+  background: var(--pc-well);
+  border-color: var(--pc-edge);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .px-check-card,
+  .px-check.px-check .px-report {
+    background: var(--pc-bg);
+  }
+}
