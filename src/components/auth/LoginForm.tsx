@@ -73,7 +73,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, warning }) => {
 
   return (
     <>
-      <p id={LOGIN_FORM_LEDE_ID} className="mt-3 max-w-md font-dm-sans text-base text-[#6B7280]">
+      <p id={LOGIN_FORM_LEDE_ID} className="mt-3 max-w-md font-dm-sans text-base text-[#3D4853]">
         {authMethod === 'select'
           ? 'Choose how you want to sign in.'
           : 'Enter your email and password.'}
@@ -112,21 +112,21 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, warning }) => {
       {/* Both branches are 44px (WCAG 2.5.5) — these were 18px, small grey
           text that read as a caption rather than a link. */}
       {IS_REGISTRATION_OPEN ? (
-        <p className="mt-10 font-dm-sans text-sm text-[#6B7280]">
+        <p className="mt-10 font-dm-sans text-sm text-[#3D4853]">
           New to PropXchain?{' '}
           <Link
             to="/register"
-            className="inline-flex min-h-11 items-center font-medium text-[#0D9488] underline underline-offset-2 hover:text-[#0F766E]"
+            className="inline-flex min-h-11 items-center font-medium text-[#0F766E] underline underline-offset-2 hover:text-[#0F766E]"
           >
             Create an account
           </Link>
         </p>
       ) : (
-        <p className="mt-10 font-dm-sans text-sm text-[#6B7280]">
+        <p className="mt-10 font-dm-sans text-sm text-[#3D4853]">
           Sign-ups open at launch.{' '}
           <Link
             to={PRELAUNCH_CAPTURE_PATH}
-            className="inline-flex min-h-11 items-center font-medium text-[#0D9488] underline underline-offset-2 hover:text-[#0F766E]"
+            className="inline-flex min-h-11 items-center font-medium text-[#0F766E] underline underline-offset-2 hover:text-[#0F766E]"
           >
             Get the free Home Mover Report
           </Link>{' '}
@@ -179,13 +179,13 @@ const MethodSelection: React.FC<MethodSelectionProps> = ({
     <OAuthButtons disabled={isLoading || iiLoading} />
 
     <div className="flex items-center gap-3 py-1">
-      <span className="h-px flex-1 bg-[#E5E7EB]" />
-      <span className="font-dm-sans text-xs uppercase tracking-wide text-[#9CA3AF]">or</span>
-      <span className="h-px flex-1 bg-[#E5E7EB]" />
+      <span className="px-auth-rule h-px flex-1" />
+      <span className="font-dm-sans text-xs uppercase tracking-wide text-[#3D4853]">or</span>
+      <span className="px-auth-rule h-px flex-1" />
     </div>
 
     <MethodCard
-      icon={<Mail className="h-5 w-5 text-[#5F8A68]" />}
+      icon={<Mail className="h-5 w-5" />}
       title="Continue with email"
       subtitle="Sign in with your email and password."
       onClick={onSelectEmail}
@@ -201,9 +201,9 @@ const MethodSelection: React.FC<MethodSelectionProps> = ({
     <MethodCard
       icon={
         iiLoading ? (
-          <Loader2 className="h-5 w-5 animate-spin text-[#5F8A68]" />
+          <Loader2 className="h-5 w-5 animate-spin" />
         ) : (
-          <Fingerprint className="h-5 w-5 text-[#5F8A68]" />
+          <Fingerprint className="h-5 w-5" />
         )
       }
       title={iiLoading ? 'Connecting…' : 'Continue with Internet Identity'}
@@ -227,14 +227,14 @@ const MethodCard: React.FC<MethodCardProps> = ({ icon, title, subtitle, onClick,
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="group flex w-full items-start gap-4 rounded-md border border-[#E5E7EB] bg-white px-4 py-4 text-left transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60"
+    className="px-auth-option flex w-full items-center gap-4 px-4 py-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
   >
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#DAE5DC]/60 group-hover:bg-[#DAE5DC]">
+    <span className="px-auth-tile">
       {icon}
     </span>
     <span>
       <span className="block font-dm-sans text-sm font-semibold text-[#1A1A1A]">{title}</span>
-      <span className="mt-0.5 block font-dm-sans text-sm text-[#6B7280]">{subtitle}</span>
+      <span className="mt-0.5 block font-dm-sans text-sm text-[#3D4853]">{subtitle}</span>
     </span>
   </button>
 );

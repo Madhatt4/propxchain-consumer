@@ -41,7 +41,7 @@ const PROVIDERS: { id: OAuthProvider; label: string; Mark: React.FC }[] = [
 ];
 
 const PROVIDER_BUTTON_CLASS =
-  'flex w-full items-center justify-center gap-3 rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] transition-colors hover:border-[#84A98C] hover:bg-[#F0F5F0] disabled:cursor-not-allowed disabled:opacity-60';
+  'px-auth-option flex w-full items-center justify-center gap-3 px-4 py-3 font-dm-sans text-sm font-medium text-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-60';
 
 const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in' }) => {
   const { pending, googleError, startRedirect, signInWithGoogleCredential } = useOAuthSignIn(intent);
@@ -72,7 +72,7 @@ const OAuthButtons: React.FC<OAuthButtonsProps> = ({ disabled, intent = 'sign-in
       )}
       {visibleProviders.map(({ id, label, Mark }) => (
         <button key={id} type="button" onClick={() => startRedirect(id)} disabled={isLocked} className={PROVIDER_BUTTON_CLASS}>
-          {pending === id ? <Loader2 className="h-5 w-5 animate-spin text-[#5F8A68]" /> : <Mark />}
+          {pending === id ? <Loader2 className="h-5 w-5 animate-spin text-[#0F766E]" /> : <Mark />}
           <span>{label}</span>
         </button>
       ))}

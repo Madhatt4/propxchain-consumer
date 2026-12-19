@@ -22,13 +22,13 @@ import { supabaseAuthService } from '../../services/supabase.auth.service';
 import AuthShell from './AuthShell';
 
 const inputClasses =
-  'mt-2 w-full rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-base text-[#1A1A1A] focus:border-[#0D9488] focus:outline-none focus:ring-1 focus:ring-[#0D9488]';
+  'mt-2 w-full rounded-md border border-[#E5E7EB] bg-white px-4 py-3 font-dm-sans text-base text-[#1A1A1A] focus:border-[#0F766E] focus:outline-none focus:ring-1 focus:ring-[#0F766E]';
 
 const primaryButtonClasses =
-  'inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[#0D9488] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]';
+  'inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[#0F766E] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]';
 
 const linkClasses =
-  'inline-flex min-h-11 items-center font-dm-sans text-sm font-medium text-[#0D9488] underline underline-offset-2 transition-colors hover:text-[#0F766E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D9488]';
+  'inline-flex min-h-11 items-center font-dm-sans text-sm font-medium text-[#0F766E] underline underline-offset-2 transition-colors hover:text-[#0F766E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]';
 
 const PasswordResetForm: React.FC = () => {
   const navigate = useNavigate();
@@ -67,8 +67,8 @@ const PasswordResetForm: React.FC = () => {
   if (isEmailSent) {
     return (
       <AuthShell topLink={{ label: 'Sign in', to: '/login' }}>
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0F5F0]">
-          <MailCheck className="h-6 w-6 text-[#0D9488]" aria-hidden />
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/70">
+          <MailCheck className="h-6 w-6 text-[#0F766E]" aria-hidden />
         </div>
         <h1
           ref={sentHeadingRef}
@@ -77,11 +77,11 @@ const PasswordResetForm: React.FC = () => {
         >
           Check your email.
         </h1>
-        <p className="mt-3 font-dm-sans text-base text-[#6B7280]">
+        <p className="mt-3 font-dm-sans text-base text-[#3D4853]">
           We sent reset instructions to <strong className="text-[#1A1A1A]">{email}</strong>. The
           link is good for one use.
         </p>
-        <p className="mt-4 font-dm-sans text-sm text-[#6B7280]">
+        <p className="mt-4 font-dm-sans text-sm text-[#3D4853]">
           Nothing arrived? Check your spam folder, or send it again.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -101,7 +101,7 @@ const PasswordResetForm: React.FC = () => {
       <h1 className="font-fraunces text-[2rem] font-semibold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
         Reset your password.
       </h1>
-      <p className="mt-3 font-dm-sans text-base text-[#6B7280]">
+      <p className="mt-3 font-dm-sans text-base text-[#3D4853]">
         Enter your email address and we&rsquo;ll send you a link to set a new one.
       </p>
 
@@ -139,7 +139,7 @@ const PasswordResetForm: React.FC = () => {
         </button>
       </form>
 
-      <div className="mt-6 border-t border-[#E5E7EB] pt-4">
+      <div className="mt-6 border-t border-[rgba(148,163,184,0.32)] pt-4">
         {/* Was window.location.href — a full document reload in a SPA. */}
         <button type="button" onClick={() => navigate('/login')} className={linkClasses}>
           Back to sign in

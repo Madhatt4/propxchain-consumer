@@ -98,8 +98,8 @@ const ResetPasswordPage: React.FC = () => {
     return (
       <AuthShell>
         <div className="flex flex-col items-center justify-center text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#5F8A68]" />
-          <p className="mt-4 font-dm-sans text-sm text-[#6B7280]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#0F766E]" />
+          <p className="mt-4 font-dm-sans text-sm text-[#3D4853]">
             Verifying your recovery link…
           </p>
         </div>
@@ -110,13 +110,13 @@ const ResetPasswordPage: React.FC = () => {
   if (isSuccess) {
     return (
       <AuthShell>
-        <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#DAE5DC]">
-          <CheckCircle className="h-6 w-6 text-[#5F8A68]" />
+        <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/70">
+          <CheckCircle className="h-6 w-6 text-[#0F766E]" />
         </div>
         <h1 className="font-fraunces text-[2rem] font-semibold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
           Password updated.
         </h1>
-        <p className="mt-3 max-w-md font-dm-sans text-base text-[#6B7280]">
+        <p className="mt-3 max-w-md font-dm-sans text-base text-[#3D4853]">
           Redirecting you to sign in…
         </p>
       </AuthShell>
@@ -131,7 +131,7 @@ const ResetPasswordPage: React.FC = () => {
       <h1 className="font-fraunces text-[2rem] font-semibold leading-tight tracking-tight text-[#1A1A1A] sm:text-[2.5rem]">
         Reset your password.
       </h1>
-      <p className="mt-3 max-w-md font-dm-sans text-base text-[#6B7280]">
+      <p className="mt-3 max-w-md font-dm-sans text-base text-[#3D4853]">
         Choose a new password to finish.
       </p>
 
@@ -148,7 +148,7 @@ const ResetPasswordPage: React.FC = () => {
               New password
             </label>
             <div className="relative mt-2">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3D4853]" />
               <input
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
@@ -158,14 +158,14 @@ const ResetPasswordPage: React.FC = () => {
                 className={`${inputBase} pr-12 ${
                   formErrors.password
                     ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
-                    : 'border-[#E5E7EB] focus:border-[#0D9488] focus:ring-[#0D9488]'
+                    : 'border-[#E5E7EB] focus:border-[#0F766E] focus:ring-[#0F766E]'
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#6B7280] transition-colors hover:text-[#1A1A1A]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#3D4853] transition-colors hover:text-[#1A1A1A]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -182,7 +182,7 @@ const ResetPasswordPage: React.FC = () => {
               Confirm password
             </label>
             <div className="relative mt-2">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3D4853]" />
               <input
                 {...register('confirmPassword')}
                 type={showPassword ? 'text' : 'password'}
@@ -192,7 +192,7 @@ const ResetPasswordPage: React.FC = () => {
                 className={`${inputBase} ${
                   formErrors.confirmPassword
                     ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
-                    : 'border-[#E5E7EB] focus:border-[#0D9488] focus:ring-[#0D9488]'
+                    : 'border-[#E5E7EB] focus:border-[#0F766E] focus:ring-[#0F766E]'
                 }`}
               />
             </div>
@@ -206,7 +206,7 @@ const ResetPasswordPage: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0D9488] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0F766E] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
           >
             {isLoading ? (
               <>
