@@ -132,8 +132,10 @@ export function HeroSection({ isDark, onToggleTheme, onScrollTo }: HeroSectionPr
               animationDelay: '500ms',
             }}
           >
-            Buy or sell your home free, with every step in view. Sellers, buyers, conveyancers, developers and
-            agents on one transaction and one ledger, across England and Wales.
+            A free app that puts you in control of your sale or purchase and keeps every step transparent.
+            Sellers, buyers, conveyancers, developers and agents on one transaction and one ledger, across
+            England and Wales. Searches and checks are priced when you order them, and your conveyancer quotes
+            you directly.
           </p>
 
           <HeroAddressCheck />

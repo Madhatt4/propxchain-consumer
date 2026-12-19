@@ -117,7 +117,7 @@ export interface AudienceCard {
 
 export const AUDIENCE_CARDS: AudienceCard[] = [
   { id: 'sellers', icon: Home, name: 'Sellers', line: 'Run your own sale. Save around £2,000.', cta: 'Take charge' },
-  { id: 'buyers', icon: Eye, name: 'Buyers', line: 'Watch the transaction live. Completely free.', cta: 'See it live' },
+  { id: 'buyers', icon: Eye, name: 'Buyers', line: 'Watch the transaction live. The app is free.', cta: 'See it live' },
   { id: 'conveyancers', icon: Scale, name: 'Conveyancers', line: 'Upfront information, ready for your case management system.', cta: 'Join the panel' },
   { id: 'developers', icon: Building2, name: 'Developers', line: 'Every plot tracked. Every completion hit.', cta: 'See the pipeline' },
   { id: 'agents', icon: Users, name: 'Estate agents', line: 'Sales progression without the phone calls.', cta: 'Partner up' },

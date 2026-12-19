@@ -102,7 +102,7 @@ const HowToSignInGuide: React.FC = () => (
         </>,
       ]}
     />
-    <GuideP>Buyers use PropXchain completely free, for as long as they use it.</GuideP>
+    <GuideP>Buyers use the PropXchain app free, for as long as they use it. Your conveyancer and any searches you order are paid as normal.</GuideP>
 
     <GuideH3>Conveyancers &amp; solicitors &mdash; panel application</GuideH3>
     <GuideList

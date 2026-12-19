@@ -180,10 +180,10 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
         id="buyers"
         eyebrow="For buyers"
         titleLead="See everything."
-        titleKey="Pay nothing."
-        lead="Buyers use PropXchain completely free. The same on-chain milestones the seller sees, you see — so you know the sale is real, moving, and how close exchange actually is."
+        titleKey="Miss nothing."
+        lead="Buyers use the PropXchain app free. The same on-chain milestones the seller sees, you see — so you know the sale is real, moving, and how close exchange actually is."
         points={[
-          'Free — no fee, ever, for buyers.',
+          'Free app: no platform fee for buyers. Your conveyancer and any searches you order are paid as normal.',
           "30%+ of sales fall through — spot a stalled transaction before you've spent thousands.",
           "Deposit and completion monies held in your conveyancer's regulated client account.",
         ]}

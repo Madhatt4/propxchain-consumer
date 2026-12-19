@@ -43,7 +43,7 @@ export function FaqSection(): JSX.Element {
           style={{ marginTop: '4rem', padding: '3rem 1.5rem', background: 'var(--t)', color: 'var(--t-ink)' }}
         >
           <h2 className="font-display" style={{ fontWeight: 700, fontSize: 'clamp(1.7rem, 3.4vw, 2.6rem)', margin: 0 }}>
-            Start your sale or purchase today. It is free.
+            Take control of your sale or purchase. The app is free.
           </h2>
           <p style={{ margin: '0.75rem 0 1.75rem', opacity: 0.9 }}>
             You pay only for the searches and checks you order, such as £7 for the official HM Land Registry title.
