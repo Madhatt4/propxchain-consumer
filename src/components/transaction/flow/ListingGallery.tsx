@@ -24,6 +24,7 @@ interface ListingGalleryProps {
   images: ListingImage[];
   floorplanUrl: string | null;
   address: string;
+  isCompact?: boolean;
 }
 
 interface PhotoHeroProps {
@@ -71,13 +72,14 @@ interface ThumbnailRowProps {
   images: ListingImage[];
   activeImage: number;
   onPick: (index: number) => void;
+  isCompact: boolean;
 }
 
-function ThumbnailRow({ images, activeImage, onPick }: ThumbnailRowProps): ReactElement {
+function ThumbnailRow({ images, activeImage, onPick, isCompact }: ThumbnailRowProps): ReactElement {
   const thumbnails = images.slice(0, THUMBNAIL_LIMIT);
   const extraCount = Math.max(images.length - THUMBNAIL_LIMIT, 0);
   return (
-    <div className="mb-4 flex gap-1">
+    <div className={cn('flex gap-1', isCompact ? 'mb-0' : 'mb-4')}>
       {thumbnails.map((image, index) => (
         <button
           key={`${index}-${image.url}`}
@@ -86,7 +88,8 @@ function ThumbnailRow({ images, activeImage, onPick }: ThumbnailRowProps): React
           aria-current={index === activeImage}
           onClick={() => onPick(index)}
           className={cn(
-            'h-12 flex-1 cursor-pointer overflow-hidden rounded-[10px] border transition-colors lg:h-14',
+            'flex-1 cursor-pointer overflow-hidden rounded-[10px] border transition-colors',
+            isCompact ? 'h-9' : 'h-12 lg:h-14',
             index === activeImage
               ? 'border-teal-500/40 bg-teal-50 dark:bg-slate-700/10'
               : 'border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-slate-700/10 dark:bg-slate-700/5 dark:hover:border-slate-600/20',
@@ -134,7 +137,7 @@ function ViewSwitch({ view, onChange }: ViewSwitchProps): ReactElement {
   );
 }
 
-export function ListingGallery({ images, floorplanUrl, address }: ListingGalleryProps): ReactElement {
+export function ListingGallery({ images, floorplanUrl, address, isCompact = false }: ListingGalleryProps): ReactElement {
   const [chosenImage, setActiveImage] = useState(0);
   const [view, setView] = useState<GalleryView>('photos');
   const activeImage = Math.min(chosenImage, Math.max(images.length - 1, 0));
@@ -144,14 +147,14 @@ export function ListingGallery({ images, floorplanUrl, address }: ListingGallery
   return (
     <>
       {floorplanUrl && <ViewSwitch view={view} onChange={setView} />}
-      <div className="relative mb-2 flex h-48 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#131a2e] dark:to-[#0f1628] lg:h-64">
+      <div className={cn('relative mb-2 flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#131a2e] dark:to-[#0f1628]', isCompact ? 'h-32 lg:h-40' : 'h-48 lg:h-64')}>
         {isShowingPlan ? (
           <img src={floorplanUrl} alt={`Floor plan of ${address}`} className="absolute inset-0 z-10 h-full w-full bg-white object-contain" onError={hideBrokenImage} />
         ) : (
           <PhotoHero images={images} activeImage={activeImage} address={address} onStep={step} />
         )}
       </div>
-      {!isShowingPlan && images.length > 1 && <ThumbnailRow images={images} activeImage={activeImage} onPick={setActiveImage} />}
+      {!isShowingPlan && images.length > 1 && <ThumbnailRow images={images} activeImage={activeImage} onPick={setActiveImage} isCompact={isCompact} />}
     </>
   );
 }

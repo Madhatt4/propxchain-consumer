@@ -19,6 +19,8 @@ export interface MoveSnapshot {
 
 const MAX_CHANGES = 5;
 
+const hasKey = (record: object, key: string): boolean => Object.prototype.hasOwnProperty.call(record, key);
+
 export const snapshotKey = (principalId: string, txId: string): string => `route_snapshot_${principalId}_${txId}`;
 
 export function snapshotOf(stalls: readonly DealStall[], stage: DealStage | null, now: number): MoveSnapshot {
@@ -29,7 +31,7 @@ export function snapshotOf(stalls: readonly DealStall[], stage: DealStage | null
   };
 }
 
-const stageName = (stage: string): string => (Object.hasOwn(STAGE_LABELS, stage) ? STAGE_LABELS[stage] : stage);
+const stageName = (stage: string): string => (hasKey(STAGE_LABELS, stage) ? STAGE_LABELS[stage] : stage);
 
 const whoWaits = (owner: DealStall['owner'], side: DealSide): string => {
   if (owner === 'none') return 'Waiting';
@@ -55,7 +57,7 @@ export function changesSince(previous: MoveSnapshot, current: MoveSnapshot, side
 const isSnapshotStall = (value: unknown): value is SnapshotStall => {
   if (typeof value !== 'object' || value === null) return false;
   const stall = value as Partial<SnapshotStall>;
-  return typeof stall.key === 'string' && typeof stall.label === 'string' && typeof stall.owner === 'string' && Object.hasOwn(OWNER_LABELS, stall.owner);
+  return typeof stall.key === 'string' && typeof stall.label === 'string' && typeof stall.owner === 'string' && hasKey(OWNER_LABELS, stall.owner);
 };
 
 const isSnapshot = (value: unknown): value is MoveSnapshot => {

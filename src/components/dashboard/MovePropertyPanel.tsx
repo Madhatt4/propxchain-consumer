@@ -24,10 +24,10 @@ export function MovePropertyPanel({ txId, address, postcode }: MovePropertyPanel
   const hasMedia = (listing?.images?.length ?? 0) > 0 || Boolean(listing?.floorplanUrl);
   if (!hasMedia && !point) return null;
   return (
-    <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-4', hasMedia && point && 'md:grid-cols-2')} data-testid="move-property-panel">
+    <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-3', hasMedia && point && 'md:grid-cols-2')} data-testid="move-property-panel">
       {hasMedia && listing && (
         <div className="min-w-0" data-testid="move-gallery">
-          <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address || address} />
+          <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address || address} isCompact />
         </div>
       )}
       {point && (
@@ -39,7 +39,7 @@ export function MovePropertyPanel({ txId, address, postcode }: MovePropertyPanel
           datasets={[]}
           variant="street"
           caption={MAP_CAPTION}
-          heightClass="h-64"
+          heightClass="h-44"
         />
       )}
     </div>
