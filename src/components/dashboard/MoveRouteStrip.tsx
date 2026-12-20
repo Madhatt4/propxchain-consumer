@@ -3,8 +3,9 @@
 
 import type { ReactElement } from 'react';
 
-import { useTransactionFlow } from '@/hooks/useTransactionFlow';
 import { cn } from '@/lib/utils';
+
+import type { StageConfig } from '@/types/stage.types';
 
 import { routeHeadline, summariseRoute, type RouteSegmentState } from './moveRoute';
 
@@ -16,8 +17,15 @@ const SEGMENT_CLASS: Record<RouteSegmentState, string> = {
 
 const STATE_LABEL: Record<RouteSegmentState, string> = { done: 'done', current: 'next', todo: 'to do' };
 
-export function MoveRouteStrip({ txId }: { txId: string }): ReactElement | null {
-  const { stages, isLoading, error, accessDenied } = useTransactionFlow(txId);
+interface RouteFlow {
+  stages: StageConfig[];
+  isLoading: boolean;
+  error: string | null;
+  accessDenied: boolean;
+}
+
+export function MoveRouteStrip({ flow }: { flow: RouteFlow }): ReactElement | null {
+  const { stages, isLoading, error, accessDenied } = flow;
   if (isLoading) return <p className="m-0 text-sm text-[var(--text-secondary)]">Loading the route…</p>;
   if (accessDenied) return null;
   if (error) return <p className="m-0 text-sm text-[var(--text-secondary)]">The route could not load just now.</p>;
