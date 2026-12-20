@@ -52,6 +52,15 @@ describe('MovePropertyPanel', () => {
     expect(screen.getByText(/MAP/)).toBeInTheDocument();
   });
 
+  it('should keep the gallery in one grid cell so its switch, photo and thumbnails stay together', () => {
+    mocks.getRightmoveData.mockReturnValue(LISTING);
+    mocks.usePostcodePoint.mockReturnValue({ lat: 52.1, lng: -0.3 });
+    renderPanel();
+
+    expect(screen.getByTestId('move-gallery')).toContainElement(screen.getByText('GALLERY 1 High Street'));
+    expect(screen.getByTestId('move-property-panel').children).toHaveLength(2);
+  });
+
   it('should use the full width when only one of the photos and the map is shown', () => {
     mocks.usePostcodePoint.mockReturnValue({ lat: 52.1, lng: -0.3 });
     renderPanel();

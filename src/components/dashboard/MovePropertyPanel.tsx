@@ -26,7 +26,9 @@ export function MovePropertyPanel({ txId, address, postcode }: MovePropertyPanel
   return (
     <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-4', hasMedia && point && 'md:grid-cols-2')} data-testid="move-property-panel">
       {hasMedia && listing && (
-        <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address || address} />
+        <div className="min-w-0" data-testid="move-gallery">
+          <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address || address} />
+        </div>
       )}
       {point && (
         <ReportMap

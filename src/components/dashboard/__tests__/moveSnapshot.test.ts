@@ -97,6 +97,9 @@ describe('snapshot storage', () => {
 
     store.set('k', JSON.stringify({ at: 1, stage: 7, stalls: [] }));
     expect(readSnapshot('k')).toBeNull();
+
+    store.set('k', JSON.stringify({ at: 1, stage: null, stalls: [{ key: 'a', owner: 'constructor', label: 'x' }] }));
+    expect(readSnapshot('k')).toBeNull();
   });
 
   it('should ignore corrupt JSON', () => {

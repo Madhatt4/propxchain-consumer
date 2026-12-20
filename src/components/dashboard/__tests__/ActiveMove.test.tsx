@@ -141,6 +141,18 @@ describe('ActiveMove', () => {
     expect(screen.queryByTestId('since-last-looked')).not.toBeInTheDocument();
   });
 
+  it('should hold back both panels when the flow errored or access was denied', () => {
+    mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    mocks.useTransactionFlow.mockReturnValue(flowOf({ error: 'boom' }));
+    const { unmount } = renderMove();
+    expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+    unmount();
+
+    mocks.useTransactionFlow.mockReturnValue(flowOf({ accessDenied: true }));
+    renderMove();
+    expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+  });
+
   it('should hold back both panels while the flow is still loading', () => {
     mocks.useTransactionFlow.mockReturnValue(flowOf({ isLoading: true }));
     mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });

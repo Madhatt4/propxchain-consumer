@@ -36,8 +36,8 @@ export function SinceLastLooked({ changes, since }: { changes: string[]; since: 
         Since you last looked <span className="text-xs font-normal text-[var(--text-secondary)]">({date})</span>
       </h3>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-[var(--text-secondary)]">
-        {changes.map((change) => (
-          <li key={change}>{change}</li>
+        {changes.map((change, index) => (
+          <li key={`${index}-${change}`}>{change}</li>
         ))}
       </ul>
     </section>
