@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 
 import { ListingGallery } from '@/components/transaction/flow/ListingGallery';
 import { ReportMap } from '@/components/transaction/report/ReportMap';
+import { cn } from '@/lib/utils';
 import { getRightmoveData } from '@/utils/rightmoveStorage';
 
 import { usePostcodePoint } from './usePostcodePoint';
@@ -23,7 +24,7 @@ export function MovePropertyPanel({ txId, address, postcode }: MovePropertyPanel
   const hasMedia = (listing?.images?.length ?? 0) > 0 || Boolean(listing?.floorplanUrl);
   if (!hasMedia && !point) return null;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2" data-testid="move-property-panel">
+    <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-4', hasMedia && point && 'md:grid-cols-2')} data-testid="move-property-panel">
       {hasMedia && listing && (
         <ListingGallery images={listing.images ?? []} floorplanUrl={listing.floorplanUrl} address={listing.address || address} />
       )}

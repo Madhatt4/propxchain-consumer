@@ -5,11 +5,9 @@ import { useState, type ReactElement } from 'react';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import NextStepCard from '@/components/common/NextStepCard';
 import { cn } from '@/lib/utils';
 
-import { MovePropertyPanel } from './MovePropertyPanel';
-import { MoveRouteStrip } from './MoveRouteStrip';
+import { ActiveMove } from './ActiveMove';
 
 export interface RouteMove {
   id: string;
@@ -63,25 +61,13 @@ function MoveTabs({ moves, activeId, onSelect }: { moves: RouteMove[]; activeId:
 }
 
 export function DashboardRoute({ moves }: { moves: RouteMove[] }): ReactElement {
-  const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   if (moves.length === 0) return <AddYourProperty />;
   const active = moves.find((move) => move.id === selectedId) ?? moves[0];
   return (
     <section aria-label="Your route" className="flex flex-col gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5" data-testid="dashboard-route">
       {moves.length > 1 && <MoveTabs moves={moves} activeId={active.id} onSelect={setSelectedId} />}
-      <MoveRouteStrip key={active.id} txId={active.id} />
-      <MovePropertyPanel key={`property-${active.id}`} txId={active.id} address={active.address} postcode={active.postcode ?? ''} />
-      <div>
-        <h2 className="m-0 mb-2 text-base font-semibold text-[var(--text-main)]">One thing to do today</h2>
-        <NextStepCard
-          key={active.id}
-          txId={active.id}
-          variant="compact"
-          dismissible={false}
-          onAction={() => navigate(`/transaction/${active.id}/flow`)}
-        />
-      </div>
+      <ActiveMove key={active.id} move={active} />
     </section>
   );
 }

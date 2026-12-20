@@ -52,6 +52,21 @@ describe('MovePropertyPanel', () => {
     expect(screen.getByText(/MAP/)).toBeInTheDocument();
   });
 
+  it('should use the full width when only one of the photos and the map is shown', () => {
+    mocks.usePostcodePoint.mockReturnValue({ lat: 52.1, lng: -0.3 });
+    renderPanel();
+
+    expect(screen.getByTestId('move-property-panel')).not.toHaveClass('md:grid-cols-2');
+  });
+
+  it('should split into two columns when both are shown', () => {
+    mocks.getRightmoveData.mockReturnValue(LISTING);
+    mocks.usePostcodePoint.mockReturnValue({ lat: 52.1, lng: -0.3 });
+    renderPanel();
+
+    expect(screen.getByTestId('move-property-panel')).toHaveClass('md:grid-cols-2');
+  });
+
   it('should show a floor plan on its own as media', () => {
     mocks.getRightmoveData.mockReturnValue({ ...LISTING, images: [], floorplanUrl: 'plan.png' });
     renderPanel();
