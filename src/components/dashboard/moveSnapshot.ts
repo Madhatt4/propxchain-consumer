@@ -52,10 +52,21 @@ export function changesSince(previous: MoveSnapshot, current: MoveSnapshot, side
   return changes.slice(0, MAX_CHANGES);
 }
 
+const isSnapshotStall = (value: unknown): value is SnapshotStall => {
+  if (typeof value !== 'object' || value === null) return false;
+  const stall = value as Partial<SnapshotStall>;
+  return typeof stall.key === 'string' && typeof stall.label === 'string' && typeof stall.owner === 'string' && stall.owner in OWNER_LABELS;
+};
+
 const isSnapshot = (value: unknown): value is MoveSnapshot => {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Partial<MoveSnapshot>;
-  return typeof candidate.at === 'number' && Array.isArray(candidate.stalls);
+  return (
+    typeof candidate.at === 'number' &&
+    (candidate.stage === null || typeof candidate.stage === 'string') &&
+    Array.isArray(candidate.stalls) &&
+    candidate.stalls.every(isSnapshotStall)
+  );
 };
 
 export function readSnapshot(key: string): MoveSnapshot | null {

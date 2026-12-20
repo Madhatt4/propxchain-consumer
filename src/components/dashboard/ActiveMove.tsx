@@ -24,8 +24,10 @@ export function ActiveMove({ move }: { move: RouteMove }): ReactElement {
   const { stalls, stage, isReady } = useMoveStalls(move.id);
   const current = useMemo(() => (isReady ? snapshotOf(stalls, stage, Date.now()) : null), [isReady, stalls, stage]);
   const previous = useMoveSnapshot(principalId ?? null, move.id, current);
-  const waiting = waitingOnOthers(stalls, flow.dealSide);
-  const changes = previous && current ? changesSince(previous, current, flow.dealSide) : [];
+  const side = flow.dealSide;
+  const isSideKnown = !flow.isLoading && (side === 'buyer' || side === 'seller');
+  const waiting = isSideKnown ? waitingOnOthers(stalls, side) : { shown: [], hidden: 0 };
+  const changes = isSideKnown && previous && current ? changesSince(previous, current, side) : [];
   return (
     <>
       <MoveRouteStrip flow={flow} />

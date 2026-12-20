@@ -131,6 +131,24 @@ describe('ActiveMove', () => {
     expect(screen.getByTestId('since-last-looked')).toHaveTextContent('New: Waiting on the buyer: enquiries waiting for an answer');
   });
 
+  it('should hold back both panels until the viewer side is known', () => {
+    mocks.useTransactionFlow.mockReturnValue(flowOf({ dealSide: 'other' }));
+    mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    mocks.useMoveSnapshot.mockReturnValue({ at: Date.parse('2026-12-18T10:00:00Z'), stage: null, stalls: [] });
+    renderMove();
+
+    expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('since-last-looked')).not.toBeInTheDocument();
+  });
+
+  it('should hold back both panels while the flow is still loading', () => {
+    mocks.useTransactionFlow.mockReturnValue(flowOf({ isLoading: true }));
+    mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    renderMove();
+
+    expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+  });
+
   it('should show nothing on a first visit', () => {
     mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
     renderMove();

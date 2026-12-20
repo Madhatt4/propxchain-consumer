@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { changesSince, readSnapshot, snapshotKey, snapshotOf, writeSnapshot, type MoveSnapshot } from '../moveSnapshot';
 
@@ -71,6 +71,8 @@ describe('snapshot storage', () => {
     });
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it('should round-trip a snapshot under a per-principal, per-move key', () => {
     const snap: MoveSnapshot = snapshotOf([stall('a', 'buyer', 'x')], stage('enquiries'), NOW);
     const key = snapshotKey('p1', 'tx-1');
@@ -83,6 +85,17 @@ describe('snapshot storage', () => {
   it('should ignore stored data that is not a snapshot', () => {
     store.set('k', '{"nope":1}');
 
+    expect(readSnapshot('k')).toBeNull();
+  });
+
+  it('should ignore a snapshot whose stall entries are malformed', () => {
+    store.set('k', JSON.stringify({ at: 1, stage: null, stalls: [null] }));
+    expect(readSnapshot('k')).toBeNull();
+
+    store.set('k', JSON.stringify({ at: 1, stage: null, stalls: [{ key: 'a', owner: 'martian', label: 'x' }] }));
+    expect(readSnapshot('k')).toBeNull();
+
+    store.set('k', JSON.stringify({ at: 1, stage: 7, stalls: [] }));
     expect(readSnapshot('k')).toBeNull();
   });
 
