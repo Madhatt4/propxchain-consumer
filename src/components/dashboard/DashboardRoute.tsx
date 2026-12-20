@@ -8,12 +8,14 @@ import { useNavigate } from 'react-router-dom';
 import NextStepCard from '@/components/common/NextStepCard';
 import { cn } from '@/lib/utils';
 
+import { MovePropertyPanel } from './MovePropertyPanel';
 import { MoveRouteStrip } from './MoveRouteStrip';
 
 export interface RouteMove {
   id: string;
   address: string;
   role: 'buyer' | 'seller';
+  postcode?: string;
 }
 
 const ROLE_LABEL: Record<RouteMove['role'], string> = { seller: 'Selling', buyer: 'Buying' };
@@ -69,6 +71,7 @@ export function DashboardRoute({ moves }: { moves: RouteMove[] }): ReactElement 
     <section aria-label="Your route" className="flex flex-col gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5" data-testid="dashboard-route">
       {moves.length > 1 && <MoveTabs moves={moves} activeId={active.id} onSelect={setSelectedId} />}
       <MoveRouteStrip key={active.id} txId={active.id} />
+      <MovePropertyPanel key={`property-${active.id}`} txId={active.id} address={active.address} postcode={active.postcode ?? ''} />
       <div>
         <h2 className="m-0 mb-2 text-base font-semibold text-[var(--text-main)]">One thing to do today</h2>
         <NextStepCard
