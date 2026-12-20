@@ -109,7 +109,7 @@ function ConveyancersSide(): JSX.Element {
   ];
   return (
     <div className="card" style={{ padding: '1.75rem' }}>
-      <CardLabel>The referral brief</CardLabel>
+      <CardLabel>The matter brief</CardLabel>
       <div className="flex flex-col gap-3" style={{ fontSize: '0.88rem' }}>
         {rows.map((row) => (
           <div key={row} className="flex gap-3">
@@ -206,9 +206,9 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
         eyebrow="For conveyancers"
         titleLead="You quote from"
         titleKey="a clean brief."
-        lead="When a referral lands, the brief already contains the HM Land Registry title summary, the searches the seller has ordered, plain-language party documents, and the AI-surfaced list of likely enquiries. You decide whether to quote with the facts in front of you — not after three rounds of email."
+        lead="The MHCLG reforms put upfront information in front of buyers before they offer. PropXchain gathers it from the seller as the sale is set up, so the matter reaches you with the HM Land Registry title summary, the searches ordered, plain-language party documents and the likely enquiries already in one place. You quote with the facts in front of you — not after three rounds of email."
         points={[
-          "No referral fee — we don't charge you, and we don't pay agents or introducers.",
+          'Built for the upfront-information reforms: title, searches and seller forms arrive complete, not chased.',
           'CLC practice ID is all you need — we autofill the rest from the public register.',
           'Free to join. No case management software to learn, no subscription — you stay on your stack.',
         ]}
