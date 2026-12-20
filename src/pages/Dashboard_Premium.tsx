@@ -715,7 +715,7 @@ const Dashboard_PremiumContent: React.FC = () => {
               <p className="m-0 text-base text-[var(--text-secondary)]">{myMovesSummary(sellingCount, buyingCount)}</p>
             )}
             <DashboardRoute
-              moves={visibleTransactions.map((tx) => ({ id: String(tx.id), address: tidyPlotName(tx.propertyAddress || ''), role: getUserRole(tx) }))}
+              moves={transactions.map((tx) => ({ id: String(tx.id), address: tidyPlotName(tx.propertyAddress || ''), role: getUserRole(tx) }))}
             />
             <MoveLinkPanel
               deals={transactions}

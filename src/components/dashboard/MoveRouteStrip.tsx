@@ -14,10 +14,13 @@ const SEGMENT_CLASS: Record<RouteSegmentState, string> = {
   todo: 'bg-[var(--border-color)]',
 };
 
+const STATE_LABEL: Record<RouteSegmentState, string> = { done: 'done', current: 'next', todo: 'to do' };
+
 export function MoveRouteStrip({ txId }: { txId: string }): ReactElement | null {
   const { stages, isLoading, error, accessDenied } = useTransactionFlow(txId);
   if (isLoading) return <p className="m-0 text-sm text-[var(--text-secondary)]">Loading the route…</p>;
-  if (error || accessDenied) return null;
+  if (accessDenied) return null;
+  if (error) return <p className="m-0 text-sm text-[var(--text-secondary)]">The route could not load just now.</p>;
   const summary = summariseRoute(stages);
   if (summary.total === 0) return null;
   return (
@@ -30,7 +33,9 @@ export function MoveRouteStrip({ txId }: { txId: string }): ReactElement | null 
             title={segment.title}
             data-state={segment.state}
             className={cn('h-1.5 flex-1 rounded-full', SEGMENT_CLASS[segment.state])}
-          />
+          >
+            <span className="sr-only">{segment.title}, {STATE_LABEL[segment.state]}</span>
+          </li>
         ))}
       </ol>
     </div>

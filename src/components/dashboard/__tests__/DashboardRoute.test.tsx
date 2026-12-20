@@ -89,6 +89,13 @@ describe('DashboardRoute', () => {
     expect(navigate).toHaveBeenCalledWith('/transaction/tx-1/flow');
   });
 
+  it('should say the route could not load when the flow read fails', () => {
+    flow.useTransactionFlow.mockReturnValue({ stages: [], isLoading: false, error: 'boom', accessDenied: false });
+    renderRoute([SELLING]);
+
+    expect(screen.getByText(/route could not load/i)).toBeInTheDocument();
+  });
+
   it('should show no route when the viewer is not a party to the deal', () => {
     flow.useTransactionFlow.mockReturnValue({ stages: [], isLoading: false, error: null, accessDenied: true });
     renderRoute([SELLING]);

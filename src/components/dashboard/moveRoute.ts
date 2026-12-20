@@ -33,11 +33,10 @@ export function summariseRoute(stages: StageConfig[]): RouteSummary {
     title: stage.title,
     state: segmentState(stage, index === firstOpenIndex),
   }));
-  const done = segments.filter((segment) => segment.state === 'done').length;
   const total = segments.length;
   return {
     segments,
-    position: firstOpenIndex === -1 ? total : done + 1,
+    position: firstOpenIndex === -1 ? total : firstOpenIndex + 1,
     total,
     currentTitle: firstOpenIndex === -1 ? null : segments[firstOpenIndex].title,
   };

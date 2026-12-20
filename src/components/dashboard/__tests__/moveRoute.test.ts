@@ -29,6 +29,13 @@ describe('summariseRoute', () => {
     expect(summary.currentTitle).toBe('Title b');
   });
 
+  it('should number the current stage by its place on the route when a later stage is already done', () => {
+    const summary = summariseRoute([stage('a', 1, 'active'), stage('b', 2, 'completed'), stage('c', 3, 'locked')]);
+
+    expect(summary.position).toBe(1);
+    expect(routeHeadline(summary)).toBe('Stage 1 of 3 · Title a');
+  });
+
   it('should leave the sidebar-only stage out of the route', () => {
     const summary = summariseRoute([stage('seller-4', 4, 'locked'), stage('x', 5, 'active')]);
 
