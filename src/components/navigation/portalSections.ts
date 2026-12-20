@@ -13,7 +13,7 @@ import type { SectionTab } from './SectionTabs';
 export type PortalKind = 'agent' | 'developer' | 'conveyancer';
 
 const PROFESSIONAL_DEALS_LABEL = 'Transactions';
-const CUSTOMER_DEALS_LABEL = 'My moves';
+const CUSTOMER_DEALS_LABEL = 'Dashboard';
 
 const dealsSection = (label: string): SectionTab => ({ label, to: '/dashboard', end: true });
 

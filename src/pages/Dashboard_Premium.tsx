@@ -20,7 +20,6 @@ import { getPartyCountsForTransaction, getRequiredDocumentsForRole } from '../co
 import PortalShell from '../components/navigation/PortalShell';
 import TransactionListCard from '../components/dashboard/TransactionListCard';
 import { myMovesSummary } from '../components/dashboard/myMovesSummary';
-import { DashboardRoute } from '../components/dashboard/DashboardRoute';
 import { MoveLinkPanel } from '../components/dashboard/MoveLinkPanel';
 import { isDealParty, isSellerParty, removeActionFor } from '../lib/dealRemoval';
 import { tidyPlotName } from '../lib/plotLabel';
@@ -670,7 +669,7 @@ const Dashboard_PremiumContent: React.FC = () => {
         sections={portalSections}
         portalName="Dashboard"
         topBar={{
-          title: isListView ? 'My moves' : tidyPlotName(selectedTransaction?.propertyAddress || 'Transaction'),
+          title: isListView ? 'Dashboard' : tidyPlotName(selectedTransaction?.propertyAddress || 'Transaction'),
           subtitle: isListView
             ? undefined
             : [
@@ -678,7 +677,7 @@ const Dashboard_PremiumContent: React.FC = () => {
                 selectedTransaction && `Ref #${selectedTransaction.id.slice(0, 12)}`,
               ].filter(Boolean).join(' · '),
           onBack: isListView ? undefined : handleBackToList,
-          backLabel: 'My moves',
+          backLabel: 'Dashboard',
           displayNameOverride: displayName,
           isAdmin: isAdminFromCanister,
         }}
@@ -714,9 +713,6 @@ const Dashboard_PremiumContent: React.FC = () => {
             {transactions.length > 0 && (
               <p className="m-0 text-base text-[var(--text-secondary)]">{myMovesSummary(sellingCount, buyingCount)}</p>
             )}
-            <DashboardRoute
-              moves={transactions.map((tx) => ({ id: String(tx.id), address: tidyPlotName(tx.propertyAddress || ''), role: getUserRole(tx), postcode: getStoredPostcode(tx.id) || tx.postcode || '' }))}
-            />
             <MoveLinkPanel
               deals={transactions}
               principalId={principalId}
