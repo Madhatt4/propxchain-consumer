@@ -22,10 +22,13 @@ export function ActiveMove({ move }: { move: RouteMove }): ReactElement {
   const { principalId } = useAuthStore();
   const flow = useTransactionFlow(move.id);
   const { stalls, stage, isReady } = useMoveStalls(move.id);
-  const current = useMemo(() => (isReady ? snapshotOf(stalls, stage, Date.now()) : null), [isReady, stalls, stage]);
-  const previous = useMoveSnapshot(principalId ?? null, move.id, current);
   const side = flow.dealSide;
   const isSideKnown = !flow.isLoading && !flow.error && !flow.accessDenied && (side === 'buyer' || side === 'seller');
+  const current = useMemo(
+    () => (isReady && isSideKnown ? snapshotOf(stalls, stage, Date.now()) : null),
+    [isReady, isSideKnown, stalls, stage],
+  );
+  const previous = useMoveSnapshot(principalId ?? null, move.id, current);
   const waiting = isSideKnown ? waitingOnOthers(stalls, side) : { shown: [], hidden: 0 };
   const changes = isSideKnown && previous && current ? changesSince(previous, current, side) : [];
   return (

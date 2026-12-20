@@ -143,14 +143,32 @@ describe('ActiveMove', () => {
 
   it('should hold back both panels when the flow errored or access was denied', () => {
     mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    mocks.useMoveSnapshot.mockReturnValue({ at: Date.parse('2026-12-18T10:00:00Z'), stage: null, stalls: [] });
     mocks.useTransactionFlow.mockReturnValue(flowOf({ error: 'boom' }));
     const { unmount } = renderMove();
     expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('since-last-looked')).not.toBeInTheDocument();
     unmount();
 
     mocks.useTransactionFlow.mockReturnValue(flowOf({ accessDenied: true }));
     renderMove();
     expect(screen.queryByTestId('waiting-on')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('since-last-looked')).not.toBeInTheDocument();
+  });
+
+  it('should not record a snapshot while the flow is errored or access is denied', () => {
+    mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    mocks.useTransactionFlow.mockReturnValue(flowOf({ accessDenied: true }));
+    renderMove();
+
+    expect(mocks.useMoveSnapshot).toHaveBeenLastCalledWith('principal-1', 'tx-1', null);
+  });
+
+  it('should record a snapshot once the side is known and the stalls have loaded', () => {
+    mocks.useMoveStalls.mockReturnValue({ stalls: [stall('buyer', 2)], stage: null, isReady: true });
+    renderMove();
+
+    expect(mocks.useMoveSnapshot.mock.lastCall?.[2]).toMatchObject({ stalls: [{ owner: 'buyer' }] });
   });
 
   it('should hold back both panels while the flow is still loading', () => {
