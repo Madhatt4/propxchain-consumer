@@ -20,6 +20,7 @@ import { getPartyCountsForTransaction, getRequiredDocumentsForRole } from '../co
 import PortalShell from '../components/navigation/PortalShell';
 import TransactionListCard from '../components/dashboard/TransactionListCard';
 import { myMovesSummary } from '../components/dashboard/myMovesSummary';
+import { DashboardRoute } from '../components/dashboard/DashboardRoute';
 import { MoveLinkPanel } from '../components/dashboard/MoveLinkPanel';
 import { isDealParty, isSellerParty, removeActionFor } from '../lib/dealRemoval';
 import { tidyPlotName } from '../lib/plotLabel';
@@ -713,6 +714,9 @@ const Dashboard_PremiumContent: React.FC = () => {
             {transactions.length > 0 && (
               <p className="m-0 text-base text-[var(--text-secondary)]">{myMovesSummary(sellingCount, buyingCount)}</p>
             )}
+            <DashboardRoute
+              moves={visibleTransactions.map((tx) => ({ id: String(tx.id), address: tidyPlotName(tx.propertyAddress || ''), role: getUserRole(tx) }))}
+            />
             <MoveLinkPanel
               deals={transactions}
               principalId={principalId}
