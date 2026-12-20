@@ -19,7 +19,7 @@ const MAP_CAPTION = 'Approximate location, from the postcode';
 
 export function MovePropertyPanel({ txId, address, postcode }: MovePropertyPanelProps): ReactElement | null {
   const listing = getRightmoveData(txId);
-  const point = usePostcodePoint(postcode || listing?.postcode);
+  const point = usePostcodePoint(postcode.trim() || listing?.postcode);
   const hasMedia = (listing?.images?.length ?? 0) > 0 || Boolean(listing?.floorplanUrl);
   if (!hasMedia && !point) return null;
   return (

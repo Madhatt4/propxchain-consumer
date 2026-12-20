@@ -65,4 +65,11 @@ describe('MovePropertyPanel', () => {
 
     expect(mocks.usePostcodePoint).toHaveBeenCalledWith('AB1 2CD');
   });
+
+  it('should treat a whitespace-only postcode as missing and fall back to the listing', () => {
+    mocks.getRightmoveData.mockReturnValue(LISTING);
+    render(<MovePropertyPanel txId="tx-1" address="x" postcode="   " />);
+
+    expect(mocks.usePostcodePoint).toHaveBeenCalledWith('AB1 2CD');
+  });
 });
