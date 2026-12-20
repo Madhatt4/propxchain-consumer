@@ -43,10 +43,10 @@ describe('sectionsFor', () => {
     expect(labels(menu)).toEqual(['Dashboard', 'Matters', 'Clients', 'Diary', 'Quotes', 'Invites', 'Team']);
   });
 
-  it('should call a customer\'s deals My moves and keep the rest of the menu the same', () => {
+  it('should call a customer\'s deals Dashboard and keep the rest of the menu the same', () => {
     const customer = sectionsFor([]);
 
-    expect(customer[0]).toEqual({ label: 'My moves', to: '/dashboard', end: true });
+    expect(customer[0]).toEqual({ label: 'Dashboard', to: '/dashboard', end: true });
     expect(labels(customer).slice(1)).toEqual(labels(COMMON_SECTIONS).slice(1));
   });
 

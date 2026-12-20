@@ -37,7 +37,7 @@ export function LinkedSaleChoice({ purchaseId, sales, chosenSaleId, onChoose }: 
   if (candidates.length === 0) {
     return (
       <p className={NOTE}>
-        Your sale is not on PropXchain yet. Save your declaration now. Once the sale is here you can link it from My moves.
+        Your sale is not on PropXchain yet. Save your declaration now. Once the sale is here you can link it from your Dashboard.
       </p>
     );
   }
@@ -56,7 +56,7 @@ export function LinkedSaleChoice({ purchaseId, sales, chosenSaleId, onChoose }: 
         None of these
       </label>
       <p className={NOTE}>
-        Saving links the two as one move. It is recorded on both audit trails and you can undo it from My moves.
+        Saving links the two as one move. It is recorded on both audit trails and you can undo it from your Dashboard.
       </p>
     </fieldset>
   );
