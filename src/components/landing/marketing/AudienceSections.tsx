@@ -206,9 +206,9 @@ export function AudienceSections({ onScrollTo }: AudienceSectionsProps): JSX.Ele
         eyebrow="For conveyancers"
         titleLead="You quote from"
         titleKey="a clean brief."
-        lead="The MHCLG reforms put upfront information in front of buyers before they offer. PropXchain gathers it from the seller as the sale is set up, so the matter reaches you with the HM Land Registry title summary, the searches ordered, plain-language party documents and the likely enquiries already in one place. You quote with the facts in front of you — not after three rounds of email."
+        lead="The MHCLG upfront-information reforms move property information to the start of a sale. PropXchain gathers what it can from the seller as the sale is set up, so the matter reaches you with the HM Land Registry title summary, any searches ordered, plain-language party documents and the likely enquiries in one place. You quote with the facts in front of you — not after three rounds of email."
         points={[
-          'Built for the upfront-information reforms: title, searches and seller forms arrive complete, not chased.',
+          'Built around upfront information: title, searches and seller forms gathered in one place from the start.',
           'CLC practice ID is all you need — we autofill the rest from the public register.',
           'Free to join. No case management software to learn, no subscription — you stay on your stack.',
         ]}
