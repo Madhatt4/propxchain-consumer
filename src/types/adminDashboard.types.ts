@@ -21,6 +21,7 @@ export type CanisterHealthMap = Record<string, CanisterCycleInfo>;
 export interface SummaryData {
   healthyCanisters: number;
   totalCanisters: number;
+  canisters: CanisterCycleInfo[];
   activeTransactions: number;
   lrBudgetRemaining: number | null;
   lrBudgetTotal: number | null;
@@ -194,7 +195,7 @@ export interface DashboardThread {
 
 // ==================== Tab Types ====================
 
-export type DashboardTab = 'transactions' | 'users' | 'canisters' | 'land-registry' | 'budget' | 'emails' | 'documents' | 'properties' | 'messages' | 'conveyancers';
+export type DashboardTab = 'overview' | 'transactions' | 'users' | 'canisters' | 'land-registry' | 'budget' | 'emails' | 'documents' | 'properties' | 'messages' | 'conveyancers';
 
 // ==================== Hook Return Type ====================
 

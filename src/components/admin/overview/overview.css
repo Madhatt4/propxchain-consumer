@@ -1,0 +1,83 @@
+.ov-panel {
+  --ov-mark: #0d9488;
+  --ov-warning: #d97706;
+  --ov-critical: #dc2626;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--gx-radius, 16px);
+  padding: 20px;
+  min-width: 0;
+}
+.dark .ov-panel {
+  --ov-mark: #14b8a6;
+  --ov-warning: #fbbf24;
+  --ov-critical: #f87171;
+}
+.ov-column {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ov-mark);
+  transform-origin: bottom;
+  transition: opacity 120ms ease;
+}
+.ov-track {
+  position: relative;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--ov-mark) 16%, transparent);
+}
+.ov-bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--ov-mark);
+  transform-origin: left;
+}
+.ov-bar--warning {
+  background: var(--ov-warning);
+}
+.ov-bar--critical {
+  background: var(--ov-critical);
+}
+.ov-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1.5px dashed var(--text-secondary);
+}
+.ov-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.ov-dot--ok {
+  background: var(--ov-mark);
+}
+.ov-dot--warning {
+  background: var(--ov-warning);
+}
+.ov-dot--critical {
+  background: var(--ov-critical);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ov-column {
+    animation: ov-rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ov-bar {
+    animation: ov-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes ov-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ov-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

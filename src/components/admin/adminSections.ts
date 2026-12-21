@@ -4,9 +4,10 @@
 import type { SectionTab } from '@/components/navigation/SectionTabs';
 import type { DashboardTab } from '@/types/adminDashboard.types';
 
-export const DEFAULT_ADMIN_TAB: DashboardTab = 'transactions';
+export const DEFAULT_ADMIN_TAB: DashboardTab = 'overview';
 
-const TAB_LABELS: Record<DashboardTab, string> = {
+export const TAB_LABELS: Record<DashboardTab, string> = {
+  overview: 'Overview',
   transactions: 'Transactions',
   properties: 'Properties',
   documents: 'Documents',
@@ -23,7 +24,7 @@ export function isAdminTab(value: string): value is DashboardTab {
   return Object.prototype.hasOwnProperty.call(TAB_LABELS, value);
 }
 
-function tabSection(tab: DashboardTab, group: string, badge?: number): SectionTab {
+function tabSection(tab: DashboardTab, group?: string, badge?: number): SectionTab {
   const isDefault = tab === DEFAULT_ADMIN_TAB;
   return { label: TAB_LABELS[tab], to: isDefault ? '/admin' : `/admin/${tab}`, end: isDefault, group, badge };
 }
@@ -35,6 +36,7 @@ interface AdminSectionCounts {
 
 export function adminSections({ openTickets, unprocessedEmails }: AdminSectionCounts): SectionTab[] {
   return [
+    tabSection('overview'),
     tabSection('transactions', 'Operations'),
     tabSection('properties', 'Operations'),
     tabSection('documents', 'Operations'),
