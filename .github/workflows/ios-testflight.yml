@@ -1,7 +1,8 @@
 name: iOS TestFlight
 
 # Builds the iPhone app on a macOS runner, signs it, and uploads it to
-# TestFlight. Run it from the Actions tab ("Run workflow").
+# TestFlight. Runs on every merge to main that changes the app, and can
+# still be run by hand from the Actions tab ("Run workflow").
 #
 # Signing is Apple cloud signing: the App Store Connect API key below lets
 # xcodebuild create and fetch the distribution certificate and provisioning
@@ -18,6 +19,18 @@ name: iOS TestFlight
 #   with deploy-frontend.yml.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "ios/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.ts"
+      - "index.html"
+      - "capacitor.config.ts"
+      - ".github/workflows/ios-testflight.yml"
   workflow_dispatch:
 
 permissions:
