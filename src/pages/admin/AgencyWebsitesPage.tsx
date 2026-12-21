@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import AppTopBar from '@/components/navigation/AppTopBar';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import {
   isAwaitingApproval,
@@ -102,17 +102,16 @@ const AgencyWebsitesPage: React.FC = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <AppTopBar title="Agency websites" backTo="/admin" backLabel="Back to admin dashboard" isAdmin />
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
+    <AdminPageFrame title="Agency websites">
+      <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Agency websites</h1>
         <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
           An agency can import listings from its own website once you approve it here. Open the site and check it belongs to
           the agency before approving. A changed address waits here again; the old one keeps working until you approve the new one.
         </p>
         <AgencyWebsitesTable />
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 

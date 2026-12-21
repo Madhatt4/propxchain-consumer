@@ -9,11 +9,12 @@
  * sections, so nothing is lost on a phone.
  */
 
+import { Fragment } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LifeBuoy, LogOut, Moon, Settings, Sun, User } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuthStore } from '@/stores/authStore';
-import type { SectionTab } from './SectionTabs';
+import { SectionBadge, type SectionTab } from './SectionTabs';
 
 export const SIDE_MENU_SLOT_ID = 'app-side-menu-slot';
 
@@ -46,18 +47,23 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
       data-app-sidebar
       className="sticky top-[var(--app-header-h,4rem)] hidden h-[calc(100vh-var(--app-header-h,4rem))] w-[220px] shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex"
     >
-      {sections.map((section) => (
-        <NavLink
-          key={section.to}
-          to={section.to}
-          end={section.end}
-          className={({ isActive }) => `${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_INACTIVE}`}
-        >
-          {section.label}
-        </NavLink>
+      {sections.map((section, index) => (
+        <Fragment key={section.to}>
+          {section.group && section.group !== sections[index - 1]?.group && (
+            <p className="px-3 pb-1 pt-3 text-xs font-medium text-[var(--text-secondary)] first:pt-0">{section.group}</p>
+          )}
+          <NavLink
+            to={section.to}
+            end={section.end}
+            className={({ isActive }) => `${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_INACTIVE}`}
+          >
+            {section.label}
+            <SectionBadge count={section.badge} />
+          </NavLink>
+        </Fragment>
       ))}
       <div id={SIDE_MENU_SLOT_ID} />
-      <div className="mt-auto flex flex-col gap-1 border-t border-[var(--border-color)] pt-3">
+      <div className="mt-auto flex shrink-0 flex-col gap-1 border-t border-[var(--border-color)] pt-3">
         <NavLink
           to="/profile-setup"
           className={({ isActive }) => `${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_INACTIVE}`}

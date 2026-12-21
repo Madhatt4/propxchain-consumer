@@ -11,9 +11,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, RefreshCw, ShieldCheck, Activity, AlertTriangle,
+  RefreshCw, ShieldCheck, Activity, AlertTriangle,
   Layers, ListTree, ChevronDown, ChevronRight, Loader2,
 } from 'lucide-react';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import { useThemeClasses } from '../hooks/useThemeClasses';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 import { logger } from '@/utils/logger';
@@ -175,18 +176,11 @@ const AllTransactionsAuditPage: React.FC = () => {
   const maxTypeCount = audit?.eventTypeBreakdown[0]?.count ?? 0;
 
   return (
-    <div className={`min-h-screen ${theme.pageBg}`}>
-      <header className={`sticky top-0 z-10 ${theme.headerBg} px-4 py-3`}>
-        <div className="max-w-5xl mx-auto flex items-center gap-3">
-          <button type="button" onClick={() => navigate('/admin')} className={`p-1.5 rounded-md ${theme.btnSecondary}`}>
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <h1 className={`font-fraunces text-lg font-bold ${theme.headerText}`}>Portfolio Audit Ledger</h1>
-            <p className={`text-xs ${theme.headerSubtext}`}>
-              Blockchain-verified · every event across every transaction
-            </p>
-          </div>
+    <AdminPageFrame title="Portfolio audit">
+      <div className="mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <p className={`text-sm ${theme.headerSubtext}`}>
+            Blockchain-verified · every event across every transaction
+          </p>
           <button
             type="button"
             onClick={() => void load()}
@@ -198,10 +192,9 @@ const AllTransactionsAuditPage: React.FC = () => {
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             Refresh
           </button>
-        </div>
-      </header>
+      </div>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+      <div className="max-w-5xl space-y-5">
         {isLoading && (
           <div className="space-y-4 animate-pulse">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -290,8 +283,8 @@ const AllTransactionsAuditPage: React.FC = () => {
             </section>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 

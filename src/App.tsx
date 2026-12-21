@@ -329,7 +329,7 @@ function App() {
               {/* The hand-over confirm page (agent CRM): the email tap signs the client in, the grant happens here. */}
               <Route path="/delegate/:id" element={<ProtectedRoute><RequirePrincipal><RequireProfile><DelegatePage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/exchange/:transactionId" element={<ProtectedRoute><RequirePrincipal><RequireProfile><ExchangeStatusPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminDashboard /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
+              <Route path="/admin/:tab?" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminDashboard /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/admin/audit" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AllTransactionsAuditPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/admin/testing" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><AdminTestingPanel /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/admin/sagas" element={<ProtectedRoute><RequirePrincipal><RequireProfile><RequireAdmin><SagasPage /></RequireAdmin></RequireProfile></RequirePrincipal></ProtectedRoute>} />

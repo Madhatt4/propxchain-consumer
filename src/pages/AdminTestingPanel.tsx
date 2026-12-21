@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import { useThemeClasses } from '../hooks/useThemeClasses';
 import { icpService } from '../services/icp.service';
 import { partyRoleService } from '../services/partyRole.service';
@@ -349,39 +350,15 @@ const AdminTestingPanel: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen ${themeClasses.pageBg}`}>
-      {/* Header */}
-      <header className={themeClasses.headerBg}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
-              <h1 className={`text-2xl font-bold ${themeClasses.headerText}`}>
-                🧪 PropXchain Testing Panel
-              </h1>
-              <span className="px-3 py-1 bg-purple-600 text-white text-xs font-bold rounded-full">
-                TEST MODE
-              </span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => navigate('/admin')}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
-              >
-                ← Admin Dashboard
-              </button>
-              <button
-                onClick={resetTestMode}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-              >
-                Reset Test
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+    <AdminPageFrame title="Testing panel">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <span className="rounded-full bg-purple-600 px-3 py-1 text-xs font-bold text-white">TEST MODE</span>
+        <button onClick={resetTestMode} className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700">
+          Reset Test
+        </button>
+      </div>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column - User Management */}
           <div>
@@ -601,8 +578,8 @@ const AdminTestingPanel: React.FC = () => {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 

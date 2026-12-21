@@ -4,7 +4,7 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import AppTopBar from '@/components/navigation/AppTopBar';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { resetBuyer } from '@/services/buyerReset.service';
 
@@ -58,9 +58,8 @@ const BuyerResetPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <AppTopBar title="Reset a buyer" backTo="/admin" backLabel="Back to admin dashboard" isAdmin />
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
+    <AdminPageFrame title="Reset a buyer">
+      <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Reset the buyer on a sale</h1>
         <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
           For a buyer who has pulled out and will not sign in to leave. It removes the buyer and their conveyancer from the sale and
@@ -78,8 +77,8 @@ const BuyerResetPage: React.FC = () => {
         </form>
         {reset.message && <p role="status" className="mt-4 max-w-2xl text-sm text-gray-900 dark:text-white">{reset.message}</p>}
         {reset.error && <p role="alert" className="mt-4 max-w-2xl text-sm text-red-700 dark:text-red-300">{reset.error}</p>}
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 

@@ -196,16 +196,6 @@ export interface DashboardThread {
 
 export type DashboardTab = 'transactions' | 'users' | 'canisters' | 'land-registry' | 'budget' | 'emails' | 'documents' | 'properties' | 'messages' | 'conveyancers';
 
-// Top-level groupings for the 2-level admin tab bar. The active group is
-// derived from whichever group contains the current DashboardTab.
-export type AdminTabGroup = 'operations' | 'people' | 'platform';
-
-export const ADMIN_TAB_GROUPS: Record<AdminTabGroup, { label: string; tabs: DashboardTab[] }> = {
-  operations: { label: 'Operations', tabs: ['transactions', 'properties', 'documents', 'land-registry', 'budget', 'conveyancers'] },
-  people:     { label: 'People & Comms', tabs: ['users', 'messages', 'emails'] },
-  platform:   { label: 'Platform', tabs: ['canisters'] },
-};
-
 // ==================== Hook Return Type ====================
 
 export interface UseAdminDashboardReturn {

@@ -10,7 +10,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { observability } from '@/services/observability.service';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -145,9 +145,8 @@ const SagasPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#060B18]">
-      <AppTopBar title="Reservation sagas" backTo="/admin" backLabel="Back to admin" isAdmin />
-      <main className="p-6 lg:p-8">
+    <AdminPageFrame title="Reservation sagas">
+      <div>
         <h1 className="font-fraunces text-3xl font-semibold text-[#1A1A1A] dark:text-[#F1F5F9] mb-6">
           Reservation Sagas
         </h1>
@@ -175,8 +174,8 @@ const SagasPage: React.FC = () => {
             onViewPlot={(siteId, plotId) => navigate(`/pro/builder/sites/${siteId}/plots/${plotId}/edit`)}
           />
         )}
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 
