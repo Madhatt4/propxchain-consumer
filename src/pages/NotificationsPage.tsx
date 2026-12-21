@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { icpService } from '../services/icp.service';
-import DashboardHeader from '../components/navigation/DashboardHeader';
+import UserPageFrame from '../components/navigation/UserPageFrame';
 import { logger } from '@/utils/logger';
 import { useAuthStore } from '../stores/authStore';
 import { useMoveNarratorNotifications } from '../hooks/useMoveNarratorNotifications';
@@ -58,7 +58,6 @@ const NotificationsPage: React.FC = () => {
   const navigate = useNavigate();
   const [canisterNotifs, setCanisterNotifs] = useState<CanisterNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState<unknown>(null);
 
   const {
     notifications: narratorNotifs,
@@ -77,8 +76,6 @@ const NotificationsPage: React.FC = () => {
 
       try {
         await icpService.ensureActors();
-        const profile = await icpService.getMyProfile();
-        setUser(profile);
         const notifs = await icpService.getMyNotifications();
         setCanisterNotifs(notifs);
       } catch (error) {
@@ -156,9 +153,7 @@ const NotificationsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <DashboardHeader user={user} title="Notifications" showBackButton backRoute="/dashboard" />
-
+    <UserPageFrame className="min-h-screen bg-[var(--bg-main)]" title="Notifications" backTo="/dashboard" backLabel="Back to dashboard">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -258,7 +253,7 @@ const NotificationsPage: React.FC = () => {
           )}
         </div>
       </div>
-    </div>
+    </UserPageFrame>
   );
 };
 
