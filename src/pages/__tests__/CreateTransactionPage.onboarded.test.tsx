@@ -23,6 +23,8 @@ vi.mock('../../components/forms/CreateTransactionForm', () => ({
   },
 }));
 vi.mock('@/components/navigation/AppTopBar', () => ({ default: () => null }));
+vi.mock('@/components/navigation/AppSidebar', () => ({ default: () => null }));
+vi.mock('@/components/navigation/usePortalSections', () => ({ usePortalKinds: () => [] }));
 vi.mock('../../stores/authStore', () => ({ usePrincipalId: () => 'aaaaa-aa' }));
 vi.mock('../../services/partyRole.service', () => ({ partyRoleService: { recordRoleFromChain: vi.fn() } }));
 vi.mock('@/utils/rightmoveStorage', () => ({ storeRightmoveData: vi.fn(), storeTitleNumber: vi.fn() }));

@@ -8,6 +8,11 @@ vi.mock('@/stores/authStore', () => ({
   useAuthStore: { getState: () => ({ logout }) },
 }));
 
+const toggleTheme = vi.fn();
+vi.mock('@/contexts/ThemeContext', () => ({
+  useTheme: () => ({ toggleTheme, isDark: false }),
+}));
+
 const SECTIONS = [
   { label: 'Transactions', to: '/dashboard', end: true },
   { label: 'Analytics', to: '/dashboard/analytics' },
@@ -22,11 +27,14 @@ function renderAt(path: string): void {
 }
 
 describe('AppSidebar', () => {
-  it('should render every section plus Profile, Settings and Log out', () => {
+  it('should render every section plus Profile, Settings, Help, Theme and Log out', () => {
     renderAt('/dashboard');
     const nav = screen.getByRole('navigation', { name: 'Dashboard sections' });
-    expect(nav.querySelectorAll('a')).toHaveLength(4);
+    expect(nav.querySelectorAll('a')).toHaveLength(5);
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/dashboard/settings');
+    expect(screen.getByRole('link', { name: 'Help & Support' })).toHaveAttribute('href', '/dashboard/support');
+    fireEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
+    expect(toggleTheme).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 

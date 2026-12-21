@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Home, Key, ArrowLeft } from 'lucide-react';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { usePortalKinds } from '@/components/navigation/usePortalSections';
 import AgentStartGate from '@/components/estate-agent/AgentStartGate';
 import { ROLE_PRICE_COPY } from '@/components/auth/roleCards.config';
@@ -33,16 +33,14 @@ export default function StartTransactionPage(): JSX.Element {
 
   if (isAgent) {
     return (
-      <div className="min-h-screen">
-        <AppTopBar title="Start a transaction" />
+      <UserPageFrame className="min-h-screen" title="Start a transaction">
         <AgentStartGate />
-      </div>
+      </UserPageFrame>
     );
   }
 
   return (
-    <div className="min-h-screen">
-      <AppTopBar title="Start a transaction" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen" title="Start a transaction" backTo="/dashboard" backLabel="Back to dashboard">
 
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-900 py-4 sm:py-8 px-3 sm:px-4">
         <div className="max-w-4xl mx-auto">
@@ -57,7 +55,7 @@ export default function StartTransactionPage(): JSX.Element {
           <RolePicker onSelect={handleRole} />
         </div>
       </div>
-    </div>
+    </UserPageFrame>
   );
 }
 

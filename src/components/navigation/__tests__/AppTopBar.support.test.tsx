@@ -2,9 +2,9 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 /**
- * Help & Support must be reachable from every page that uses the top bar: the
- * premium dashboard and the transaction pages do not carry the old sidebar,
- * which used to be the only way to /dashboard/support.
+ * The bar carries no row of nav icons: the side menu does that job. Pages
+ * without a side menu (inside a transaction) reach Help & Support and the
+ * rest of the app from the avatar menu.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -40,13 +40,15 @@ describe('AppTopBar help and support entry', () => {
     );
   });
 
-  it('should offer a Help & Support icon button that routes to the support page', () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Help & Support' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/support');
+  it('should not repeat the app sections as icon buttons in the bar', () => {
+    expect(screen.queryByRole('button', { name: 'Help & Support' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Messages' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Toggle theme' })).not.toBeInTheDocument();
   });
 
-  it('should list Help & Support in the avatar menu for small screens', () => {
+  it('should list Help & Support and the app sections in the avatar menu when there is no side menu', () => {
     fireEvent.click(screen.getByRole('button', { name: /profile menu/i }));
+    expect(screen.getByRole('menuitem', { name: 'Wallet' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Help & Support' }));
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/support');
   });

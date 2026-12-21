@@ -12,6 +12,7 @@ vi.mock('react-router-dom', async () => {
 });
 
 // The sidebar pulls in auth/routing state we don't care about here.
+vi.mock('@/components/navigation/AppSidebar', () => ({ default: () => null }));
 vi.mock('@/components/navigation/AppTopBar', () => ({
   default: () => null,
 }));
