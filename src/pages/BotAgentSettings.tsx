@@ -171,17 +171,17 @@ const BotAgentSettings: React.FC = () => {
           </div>
 
           <Tabs defaultValue="my-bots" className="space-y-4">
-            <TabsList>
+            <TabsList className="h-auto w-full flex-wrap justify-start">
               <TabsTrigger value="my-bots">
-                <Bot className="h-4 w-4 mr-2" /> My Bots {totalBots > 0 && (
+                <Bot className="mr-2 hidden h-4 w-4 sm:block" /> My Bots {totalBots > 0 && (
                   <Badge className="ml-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">{totalBots}</Badge>
                 )}
               </TabsTrigger>
               <TabsTrigger value="activity">
-                <Activity className="h-4 w-4 mr-2" /> Agent Activity
+                <Activity className="mr-2 hidden h-4 w-4 sm:block" /> Agent Activity
               </TabsTrigger>
               <TabsTrigger value="mcp-guide">
-                <ExternalLink className="h-4 w-4 mr-2" /> Set Up a Bot
+                <ExternalLink className="mr-2 hidden h-4 w-4 sm:block" /> Set Up a Bot
               </TabsTrigger>
             </TabsList>
 
