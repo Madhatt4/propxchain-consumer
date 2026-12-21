@@ -105,6 +105,21 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSignOutAllOpen, setIsSignOutAllOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--app-header-h', `${header.offsetHeight}px`);
+    });
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--app-header-h');
+    };
+  }, []);
 
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
   const storeProfile = useAuthStore((s) => s.userProfile);
@@ -175,7 +190,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   );
 
   return (
-    <header data-app-shell className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
+    <header ref={headerRef} data-app-shell className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
       {/* One grid, not two layouts: the title cell drops to its own row below
           640px and sits left of the brand above it, so every element — the
           heading, the back link — exists exactly once in the DOM. */}

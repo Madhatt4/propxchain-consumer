@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { logger } from '@/utils/logger';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { BuyerInviteUnavailable, BuyerOnlyNote } from '@/components/transaction/BuyerInviteNotice';
 
 /** Build the join link: ?rm= if a Rightmove URL exists for this tx, plus the invite role/side hints. */
@@ -229,16 +229,16 @@ const ShareTransactionPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar
-        title={transaction.propertyAddress || 'Property'}
-        subtitle="Invite your buyer"
-        backTo={`/transaction/${transaction.id}/flow`}
-        backLabel="Back to transaction"
-      />
+    <UserPageFrame
+      className="min-h-screen bg-[var(--bg-main)]"
+      title={transaction.propertyAddress || 'Property'}
+      subtitle="Invite your buyer"
+      backTo={`/transaction/${transaction.id}/flow`}
+      backLabel="Back to transaction"
+    >
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Transaction Info Header */}
         <Card className="bg-[var(--bg-card)] border-[var(--border-color)] mb-6">
           <CardContent className="p-6">
@@ -490,8 +490,8 @@ const ShareTransactionPage: React.FC = () => {
             </CardContent>
           </Card>
         )}
-      </main>
-    </div>
+      </div>
+    </UserPageFrame>
   );
 };
 

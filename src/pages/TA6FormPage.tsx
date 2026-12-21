@@ -15,7 +15,7 @@ import type { ReactElement } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 
 import { icpService } from '@/services/icp.service';
 import { recordOnBehalf } from '@/services/onBehalf';
@@ -119,13 +119,13 @@ export default function TA6FormPage(): ReactElement {
   }, [id]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar
-        title={state.propertyAddress || 'Property'}
-        subtitle={[state.postcode, 'TA6 form'].filter(Boolean).join(' · ')}
-        backTo={flowPath}
-        backLabel="Back to transaction"
-      />
+    <UserPageFrame
+      className="min-h-screen bg-[var(--bg-main)]"
+      title={state.propertyAddress || 'Property'}
+      subtitle={[state.postcode, 'TA6 form'].filter(Boolean).join(' · ')}
+      backTo={flowPath}
+      backLabel="Back to transaction"
+    >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
         {completion === 100 && !readOnly && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 px-4 py-3">
@@ -164,6 +164,6 @@ export default function TA6FormPage(): ReactElement {
           />
         )}
       </div>
-    </div>
+    </UserPageFrame>
   );
 }

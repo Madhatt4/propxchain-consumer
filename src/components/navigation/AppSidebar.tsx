@@ -15,6 +15,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useAuthStore } from '@/stores/authStore';
 import type { SectionTab } from './SectionTabs';
 
+export const SIDE_MENU_SLOT_ID = 'app-side-menu-slot';
+
 interface AppSidebarProps {
   sections: SectionTab[];
   ariaLabel: string;
@@ -42,7 +44,7 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
     <nav
       aria-label={ariaLabel}
       data-app-sidebar
-      className="sticky top-16 hidden min-h-[calc(100vh-4rem)] w-[220px] shrink-0 flex-col gap-1 self-start border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex"
+      className="sticky top-[var(--app-header-h,4rem)] hidden h-[calc(100vh-var(--app-header-h,4rem))] w-[220px] shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex"
     >
       {sections.map((section) => (
         <NavLink
@@ -54,6 +56,7 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
           {section.label}
         </NavLink>
       ))}
+      <div id={SIDE_MENU_SLOT_ID} />
       <div className="mt-auto flex flex-col gap-1 border-t border-[var(--border-color)] pt-3">
         <NavLink
           to="/profile-setup"

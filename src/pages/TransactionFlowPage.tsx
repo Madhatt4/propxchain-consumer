@@ -10,6 +10,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { useTransactionFlow } from '../hooks/useTransactionFlow';
 import { useMoveNarrator } from '../hooks/useMoveNarrator';
 import { TopBar } from '../components/transaction/flow/TopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { StageCard } from '../components/transaction/flow/StageCard';
 import { StageTabs, BUYER_SIDE_TAB_ID, SALES_PACK_TAB_ID } from '../components/transaction/flow/StageTabs';
 import { resolveActiveStageId } from '../components/transaction/flow/resolveActiveStageId';
@@ -653,15 +654,19 @@ function TransactionFlowPageForDeal(): ReactElement {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#060b18] relative overflow-hidden transition-colors">
+    <UserPageFrame
+      className="relative min-h-screen bg-gray-50 transition-colors dark:bg-[#060b18]"
+      title={tidyPlotName(propertyAddress)}
+      subtitle={postcode}
+      backTo="/dashboard"
+      backLabel="Back to dashboard"
+    >
       {/* Ambient orbs */}
       <div className="fixed -top-32 right-[15%] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(15,118,110,0.05)_0%,transparent_65%)] dark:bg-[radial-gradient(circle,rgba(15,118,110,0.1)_0%,transparent_65%)] pointer-events-none" />
       <div className="fixed -bottom-24 left-[8%] w-[400px] h-[400px] bg-[radial-gradient(circle,rgba(132,169,140,0.04)_0%,transparent_65%)] dark:bg-[radial-gradient(circle,rgba(132,169,140,0.07)_0%,transparent_65%)] pointer-events-none" />
 
       <TopBar
         transactionId={id ?? ''}
-        propertyAddress={tidyPlotName(propertyAddress)}
-        postcode={postcode}
         sellerName={activeJourney === 'seller' ? currentUserName : 'Seller'}
         buyerName={
           // Only show a buyer name once the buyer has joined (buyer principal
@@ -925,7 +930,7 @@ function TransactionFlowPageForDeal(): ReactElement {
         }}
         onCancel={() => setConfirmingProviderEdit(null)}
       />
-    </div>
+    </UserPageFrame>
   );
 }
 

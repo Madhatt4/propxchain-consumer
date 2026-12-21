@@ -30,6 +30,7 @@ import {
   SectionMenu,
   SectionMenuHeading,
   SectionMenuList,
+  useSideMenuSlot,
   type SectionMenuFooterLink,
 } from '@/components/navigation/SectionMenu';
 import { TRANSACTION_NAV_SLOT_ID } from '../flow/TopBar';
@@ -125,6 +126,7 @@ export function TransactionSectionNav({
   ...listProps
 }: TransactionSectionNavProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
+  const sideMenu = useSideMenuSlot();
 
   // Resolved after mount — the slot belongs to the top bar, which may not be in
   // the DOM on first render.
@@ -154,7 +156,7 @@ export function TransactionSectionNav({
       onClick={() => setIsOpen(true)}
       aria-label="Open transaction sections menu"
       aria-expanded={isOpen}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 lg:hidden"
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 ${sideMenu ? 'md:hidden' : 'lg:hidden'}`}
     >
       <Menu className="h-4 w-4 shrink-0" />
       Sections
