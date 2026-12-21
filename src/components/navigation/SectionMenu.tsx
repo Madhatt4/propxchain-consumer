@@ -15,9 +15,20 @@
  * - `SectionMenuStrip` is a scrolling pill row of the same sections, for a
  *   page that wants the sections inline below lg instead of a drawer.
  */
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SIDE_MENU_SLOT_ID } from './AppSidebar';
+
+export function useSideMenuSlot(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setSlot(document.getElementById(SIDE_MENU_SLOT_ID));
+  }, []);
+  return slot;
+}
 
 export interface SectionMenuItem {
   id: string;
@@ -104,7 +115,17 @@ export interface SectionMenuProps extends SectionMenuListProps {
 }
 
 /** Persistent left menu, lg and up. */
-export function SectionMenu({ heading, ariaLabel, ...listProps }: SectionMenuProps): JSX.Element {
+export function SectionMenu({ heading, ariaLabel, ...listProps }: SectionMenuProps): JSX.Element | null {
+  const slot = useSideMenuSlot();
+  if (slot) {
+    return createPortal(
+      <nav aria-label={ariaLabel} className="mt-3 flex flex-col gap-1 border-t border-[var(--border-color)] pt-3">
+        <SectionMenuHeading className="px-3 pb-1.5">{heading}</SectionMenuHeading>
+        <SectionMenuList {...listProps} />
+      </nav>,
+      slot,
+    );
+  }
   return (
     <nav
       aria-label={ariaLabel}
@@ -125,8 +146,9 @@ export interface SectionMenuStripProps {
 
 /** The same sections as a scrolling pill row, below lg. */
 export function SectionMenuStrip({ items, activeId, onSelect, ariaLabel }: SectionMenuStripProps): JSX.Element {
+  const slot = useSideMenuSlot();
   return (
-    <nav aria-label={ariaLabel} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
+    <nav aria-label={ariaLabel} className={cn('-mx-1 flex gap-2 overflow-x-auto px-1 pb-1', slot ? 'md:hidden' : 'lg:hidden')}>
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = item.id === activeId;

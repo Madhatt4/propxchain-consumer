@@ -24,8 +24,6 @@ describe('TopBar — section nav slot', () => {
       <MemoryRouter initialEntries={['/transaction/TX-7/flow?tab=overview']}>
         <TopBar
           transactionId="TX-7"
-          propertyAddress="1 Test Street"
-          postcode="SG19 1EX"
           sellerName="Marc"
           buyerName={null}
           stages={[]}
@@ -43,8 +41,6 @@ describe('TopBar — section nav slot', () => {
       <MemoryRouter>
         <TopBar
           transactionId=""
-          propertyAddress="1 Test Street"
-          postcode="SG19 1EX"
           sellerName="Marc"
           buyerName={null}
           stages={[]}
@@ -65,8 +61,6 @@ describe('TopBar — View as conveyancer', () => {
       <MemoryRouter>
         <TopBar
           transactionId="TX-7"
-          propertyAddress="1 Test Street"
-          postcode="SG19 1EX"
           sellerName="Marc"
           buyerName={null}
           stages={[]}

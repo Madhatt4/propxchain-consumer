@@ -14,7 +14,7 @@ import IntegrityPanel from '../components/audit/IntegrityPanel';
 import BlockchainTab from '../components/audit/BlockchainTab';
 import PlatformTab from '../components/audit/PlatformTab';
 import AuditPdfRenderer, { exportAuditPdf } from '../components/audit/AuditPdfRenderer';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 
 type TabKey = 'blockchain' | 'platform';
 
@@ -100,16 +100,16 @@ const TransactionAuditPage: React.FC = () => {
   }, [isExporting]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar
-        title="Audit report"
-        subtitle={id}
-        backTo={id ? `/transaction/${id}/flow` : undefined}
-        backLabel="Back to transaction"
-      />
+    <UserPageFrame
+      className="min-h-screen bg-[var(--bg-main)]"
+      title="Audit report"
+      subtitle={id}
+      backTo={id ? `/transaction/${id}/flow` : undefined}
+      backLabel="Back to transaction"
+    >
 
       {/* Content */}
-      <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
         {/* Page action — the top bar carries navigation only. */}
         <div className="flex justify-end">
           <button
@@ -184,11 +184,11 @@ const TransactionAuditPage: React.FC = () => {
             )}
           </>
         )}
-      </main>
+      </div>
 
       {/* Hidden PDF renderer */}
       {report && <AuditPdfRenderer ref={pdfRef} report={report} />}
-    </div>
+    </UserPageFrame>
   );
 };
 

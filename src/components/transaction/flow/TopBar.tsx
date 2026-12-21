@@ -5,15 +5,12 @@ import { ChevronDown, Scale } from 'lucide-react';
 import type { StageConfig } from '../../../types/stage.types';
 import type { ProviderSelection } from '../../../types/provider.types';
 import { useAnimatedCounter } from '../../../hooks/useAnimatedCounter';
-import AppTopBar from '@/components/navigation/AppTopBar';
 import { RemindersMenu } from '../RemindersMenu';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 
 interface TopBarProps {
   /** Drives the reminders popover in the context strip. */
   transactionId: string;
-  propertyAddress: string;
-  postcode: string;
   sellerName: string;
   buyerName: string | null;
   stages: StageConfig[];
@@ -61,8 +58,6 @@ function CostBreakdown({ stages, providerSelections }: {
 
 export function TopBar({
   transactionId,
-  propertyAddress,
-  postcode,
   sellerName,
   buyerName,
   stages,
@@ -78,14 +73,7 @@ export function TopBar({
   const animatedTotal = useAnimatedCounter(totalCostPence);
 
   return (
-    <div className="sticky top-0 z-50">
-      <AppTopBar
-        title={propertyAddress}
-        subtitle={postcode}
-        backTo="/dashboard"
-        backLabel="Back to dashboard"
-      />
-
+    <div className="sticky top-[var(--app-header-h,4rem)] z-30">
       {/* Transaction context strip. The bar above is the app's chrome; what
           sits here is specific to this transaction and has nowhere else to
           live — who is in it, and what it has cost so far. */}

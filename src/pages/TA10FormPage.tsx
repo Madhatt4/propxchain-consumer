@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 
 import { icpService } from '@/services/icp.service';
 import { recordOnBehalf } from '@/services/onBehalf';
@@ -71,13 +71,13 @@ export default function TA10FormPage(): ReactElement {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)]">
-      <AppTopBar
-        title={state.propertyAddress || 'Property'}
-        subtitle="TA10 form"
-        backTo={flowPath}
-        backLabel="Back to transaction"
-      />
+    <UserPageFrame
+      className="min-h-screen bg-[var(--bg-main)]"
+      title={state.propertyAddress || 'Property'}
+      subtitle="TA10 form"
+      backTo={flowPath}
+      backLabel="Back to transaction"
+    >
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {loading || dealSide === null ? (
           <div className="py-24 text-center text-sm text-gray-500 dark:text-slate-400">
@@ -95,6 +95,6 @@ export default function TA10FormPage(): ReactElement {
           />
         )}
       </div>
-    </div>
+    </UserPageFrame>
   );
 }

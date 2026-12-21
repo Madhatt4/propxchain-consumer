@@ -14,6 +14,15 @@ const mockUpdateTA6 = vi.fn();
 const mockAcknowledge = vi.fn();
 
 const mockDealSide = vi.fn<() => string | null>(() => 'seller');
+vi.mock('@/components/navigation/UserPageFrame', () => ({
+  default: ({ children, title, backTo, backLabel }: { children: React.ReactNode; title: string; backTo?: string; backLabel?: string }) => (
+    <div>
+      <h1>{title}</h1>
+      {backTo && <a href={backTo}>{backLabel}</a>}
+      {children}
+    </div>
+  ),
+}));
 vi.mock('@/hooks/useDealSide', () => ({ useDealSide: () => mockDealSide() }));
 
 vi.mock('@/services/icp.service', () => ({

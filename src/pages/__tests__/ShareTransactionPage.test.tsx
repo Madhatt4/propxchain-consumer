@@ -2,6 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
+vi.mock('@/components/navigation/UserPageFrame', () => ({
+  default: ({ children, title, backTo, backLabel }: { children: React.ReactNode; title: string; backTo?: string; backLabel?: string }) => (
+    <div>
+      <h1>{title}</h1>
+      {backTo && <a href={backTo}>{backLabel}</a>}
+      {children}
+    </div>
+  ),
+}));
 vi.mock('@/utils/logger', () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
 }));
