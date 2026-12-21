@@ -126,7 +126,7 @@ describe('MortgageFundingStage', () => {
     await waitFor(() => expect(mockDeclare).toHaveBeenCalledWith('tx_1', { fundingType: 'mortgage', lenderName: 'Santander' }));
     expect(onComplete).not.toHaveBeenCalled();
     mockDeclare.mockResolvedValueOnce(READY_MORTGAGE);
-    fireEvent.click(screen.getByRole('button', { name: 'Save and check' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and check' }));
     await waitFor(() => expect(onComplete).toHaveBeenCalledWith('buyer-2'));
   });
 
