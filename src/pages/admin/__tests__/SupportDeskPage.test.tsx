@@ -8,6 +8,7 @@
  * account is missing from the function's list is told exactly that instead of
  * staring at an empty desk.
  */
+import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -22,10 +23,13 @@ vi.mock('@/utils/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('@/components/navigation/AppTopBar', () => ({
-  __esModule: true,
-  default: ({ title }: { title: string }) => <header>{title}</header>,
-  AppTopBar: ({ title }: { title: string }) => <header>{title}</header>,
+vi.mock('@/components/admin/AdminPageFrame', () => ({
+  default: ({ title, children }: { title: string; children: ReactNode }) => (
+    <div>
+      <header>{title}</header>
+      {children}
+    </div>
+  ),
 }));
 
 const useIsAdmin = vi.fn();

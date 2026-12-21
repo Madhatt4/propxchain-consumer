@@ -1,9 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useThemeClasses } from '../hooks/useThemeClasses';
-import { useTheme } from '../contexts/ThemeContext';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
-import { useOpenTicketCount } from '../hooks/useOpenTicketCount';
 import { icpService } from '../services/icp.service';
 import { usePrincipalId, useIsAuthenticated } from '../stores/authStore';
 import { logger } from '@/utils/logger';
@@ -12,13 +9,11 @@ import { Principal } from '@propxchain/core-client';
 
 import { TransactionStatusFilterOption, DateRangeFilter, AmountRangeFilter, TransactionFilters } from '../types/admin.types';
 import { TRANSACTION_STATUSES } from '../types/transactionStatus';
-import type { DashboardTab } from '../types/adminDashboard.types';
 
 // UI components
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { cn } from '@/lib/utils';
 
 // Admin panels
 import { SummaryCards } from '../components/admin/SummaryCards';
@@ -32,18 +27,16 @@ import { EmailsPanel } from '../components/admin/EmailsPanel';
 import { DocumentsPanel } from '../components/admin/DocumentsPanel';
 import { PropertiesPanel } from '../components/admin/PropertiesPanel';
 import { MessagesPanel } from '../components/admin/MessagesPanel';
-import { AdminTabBar } from '../components/admin/AdminTabBar';
+import AdminPageFrame from '../components/admin/AdminPageFrame';
+import { DEFAULT_ADMIN_TAB, isAdminTab } from '../components/admin/adminSections';
 import { ConveyancersPanel } from '../components/admin/ConveyancersPanel';
 import { SessionManager } from '../utils/sessionManager';
 
-import AppTopBar from '@/components/navigation/AppTopBar';
-
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { tab = DEFAULT_ADMIN_TAB } = useParams<{ tab: string }>();
   const principalId = usePrincipalId();
   const isAuthenticated = useIsAuthenticated();
-  const themeClasses = useThemeClasses();
-  const { toggleTheme, isDark } = useTheme();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
@@ -57,7 +50,12 @@ const AdminDashboard: React.FC = () => {
   // authenticated agent is ready caused the summary canister fetch to reject
   // and the summary cards to render blank.
   const dashboard = useAdminDashboard({ ready: isAuthorized });
-  const openTicketCount = useOpenTicketCount(isAuthorized);
+  const { setActiveTab } = dashboard;
+
+  useEffect(() => {
+    if (isAdminTab(tab)) setActiveTab(tab);
+  }, [tab, setActiveTab]);
+
   const { toast } = useToast();
 
   // Admin auth check (preserved from existing)
@@ -206,47 +204,21 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
+  if (!isAdminTab(tab)) return <Navigate to="/admin" replace />;
   if (!isAuthorized) return null;
 
   return (
-    <div className={cn('min-h-screen', themeClasses.pageBg)}>
-      <AppTopBar title="Admin dashboard" backTo="/dashboard" backLabel="Back to dashboard" isAdmin />
-
-      <main className="px-4 sm:px-6 lg:px-8 py-8">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <h1 className={cn('text-2xl font-bold', themeClasses.headerText)}>Admin Dashboard</h1>
-            <Badge variant="outline">{dashboard.networkLabel}</Badge>
-          </div>
-          <div className="flex items-center gap-3">
+    <AdminPageFrame title="Admin dashboard" unprocessedEmails={dashboard.unprocessedEmailCount}>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Badge variant="outline">{dashboard.networkLabel}</Badge>
+          <div className="flex flex-wrap items-center gap-3">
             {dashboard.lastUpdated && (
               <span className="text-sm text-muted-foreground">
                 Last updated: {dashboard.lastUpdated.toLocaleTimeString()}
               </span>
             )}
-            <Button variant="outline" size="sm" onClick={() => navigate('/admin/support')}>
-              Support desk
-              {openTicketCount > 0 && (
-                <Badge variant="destructive" className="ml-2 px-1.5 py-0.5 text-xs">
-                  {openTicketCount}
-                </Badge>
-              )}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/admin/buyer-reset')}>
-              Reset a buyer
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/admin/agency-websites')}>
-              Agency websites
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/admin/audit')}>
-              Portfolio Audit
-            </Button>
             <Button variant="outline" size="sm" onClick={() => dashboard.refresh()}>
               Refresh
-            </Button>
-            <Button variant="ghost" size="sm" onClick={toggleTheme}>
-              {isDark ? '☀️' : '🌙'}
             </Button>
           </div>
         </div>
@@ -255,16 +227,7 @@ const AdminDashboard: React.FC = () => {
         <SummaryCards data={dashboard.summary} isLoading={dashboard.isSummaryLoading} />
 
         {/* Tabs */}
-        <Tabs
-          value={dashboard.activeTab}
-          onValueChange={(v) => dashboard.setActiveTab(v as DashboardTab)}
-        >
-          <AdminTabBar
-            activeTab={dashboard.activeTab}
-            onTabChange={(t) => dashboard.setActiveTab(t)}
-            unprocessedEmailCount={dashboard.unprocessedEmailCount}
-          />
-
+        <Tabs value={dashboard.activeTab}>
           <TabsContent value="transactions">
             <AdminTransactionsTab
               transactions={dashboard.transactions}
@@ -374,8 +337,7 @@ const AdminDashboard: React.FC = () => {
             <ConveyancersPanel />
           </TabsContent>
         </Tabs>
-      </main>
-    </div>
+    </AdminPageFrame>
   );
 };
 

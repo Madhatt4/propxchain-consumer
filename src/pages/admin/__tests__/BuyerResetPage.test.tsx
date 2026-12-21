@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
+import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,9 +11,13 @@ vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
   return { ...actual, useNavigate: () => mockNavigate };
 });
-vi.mock('@/components/navigation/AppTopBar', () => ({
-  __esModule: true,
-  default: ({ title }: { title: string }) => <header>{title}</header>,
+vi.mock('@/components/admin/AdminPageFrame', () => ({
+  default: ({ title, children }: { title: string; children: ReactNode }) => (
+    <div>
+      <header>{title}</header>
+      {children}
+    </div>
+  ),
 }));
 const useIsAdmin = vi.fn();
 vi.mock('@/hooks/useIsAdmin', () => ({ useIsAdmin: () => useIsAdmin() }));

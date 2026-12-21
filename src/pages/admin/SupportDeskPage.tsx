@@ -16,7 +16,7 @@
  */
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import AdminPageFrame from '@/components/admin/AdminPageFrame';
 import TicketQueue from '../../components/admin/support/TicketQueue';
 import AdminTicketThread from '../../components/admin/support/AdminTicketThread';
 import { useSupportDesk } from '../../hooks/useSupportDesk';
@@ -51,10 +51,9 @@ const SupportDeskPage: React.FC = () => {
   const hasSelection = desk.selectedId !== null;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <AppTopBar title="Support desk" backTo="/admin" backLabel="Back to admin dashboard" isAdmin />
+    <AdminPageFrame title="Support desk">
 
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
+      <div>
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Support desk</h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -120,8 +119,8 @@ const SupportDeskPage: React.FC = () => {
             )}
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminPageFrame>
   );
 };
 
