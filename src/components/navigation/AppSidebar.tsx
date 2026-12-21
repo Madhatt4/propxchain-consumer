@@ -4,13 +4,14 @@
 /**
  * Left side menu under the AppTopBar, shared by every signed-in portal so
  * the dashboard, builder and agent views navigate the same way. Sections
- * are passed in; Profile, Settings and Log out are the same everywhere. Below the lg
+ * are passed in; Profile, Settings, Help, Theme and Log out are the same everywhere. Below the lg
  * breakpoint the sidebar hides and the SectionTabs strip carries the same
  * sections, so nothing is lost on a phone.
  */
 
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Settings, User } from 'lucide-react';
+import { LifeBuoy, LogOut, Moon, Settings, Sun, User } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useAuthStore } from '@/stores/authStore';
 import type { SectionTab } from './SectionTabs';
 
@@ -27,6 +28,7 @@ const ITEM_INACTIVE =
 
 export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JSX.Element {
   const navigate = useNavigate();
+  const { toggleTheme, isDark } = useTheme();
 
   async function handleLogout(): Promise<void> {
     try {
@@ -67,6 +69,17 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
           <Settings size={16} strokeWidth={2} />
           Settings
         </NavLink>
+        <NavLink
+          to="/dashboard/support"
+          className={({ isActive }) => `${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_INACTIVE}`}
+        >
+          <LifeBuoy size={16} strokeWidth={2} />
+          Help & Support
+        </NavLink>
+        <button type="button" onClick={toggleTheme} className={`${ITEM_BASE} ${ITEM_INACTIVE} w-full text-left`}>
+          {isDark ? <Sun size={16} strokeWidth={2} /> : <Moon size={16} strokeWidth={2} />}
+          {isDark ? 'Light mode' : 'Dark mode'}
+        </button>
         <button type="button" onClick={handleLogout} className={`${ITEM_BASE} ${ITEM_INACTIVE} w-full text-left`}>
           <LogOut size={16} strokeWidth={2} />
           Log out

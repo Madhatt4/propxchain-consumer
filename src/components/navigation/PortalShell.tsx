@@ -14,7 +14,7 @@ import AppSidebar from './AppSidebar';
 import SectionTabs, { type SectionTab } from './SectionTabs';
 import '@/pages/Dashboard_Premium.css';
 
-type TopBarProps = Omit<Parameters<typeof AppTopBar>[0], 'menuItems'>;
+type TopBarProps = Omit<Parameters<typeof AppTopBar>[0], 'hasSideMenu'>;
 
 interface PortalShellProps {
   sections: SectionTab[];
@@ -27,7 +27,7 @@ interface PortalShellProps {
 export default function PortalShell({ sections, portalName, topBar, children }: PortalShellProps): JSX.Element {
   return (
     <div className="premium-dashboard flex-col">
-      <AppTopBar {...topBar} menuItems={sections} />
+      <AppTopBar {...topBar} hasSideMenu />
       <div className="flex min-h-0 flex-1 items-stretch">
         <AppSidebar sections={sections} ariaLabel={`${portalName} menu`} />
         <main className="main-content main-content--bare min-w-0 flex-1">

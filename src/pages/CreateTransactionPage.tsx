@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Principal } from '@propxchain/core-client';
 import CreateTransactionForm from '../components/forms/CreateTransactionForm';
-import AppTopBar from '@/components/navigation/AppTopBar';
+import UserPageFrame from '@/components/navigation/UserPageFrame';
 import { icpService } from '../services/icp.service';
 import { partyRoleService } from '../services/partyRole.service';
 import { logger } from '../utils/logger';
@@ -133,8 +133,7 @@ const CreateTransactionPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppTopBar title="New transaction" backTo="/dashboard" backLabel="Back to dashboard" />
+    <UserPageFrame className="min-h-screen" title="New transaction" backTo="/dashboard" backLabel="Back to dashboard">
 
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-4 sm:py-8 px-3 sm:px-4">
         <div className="max-w-4xl mx-auto">
@@ -184,7 +183,7 @@ const CreateTransactionPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </UserPageFrame>
   );
 };
 

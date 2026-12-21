@@ -8,6 +8,7 @@ vi.mock('@/utils/logger', () => ({
 }));
 
 // Top bar pulls in stores/theme context; stub it to keep this test on the page.
+vi.mock('@/components/navigation/AppSidebar', () => ({ default: () => null }));
 vi.mock('@/components/navigation/AppTopBar', () => ({ default: () => <nav /> }));
 vi.mock('@/components/navigation/usePortalSections', () => ({ usePortalKinds: () => [] }));
 

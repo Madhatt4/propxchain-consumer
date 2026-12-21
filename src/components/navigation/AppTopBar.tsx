@@ -17,6 +17,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
+  LayoutDashboard,
   MonitorSmartphone,
   BookOpen,
   Bot,
@@ -55,11 +56,11 @@ interface AppTopBarProps {
    */
   isAdmin?: boolean;
   /**
-   * Extra avatar-menu entries for pages whose audience isn't the consumer —
-   * the builder and conveyancer portals, whose only route in used to be the
-   * sidebar. Without these, replacing the sidebar strands those users.
+   * Set by PortalShell: the side menu (or, on a phone, the section strip)
+   * carries navigation, so the avatar menu keeps only account items and
+   * leaves Profile, Settings, Help and Theme to the side menu from md up.
    */
-  menuItems?: Array<{ label: string; to: string }>;
+  hasSideMenu?: boolean;
 }
 
 /** Portal target for page-owned icon buttons in the bar's action row. */
@@ -97,7 +98,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   backLabel = 'Back',
   displayNameOverride,
   isAdmin = false,
-  menuItems,
+  hasSideMenu = false,
 }) => {
   const navigate = useNavigate();
   const { toggleTheme, isDark } = useTheme();
@@ -154,12 +155,15 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
     };
   }, [isMenuOpen]);
 
-  const navItems: Array<{ label: string; to: string; icon: React.ReactNode }> = [
-    { label: 'Profile', to: '/profile-setup', icon: <User size={18} strokeWidth={2} /> },
+  const appNavItems: Array<{ label: string; to: string; icon: React.ReactNode }> = [
+    { label: 'Dashboard', to: '/dashboard', icon: <LayoutDashboard size={18} strokeWidth={2} /> },
     { label: 'Messages', to: '/messages', icon: <MessageSquare size={18} strokeWidth={2} /> },
-    { label: 'AI Agents', to: '/dashboard/bot-agents', icon: <Bot size={18} strokeWidth={2} /> },
-    { label: 'PropXchain Wallet', to: '/dashboard/my-documents', icon: <Wallet size={18} strokeWidth={2} /> },
+    { label: 'AI agents', to: '/dashboard/bot-agents', icon: <Bot size={18} strokeWidth={2} /> },
+    { label: 'Wallet', to: '/dashboard/my-documents', icon: <Wallet size={18} strokeWidth={2} /> },
     { label: 'Property logbook', to: '/dashboard/my-logbooks', icon: <BookOpen size={18} strokeWidth={2} /> },
+  ];
+  const accountItems: Array<{ label: string; to: string; icon: React.ReactNode }> = [
+    { label: 'Profile', to: '/profile-setup', icon: <User size={18} strokeWidth={2} /> },
     { label: 'Settings', to: '/dashboard/settings', icon: <Settings size={18} strokeWidth={2} /> },
     { label: 'Help & Support', to: '/dashboard/support', icon: <LifeBuoy size={18} strokeWidth={2} /> },
   ];
@@ -222,31 +226,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             <Bell size={18} strokeWidth={2} />
           </button>
 
-          {navItems.map((item) => (
-            <button
-              key={item.to}
-              type="button"
-              className={`${ICON_BUTTON} hidden sm:flex`}
-              title={item.label}
-              aria-label={item.label}
-              onClick={() => navigate(item.to)}
-            >
-              {item.icon}
-            </button>
-          ))}
-
-          <button
-            type="button"
-            className={`${ICON_BUTTON} hidden sm:flex`}
-            title="Theme"
-            aria-label="Toggle theme"
-            onClick={toggleTheme}
-          >
-            {isDark ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
-          </button>
-
-          <span className="mx-1.5 hidden h-6 w-px bg-[var(--border-light)] sm:block" />
-
           <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -276,9 +255,29 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
 
                 <div className="h-px bg-[var(--border-light)]" />
 
-                {/* Mobile-only: the icon row above collapses into the menu. */}
-                <div className="sm:hidden">
-                  {navItems.map((item) => (
+                {!hasSideMenu && (
+                  <>
+                    {appNavItems.map((item) => (
+                      <button
+                        key={item.to}
+                        type="button"
+                        role="menuitem"
+                        className={MENU_ITEM}
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          navigate(item.to);
+                        }}
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </button>
+                    ))}
+                    <div className="h-px bg-[var(--border-light)]" />
+                  </>
+                )}
+
+                <div className={hasSideMenu ? 'md:hidden' : undefined}>
+                  {accountItems.map((item) => (
                     <button
                       key={item.to}
                       type="button"
@@ -303,30 +302,10 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                     }}
                   >
                     {isDark ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
-                    <span>Theme</span>
+                    <span>{isDark ? 'Light mode' : 'Dark mode'}</span>
                   </button>
                   <div className="h-px bg-[var(--border-light)]" />
                 </div>
-
-                {menuItems && menuItems.length > 0 && (
-                  <>
-                    {menuItems.map((item) => (
-                      <button
-                        key={item.to}
-                        type="button"
-                        role="menuitem"
-                        className={MENU_ITEM}
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                          navigate(item.to);
-                        }}
-                      >
-                        <span>{item.label}</span>
-                      </button>
-                    ))}
-                    <div className="h-px bg-[var(--border-light)]" />
-                  </>
-                )}
 
                 {isAdmin && (
                   <>
@@ -378,15 +357,6 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            className={`${ICON_BUTTON} hidden sm:flex`}
-            title="Log out"
-            aria-label="Log out"
-            onClick={onLogout}
-          >
-            <LogOut size={18} strokeWidth={2} />
-          </button>
         </div>
       </div>
 
