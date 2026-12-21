@@ -112,6 +112,10 @@ export const queryKeys = {
     documents: () => [...queryKeys.admin.all, 'documents'] as const,
     properties: () => [...queryKeys.admin.all, 'properties'] as const,
     messages: () => [...queryKeys.admin.all, 'messages'] as const,
+    portfolioAudit: () => [...queryKeys.admin.all, 'portfolio-audit'] as const,
+    openTickets: () => [...queryKeys.admin.all, 'open-tickets'] as const,
+    agencies: () => [...queryKeys.admin.all, 'agencies'] as const,
+    aiSpend: () => [...queryKeys.admin.all, 'ai-spend'] as const,
   },
 };
 

@@ -240,6 +240,7 @@ async function fetchSummaryData(): Promise<SummaryData> {
   return {
     healthyCanisters,
     totalCanisters: canisterData.length,
+    canisters: canisterData,
     // Placeholder — overridden in the hook from the transactions query, which
     // owns the real count (see comment above on the rate-limit queue).
     activeTransactions: 0,
@@ -437,17 +438,18 @@ async function fetchMessagesData(): Promise<MessagesData> {
   return { stats: messageStats, threads, unread };
 }
 
-export function useAdminDashboard(opts: { ready?: boolean } = {}): UseAdminDashboardReturn {
+export function useAdminDashboard(opts: { ready?: boolean; initialTab?: DashboardTab } = {}): UseAdminDashboardReturn {
   // `ready` gates all fetching until the admin is authenticated. The summary
   // query in particular must NOT fire on mount (before auth): getAllCanisterCycles
   // needs the authenticated agent and rejects pre-auth, which previously blanked
   // the summary cards. Defaults true so non-gated callers are unaffected.
   const ready = opts.ready ?? true;
+  const initialTab = opts.initialTab ?? 'overview';
   // Tab state. Tabs are lazily loaded: a domain query is only enabled once its
-  // tab has been visited (transactions + summary load on mount). The `force`
+  // tab, or the overview that draws on all of them, has been visited. The `force`
   // reducer re-renders so newly-enabled queries pick up the change.
-  const [activeTab, setActiveTab] = useState<DashboardTab>('transactions');
-  const visitedTabs = useRef<Set<DashboardTab>>(new Set<DashboardTab>(['transactions']));
+  const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
+  const visitedTabs = useRef<Set<DashboardTab>>(new Set<DashboardTab>([initialTab]));
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const handleTabChange = useCallback((tab: DashboardTab): void => {
@@ -458,6 +460,9 @@ export function useAdminDashboard(opts: { ready?: boolean } = {}): UseAdminDashb
     }
   }, []);
 
+  const isWanted = (tab: DashboardTab): boolean =>
+    ready && (visitedTabs.current.has(tab) || (tab !== 'canisters' && visitedTabs.current.has('overview')));
+
   // ==================== Queries ====================
 
   // Summary loads on mount (light canister fetch — no enrichment).
@@ -467,17 +472,16 @@ export function useAdminDashboard(opts: { ready?: boolean } = {}): UseAdminDashb
     enabled: ready,
   });
 
-  // Transactions load on mount (default tab).
   const transactionsQuery = useQuery({
     queryKey: queryKeys.admin.transactions(),
     queryFn: fetchTransactionsData,
-    enabled: ready && visitedTabs.current.has('transactions'),
+    enabled: isWanted('transactions'),
   });
 
   const usersQuery = useQuery({
     queryKey: queryKeys.admin.users(),
     queryFn: fetchUsersData,
-    enabled: ready && visitedTabs.current.has('users'),
+    enabled: isWanted('users'),
   });
 
   // Enriched canister fetch — only once the Canisters tab is visited. This is a
@@ -486,43 +490,43 @@ export function useAdminDashboard(opts: { ready?: boolean } = {}): UseAdminDashb
   const canistersQuery = useQuery({
     queryKey: queryKeys.admin.canisters(),
     queryFn: fetchCanistersData,
-    enabled: ready && visitedTabs.current.has('canisters'),
+    enabled: isWanted('canisters'),
   });
 
   const landRegistryQuery = useQuery({
     queryKey: queryKeys.admin.landRegistry(),
     queryFn: fetchLandRegistryData,
-    enabled: ready && visitedTabs.current.has('land-registry'),
+    enabled: isWanted('land-registry'),
   });
 
   const budgetQuery = useQuery({
     queryKey: queryKeys.admin.budget(),
     queryFn: fetchBudgetData,
-    enabled: ready && visitedTabs.current.has('budget'),
+    enabled: isWanted('budget'),
   });
 
   const emailsQuery = useQuery({
     queryKey: queryKeys.admin.emails(),
     queryFn: fetchEmailsData,
-    enabled: ready && visitedTabs.current.has('emails'),
+    enabled: isWanted('emails'),
   });
 
   const documentsQuery = useQuery({
     queryKey: queryKeys.admin.documents(),
     queryFn: fetchDocumentsData,
-    enabled: ready && visitedTabs.current.has('documents'),
+    enabled: isWanted('documents'),
   });
 
   const propertiesQuery = useQuery({
     queryKey: queryKeys.admin.properties(),
     queryFn: fetchPropertiesData,
-    enabled: ready && visitedTabs.current.has('properties'),
+    enabled: isWanted('properties'),
   });
 
   const messagesQuery = useQuery({
     queryKey: queryKeys.admin.messages(),
     queryFn: fetchMessagesData,
-    enabled: ready && visitedTabs.current.has('messages'),
+    enabled: isWanted('messages'),
   });
   // Note: 'admin-users' and 'conveyancers' tabs self-fetch via their own React
   // Query inside their components — no hook-level query for them.

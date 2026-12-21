@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 
 // Admin panels
-import { SummaryCards } from '../components/admin/SummaryCards';
+import { OverviewPanel } from '../components/admin/overview/OverviewPanel';
 import { AdminTransactionsTab } from '../components/admin/AdminTransactionsTab';
 import { UsersPanel } from '../components/admin/UsersPanel';
 import { CanistersTable } from '../components/admin/CanistersTable';
@@ -28,7 +28,7 @@ import { DocumentsPanel } from '../components/admin/DocumentsPanel';
 import { PropertiesPanel } from '../components/admin/PropertiesPanel';
 import { MessagesPanel } from '../components/admin/MessagesPanel';
 import AdminPageFrame from '../components/admin/AdminPageFrame';
-import { DEFAULT_ADMIN_TAB, isAdminTab } from '../components/admin/adminSections';
+import { DEFAULT_ADMIN_TAB, TAB_LABELS, isAdminTab } from '../components/admin/adminSections';
 import { ConveyancersPanel } from '../components/admin/ConveyancersPanel';
 import { SessionManager } from '../utils/sessionManager';
 
@@ -49,7 +49,7 @@ const AdminDashboard: React.FC = () => {
   // Gate all dashboard fetching on admin authorization. Fetching before the
   // authenticated agent is ready caused the summary canister fetch to reject
   // and the summary cards to render blank.
-  const dashboard = useAdminDashboard({ ready: isAuthorized });
+  const dashboard = useAdminDashboard({ ready: isAuthorized, initialTab: isAdminTab(tab) ? tab : undefined });
   const { setActiveTab } = dashboard;
 
   useEffect(() => {
@@ -208,7 +208,7 @@ const AdminDashboard: React.FC = () => {
   if (!isAuthorized) return null;
 
   return (
-    <AdminPageFrame title="Admin dashboard" unprocessedEmails={dashboard.unprocessedEmailCount}>
+    <AdminPageFrame title={tab === DEFAULT_ADMIN_TAB ? 'Admin overview' : TAB_LABELS[tab]} unprocessedEmails={dashboard.unprocessedEmailCount}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Badge variant="outline">{dashboard.networkLabel}</Badge>
           <div className="flex flex-wrap items-center gap-3">
@@ -223,11 +223,11 @@ const AdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <SummaryCards data={dashboard.summary} isLoading={dashboard.isSummaryLoading} />
-
-        {/* Tabs */}
         <Tabs value={dashboard.activeTab}>
+          <TabsContent value="overview">
+            <OverviewPanel dashboard={dashboard} />
+          </TabsContent>
+
           <TabsContent value="transactions">
             <AdminTransactionsTab
               transactions={dashboard.transactions}

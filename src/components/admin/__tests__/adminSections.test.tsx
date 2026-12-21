@@ -40,9 +40,9 @@ describe('admin side menu', () => {
     expect(within(menu).getByRole('link', { name: 'Transactions' })).not.toHaveAttribute('aria-current');
   });
 
-  it('should open Transactions at /admin and show the open ticket count', () => {
+  it('should open the overview at /admin and show the open ticket count', () => {
     const menu = renderAt('/admin');
-    expect(within(menu).getByRole('link', { name: 'Transactions' })).toHaveAttribute('aria-current', 'page');
+    expect(within(menu).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).getByRole('link', { name: /Support desk/ })).toHaveTextContent('3');
     expect(within(menu).getByRole('link', { name: 'Emails' })).toBeInTheDocument();
   });
