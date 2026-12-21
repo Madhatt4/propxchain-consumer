@@ -9,14 +9,12 @@ import { useCyclesHealth } from '@/hooks/useCyclesHealth';
 import type { UseAdminDashboardReturn } from '@/types/adminDashboard.types';
 import { isCompletedStatus } from '@/types/transactionStatus';
 import { formatCanisterName } from '../CanistersTableDialogs';
-import { GAUGE_FULL_SCALE_T, TOP_UP_LINE_T, emptiestFirst, formatBalance, gaugeBand, mergeReadings } from '../canisterGauge';
+import { GAUGE_FULL_SCALE_T, TOP_UP_LINE_T, emptiestFirst, formatBalance, fuelState, mergeReadings } from '../canisterGauge';
 import { BarList, ColumnChart, Panel, PanelNote, type BarRow } from './charts';
 import { attentionItems, bucketByPeriod, dealsByStage, type AttentionItem } from './overviewData';
 import { SystemMap, type MapLane, type NodeState } from './SystemMap';
 
-const FRONTEND_CANISTER = 'frontend';
-const BAND_TONE = { red: 'critical', amber: 'warning', green: 'normal', unknown: 'normal' } as const;
-const BAND_STATE: Record<string, NodeState> = { red: 'critical', amber: 'warning', green: 'ok', unknown: 'unknown' };
+const FUEL_TONE = { critical: 'critical', warning: 'warning', ok: 'normal', unknown: 'normal' } as const;
 
 const count = (value: number | null | undefined, noun: string): string | null =>
   value === null || value === undefined ? null : `${value.toLocaleString('en-GB')} ${noun}`;
@@ -75,7 +73,7 @@ export function OverviewPanel({ dashboard }: { dashboard: UseAdminDashboardRetur
   const { transactions, users, errors } = dashboard;
 
   const readings = useMemo(
-    () => emptiestFirst(mergeReadings(dashboard.summary?.canisters ?? [], cycleHealth)).filter((r) => r.name !== FRONTEND_CANISTER),
+    () => emptiestFirst(mergeReadings(dashboard.summary?.canisters ?? [], cycleHealth)),
     [dashboard.summary, cycleHealth],
   );
   const daysLeft = new Map(cycleHealth.map((h) => [h.canisterName, h.daysLeft]));
@@ -116,7 +114,7 @@ export function OverviewPanel({ dashboard }: { dashboard: UseAdminDashboardRetur
       value: reading.balanceT,
       display: formatBalance(reading.balanceT),
       note: days ? `about ${Math.floor(days)} days left` : undefined,
-      tone: BAND_TONE[gaugeBand(reading.balanceT)],
+      tone: FUEL_TONE[fuelState(reading.balanceT, days ?? null)],
     };
   });
   const spendRows: BarRow[] = (extras.aiSpend?.functions ?? []).flatMap((fn) => {
@@ -126,7 +124,7 @@ export function OverviewPanel({ dashboard }: { dashboard: UseAdminDashboardRetur
 
   const stateOf = (name: string): NodeState => {
     const reading = readings.find((r) => r.name === name);
-    return BAND_STATE[gaugeBand(reading?.balanceT ?? null)];
+    return fuelState(reading?.balanceT ?? null, daysLeft.get(name) ?? null);
   };
   const verified = dashboard.verificationStats?.verified;
   const lanes: MapLane[] = [
@@ -153,6 +151,7 @@ export function OverviewPanel({ dashboard }: { dashboard: UseAdminDashboardRetur
         { name: 'Email Service', holds: 'Contact form messages', figure: dashboard.isEmailsLoading || errors.emails ? null : count(dashboard.emailNotifications.length, 'received'), state: stateOf('email_service'), to: '/admin/emails' },
         { name: 'Land Registry', holds: 'Submissions and searches', figure: dashboard.isLandRegistryLoading || errors['land-registry'] ? null : count(dashboard.lrPendingApplications.length, 'pending'), state: stateOf('land_registry_integration'), to: '/admin/land-registry' },
         { name: 'Entitlement', holds: 'Which chains are paid for. Admin only reads its fuel', figure: `${formatBalance(readings.find((r) => r.name === 'entitlement')?.balanceT ?? null)} cycles`, state: stateOf('entitlement'), to: '/admin/canisters' },
+        { name: 'Website', holds: 'The site itself. Fuel comes from the daily log', figure: `${formatBalance(readings.find((r) => r.name === 'frontend')?.balanceT ?? null)} cycles`, state: stateOf('frontend'), to: '/admin/canisters' },
       ],
     },
     {

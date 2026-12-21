@@ -20,7 +20,7 @@ import { OverviewPanel } from '../components/admin/overview/OverviewPanel';
 import { AdminTransactionsTab } from '../components/admin/AdminTransactionsTab';
 import { UsersPanel } from '../components/admin/UsersPanel';
 import { CanistersTable } from '../components/admin/CanistersTable';
-import { CanisterDials } from '../components/admin/CanisterDials';
+import { CanisterFuel } from '../components/admin/CanisterFuel';
 import { LandRegistryPanel } from '../components/admin/LandRegistryPanel';
 import { BudgetPanel } from '../components/admin/BudgetPanel';
 import { EmailsPanel } from '../components/admin/EmailsPanel';
@@ -257,9 +257,9 @@ const AdminDashboard: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="canisters">
-            <CanisterDials canisters={dashboard.canisters} isLoading={dashboard.isCanistersLoading} />
+            <CanisterFuel canisters={dashboard.canisters} isLoading={dashboard.isCanistersLoading} />
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm text-muted-foreground">Details</summary>
+              <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-[var(--px-primary)]">Memory, freezing threshold and history</summary>
               <div className="mt-3">
                 <CanistersTable
                   canisters={dashboard.canisters}

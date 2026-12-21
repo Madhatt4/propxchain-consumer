@@ -239,7 +239,7 @@ export const CanistersTable: React.FC<CanistersTableProps> = ({
           <div>
             <CardTitle className={cn('text-base', themeClasses.headerText)}>Canister Health</CardTitle>
             <p className={cn('text-xs mt-1', themeClasses.textSecondary)}>
-              Snapshot from ICP · burn-rate from devops_board.cycles_history (cron every 24h)
+              Live from each canister. Daily use, runway and trend come from the daily log
             </p>
           </div>
           <div className="flex items-center gap-3">
