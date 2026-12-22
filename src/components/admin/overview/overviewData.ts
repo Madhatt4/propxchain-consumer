@@ -123,7 +123,7 @@ export function attentionItems(input: AttentionInput): AttentionItem[] {
   add(input.credential?.status === 'expired' || input.credential?.status === 'invalid', {
     id: 'credential',
     severity: 'critical',
-    title: `HM Land Registry sign-in is ${input.credential?.status}`,
+    title: 'Land Registry proxy is not responding',
     detail: 'Title lookups and submissions will fail',
     to: '/admin/land-registry',
   });

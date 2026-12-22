@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -23,7 +21,12 @@ interface LandRegistryPanelProps {
   error?: string;
 }
 
-const LR_URL_KEY = 'propxchain_lr_api_url';
+const PROXY_BADGE: Record<string, string> = {
+  active: 'Reachable',
+  invalid: 'Not responding',
+  expired: 'Not responding',
+  unknown: 'Unknown',
+};
 
 export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   credentialStatus,
@@ -35,12 +38,6 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   isLoading,
   error,
 }) => {
-  const [apiUrl, setApiUrl] = useState(() => localStorage.getItem(LR_URL_KEY) || '');
-
-  const handleSaveUrl = (): void => {
-    localStorage.setItem(LR_URL_KEY, apiUrl);
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -67,15 +64,13 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium">Credential Status</h3>
+            <h3 className="font-medium">Proxy connection</h3>
             <Badge variant={
               credentialStatus?.status === 'active' ? 'default'
-                : credentialStatus?.status === 'expired' ? 'destructive'
+                : credentialStatus?.status === 'invalid' || credentialStatus?.status === 'expired' ? 'destructive'
                 : 'secondary'
             }>
-              {credentialStatus?.status
-                ? credentialStatus.status.charAt(0).toUpperCase() + credentialStatus.status.slice(1)
-                : apiHealth?.isConfigured ? 'Active (inferred)' : 'Not Configured'}
+              {PROXY_BADGE[credentialStatus?.status ?? 'unknown'] ?? 'Unknown'}
             </Badge>
           </div>
         </CardHeader>
@@ -87,22 +82,9 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
                 ? new Date(apiHealth.lastValidated).toLocaleString()
                 : 'Never'}
           </p>
-        </CardContent>
-      </Card>
-
-      {/* API URL Config */}
-      <Card>
-        <CardHeader className="pb-2">
-          <h3 className="font-medium">HMLR Business Gateway URL</h3>
-        </CardHeader>
-        <CardContent className="flex gap-2">
-          <Input
-            value={apiUrl}
-            onChange={e => setApiUrl(e.target.value)}
-            placeholder="https://bgtest.landregistry.gov.uk/..."
-            className="font-mono text-sm"
-          />
-          <Button onClick={handleSaveUrl} variant="outline" size="sm">Save</Button>
+          <p className="text-sm text-muted-foreground">
+            Checks the Land Registry proxy is up. A real title lookup proves the login.
+          </p>
         </CardContent>
       </Card>
 
@@ -123,7 +105,7 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
               <p><span className="text-muted-foreground">Last validated:</span> {apiHealth.lastValidated ? new Date(apiHealth.lastValidated).toLocaleString() : 'Never'}</p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No Land Registry API credentials configured in canister.</p>
+            <p className="text-sm text-muted-foreground">Land Registry proxy is not responding.</p>
           )}
         </CardContent>
       </Card>

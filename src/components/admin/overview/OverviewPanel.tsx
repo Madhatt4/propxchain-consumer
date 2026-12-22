@@ -163,7 +163,7 @@ export function OverviewPanel({ dashboard }: { dashboard: UseAdminDashboardRetur
         {
           name: 'HM Land Registry',
           holds: 'Title and search service',
-          figure: dashboard.lrApiHealth?.isConfigured ? dashboard.lrApiHealth.environment === 'production' ? 'Live service' : 'Test service' : null,
+          figure: dashboard.lrApiHealth?.isConfigured ? 'Proxy reachable' : null,
           state: dashboard.lrCredentialStatus?.status === 'active' ? 'ok' : ['expired', 'invalid'].includes(dashboard.lrCredentialStatus?.status ?? '') ? 'critical' : 'unknown',
           to: '/admin/land-registry',
         },
