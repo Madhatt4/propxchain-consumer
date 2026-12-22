@@ -21,6 +21,7 @@ vi.mock('@/services/icp.service', () => {
     icpService: {
       userManagement,
       requireUserManagement: vi.fn(async () => userManagement),
+      userManagementCsrfToken: vi.fn(async () => 'fresh-token'),
     },
   };
 });
@@ -51,6 +52,7 @@ const users: DashboardUser[] = [
     isVerified: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     authMethod: 'II',
+    isOnChain: true,
   },
   {
     id: '2',
@@ -62,6 +64,7 @@ const users: DashboardUser[] = [
     isVerified: false,
     createdAt: '2026-02-01T00:00:00.000Z',
     authMethod: 'Email',
+    isOnChain: false,
   },
 ];
 
@@ -84,7 +87,6 @@ const renderPanel = (): ReturnType<typeof render> => {
       <UsersPanel
         users={users}
         isLoading={false}
-        csrfToken="csrf-test"
         onDeleteUser={vi.fn()}
       />
     </QueryClientProvider>,
@@ -139,6 +141,20 @@ describe('UsersPanel', () => {
 
     // Once the admin list resolves, the admin user is tagged 'super'.
     await waitFor(() => expect(screen.getByText('super')).toBeInTheDocument());
+  });
+
+  it('offers Delete only for people with a record on chain', () => {
+    renderPanel();
+    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
+    expect(screen.getByText('Email only')).toBeInTheDocument();
+  });
+
+  it('demotes with a token fetched at the moment of the click', async () => {
+    vi.mocked(icpService.userManagement!.demoteAdmin).mockResolvedValue({ ok: null });
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: /^admins$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /demote/i }));
+    await waitFor(() => expect(icpService.userManagement!.demoteAdmin).toHaveBeenCalledWith(expect.anything(), 'fresh-token'));
   });
 
   it('shows an error message in the Admins view when listAdmins query fails', async () => {

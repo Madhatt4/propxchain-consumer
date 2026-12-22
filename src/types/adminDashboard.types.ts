@@ -123,6 +123,7 @@ export interface DashboardUser {
   isVerified: boolean;
   createdAt: string;
   authMethod: 'II' | 'Email' | 'Pending';
+  isOnChain: boolean;
 }
 
 // ==================== Document Types ====================

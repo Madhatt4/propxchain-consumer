@@ -30,7 +30,6 @@ import { MessagesPanel } from '../components/admin/MessagesPanel';
 import AdminPageFrame from '../components/admin/AdminPageFrame';
 import { DEFAULT_ADMIN_TAB, TAB_LABELS, isAdminTab } from '../components/admin/adminSections';
 import { ConveyancersPanel } from '../components/admin/ConveyancersPanel';
-import { SessionManager } from '../utils/sessionManager';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -38,7 +37,6 @@ const AdminDashboard: React.FC = () => {
   const principalId = usePrincipalId();
   const isAuthenticated = useIsAuthenticated();
   const [isAuthorized, setIsAuthorized] = useState(false);
-  const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
   // Transaction filter state (needed for AdminTransactionsTab)
   const [searchTerm, setSearchTerm] = useState('');
@@ -85,16 +83,6 @@ const AdminDashboard: React.FC = () => {
         }
 
         setIsAuthorized(true);
-
-        // Refresh canister-issued CSRF token for admin write paths
-        // (PromoteAdminDialog / Users panel demote button).
-        try {
-          await icpService.fetchAndStoreCsrfToken();
-          const token = SessionManager.getInstance().getCsrfToken();
-          setCsrfToken(token);
-        } catch (csrfErr) {
-          logger.warn('CSRF token fetch failed for AdminDashboard', csrfErr);
-        }
       } catch (error) {
         logger.error('Admin access check error:', error);
         navigate('/dashboard');
@@ -166,31 +154,24 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleDeleteUser = async (principalText: string, displayName: string): Promise<void> => {
-    if (!csrfToken) {
-      toast({
-        title: 'Delete failed',
-        description: 'CSRF token unavailable — refresh the page and try again.',
-        variant: 'destructive',
-      });
-      return;
-    }
     const confirmed = window.confirm(
       `Delete user "${displayName}" (${principalText})?\n\n` +
       `This removes the user record from user_management. Their transactions are NOT deleted. ` +
+      `If they signed up by email, that sign-in stays and they will still be listed here as email only. ` +
       `An audit log entry is written on-chain. Continue?`
     );
     if (!confirmed) return;
 
     try {
       const target = Principal.fromText(principalText);
-      const ok = await (await icpService.requireUserManagement()).deleteUserByPrincipal(target, csrfToken);
+      const ok = await (await icpService.requireUserManagement()).deleteUserByPrincipal(target, await icpService.userManagementCsrfToken());
       if (ok) {
         toast({ title: 'User deleted', description: displayName });
         await dashboard.refresh();
       } else {
         toast({
           title: 'Delete failed',
-          description: 'Canister rejected the request (not admin, bad CSRF token, or user not found).',
+          description: 'Canister rejected the request (not an admin, or the security token was refused).',
           variant: 'destructive',
         });
       }
@@ -251,7 +232,6 @@ const AdminDashboard: React.FC = () => {
               users={dashboard.users}
               isLoading={dashboard.isUsersLoading}
               error={dashboard.errors.users}
-              csrfToken={csrfToken ?? ''}
               onDeleteUser={handleDeleteUser}
             />
           </TabsContent>

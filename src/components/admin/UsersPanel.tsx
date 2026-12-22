@@ -19,7 +19,6 @@ interface UsersPanelProps {
   users: DashboardUser[];
   isLoading: boolean;
   error?: string;
-  csrfToken: string;
   onDeleteUser?: (principal: string, displayName: string) => void | Promise<void>;
 }
 
@@ -27,7 +26,6 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
   users,
   isLoading,
   error,
-  csrfToken,
   onDeleteUser,
 }) => {
   const [view, setView] = useState<UsersView>('all');
@@ -142,7 +140,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
             </Card>
           )}
           {!isAdminsLoading && !isAdminsError && (
-            <AdminGrantsTable admins={admins} csrfToken={csrfToken} />
+            <AdminGrantsTable admins={admins} />
           )}
         </>
       ) : (
@@ -221,7 +219,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
                       </TableCell>
                       {onDeleteUser && (
                         <TableCell>
-                          <Button
+                          {user.isOnChain ? <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(user)}
@@ -229,7 +227,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
                             className="text-red-400 hover:text-red-300"
                           >
                             {deletingPrincipal === user.principal ? 'Deleting…' : 'Delete'}
-                          </Button>
+                          </Button> : <span className="text-sm text-[var(--text-secondary)]">Email only</span>}
                         </TableCell>
                       )}
                     </TableRow>

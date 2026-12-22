@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2025 PropXchain Ltd
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { icpService } from './icp.service';
 
 describe('ICP Service CSRF Integration', () => {
@@ -19,6 +19,15 @@ describe('ICP Service CSRF Integration', () => {
     sessionStorage.clear(); // Ensure no CSRF token
     // requireCsrfToken enforces CSRF presence before state-changing operations
     expect(() => (icpService as any).requireCsrfToken()).toThrow(/CSRF token/i);
+  });
+
+  it('userManagementCsrfToken returns a fresh token with no browser session set', async () => {
+    const actor = { generateCSRFToken: vi.fn().mockResolvedValue('fresh') };
+    const spy = vi.spyOn(icpService, 'requireUserManagement').mockResolvedValue(actor as never);
+    await expect(icpService.userManagementCsrfToken()).resolves.toBe('fresh');
+    actor.generateCSRFToken.mockResolvedValue('');
+    await expect(icpService.userManagementCsrfToken()).rejects.toThrow(/empty CSRF token/);
+    spy.mockRestore();
   });
 
   it('parses rate limit errors correctly', () => {

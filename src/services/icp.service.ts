@@ -922,16 +922,8 @@ class ICPService {
    *
    * @throws Error if CSRF token is not available
    */
-  /**
-   * A user_management CSRF token for this caller. The session copy is only
-   * fetched on Internet Identity login, so email users never had one and every
-   * CSRF-protected call failed for them. Fall back to minting one on demand:
-   * the canister binds the token to msg.caller, which is this same identity.
-   */
-  private async userManagementCsrfToken(): Promise<string> {
-    const cached = this.getCsrfToken();
-    if (cached) return cached;
-    const token = await this.umActor.generateCSRFToken();
+  async userManagementCsrfToken(): Promise<string> {
+    const token = await (await this.requireUserManagement()).generateCSRFToken();
     if (!token) throw new Error('Backend returned empty CSRF token');
     return token;
   }

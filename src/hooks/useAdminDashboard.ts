@@ -119,6 +119,7 @@ async function fetchUsersData(): Promise<DashboardUser[]> {
     isVerified: Boolean(u.isVerified),
     createdAt: u.createdAt ? new Date(Number(u.createdAt) / 1_000_000).toISOString() : '',
     authMethod: emailPrincipals.has(String(u.principal || u.id)) ? 'Email' : 'II',
+    isOnChain: true,
   }));
 
   // Add pending email registrations not yet on canister
@@ -135,6 +136,7 @@ async function fetchUsersData(): Promise<DashboardUser[]> {
         isVerified: false,
         createdAt: reg.created_at,
         authMethod: reg.icp_principal ? 'Email' : 'Pending',
+        isOnChain: false,
       });
     }
   });

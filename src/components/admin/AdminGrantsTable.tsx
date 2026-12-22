@@ -20,7 +20,6 @@ import type { AdminRecord } from './admins.types';
 
 interface AdminGrantsTableProps {
   admins: AdminRecord[];
-  csrfToken: string;
 }
 
 /**
@@ -30,7 +29,6 @@ interface AdminGrantsTableProps {
  */
 export function AdminGrantsTable({
   admins,
-  csrfToken,
 }: AdminGrantsTableProps): JSX.Element {
   const { role } = useIsAdmin();
   const isSuper = role === 'super';
@@ -41,7 +39,7 @@ export function AdminGrantsTable({
     mutationFn: async (principal: Principal) => {
       const result = await (await icpService.requireUserManagement()).demoteAdmin(
         principal,
-        csrfToken,
+        await icpService.userManagementCsrfToken(),
       );
       if ('err' in result) {
         throw new Error(Object.keys(result.err)[0]);
@@ -69,7 +67,6 @@ export function AdminGrantsTable({
         </h2>
         {isSuper && (
           <PromoteAdminDialog
-            csrfToken={csrfToken}
             trigger={<Button>Promote new admin</Button>}
           />
         )}
