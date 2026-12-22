@@ -2,13 +2,8 @@ import type { CanisterCycleInfo } from '../../types/adminDashboard.types';
 import type { CanisterHealth } from '../../services/cyclesHealth';
 
 export const GAUGE_FULL_SCALE_T = 5;
-export const AMBER_BELOW_T = 2;
-export const RED_BELOW_T = 1;
+const AMBER_BELOW_T = 2;
 const CYCLES_PER_T = 1_000_000_000_000;
-export const GAUGE_CENTRE = { x: 60, y: 60 };
-export const GAUGE_RADIUS = 46;
-
-export type GaugeBand = 'red' | 'amber' | 'green' | 'unknown';
 
 export interface GaugeReading {
   name: string;
@@ -51,33 +46,19 @@ export function gaugeFraction(balanceT: number | null): number {
   return Math.min(balanceT / GAUGE_FULL_SCALE_T, 1);
 }
 
-export function gaugeBand(balanceT: number | null): GaugeBand {
-  if (balanceT === null) return 'unknown';
-  if (balanceT < RED_BELOW_T) return 'red';
-  if (balanceT < AMBER_BELOW_T) return 'amber';
-  return 'green';
-}
-
-export function pointOnDial(fraction: number, radius: number): { x: number; y: number } {
-  const angle = Math.PI * (1 - fraction);
-  return {
-    x: GAUGE_CENTRE.x + radius * Math.cos(angle),
-    y: GAUGE_CENTRE.y - radius * Math.sin(angle),
-  };
-}
-
-export function arcPath(fraction: number, radius: number): string {
-  const start = pointOnDial(0, radius);
-  const end = pointOnDial(fraction, radius);
-  const f = (n: number): string => n.toFixed(2);
-  return `M ${f(start.x)} ${f(start.y)} A ${radius} ${radius} 0 0 1 ${f(end.x)} ${f(end.y)}`;
-}
-
-export const TOP_UP_LINE_T = RED_BELOW_T;
+export const TOP_UP_LINE_T = 1;
 export const TOP_UP_ICP = 1.5;
 
-export function needsTopUp(balanceT: number | null): boolean {
-  return balanceT !== null && balanceT < TOP_UP_LINE_T;
+const DAYS_LEFT_CRITICAL = 7;
+const DAYS_LEFT_WARNING = 30;
+
+export type FuelState = 'critical' | 'warning' | 'ok' | 'unknown';
+
+export function fuelState(balanceT: number | null, daysLeft: number | null): FuelState {
+  if (balanceT === null) return 'unknown';
+  if (balanceT < TOP_UP_LINE_T || (daysLeft !== null && daysLeft <= DAYS_LEFT_CRITICAL)) return 'critical';
+  if (balanceT < AMBER_BELOW_T || (daysLeft !== null && daysLeft <= DAYS_LEFT_WARNING)) return 'warning';
+  return 'ok';
 }
 
 export function topUpCommand(canisterId: string): string {

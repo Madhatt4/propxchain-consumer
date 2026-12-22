@@ -2,15 +2,13 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { formatCanisterName } from '../CanistersTableDialogs';
-import { AMBER_BELOW_T, RED_BELOW_T, formatBalance, type GaugeReading } from '../canisterGauge';
+import { formatBalance, fuelState, type GaugeReading } from '../canisterGauge';
 import type { CanisterHealth } from '@/services/cyclesHealth';
 import type { AdminTicketSummary } from '@/services/supportAdmin.service';
 import type { BudgetData, LRCredentialStatus } from '@/types/adminDashboard.types';
 import { TRANSACTION_STATUSES, TRANSACTION_STATUS_LABEL } from '@/types/transactionStatus';
 
 const DAY_MS = 86_400_000;
-const DAYS_LEFT_CRITICAL = 7;
-const DAYS_LEFT_WARNING = 30;
 const LOW_BUDGET_SHARE = 0.1;
 
 export interface ChartBar {
@@ -78,15 +76,14 @@ export interface AttentionInput {
 function canisterItems(readings: readonly GaugeReading[], cycleHealth: readonly CanisterHealth[]): AttentionItem[] {
   const daysLeft = new Map(cycleHealth.map((h) => [h.canisterName, h.daysLeft]));
   return readings.flatMap((reading): AttentionItem[] => {
-    if (reading.balanceT === null) return [];
     const days = daysLeft.get(reading.name) ?? null;
-    const isCritical = reading.balanceT < RED_BELOW_T || (days !== null && days <= DAYS_LEFT_CRITICAL);
-    const isWarning = reading.balanceT < AMBER_BELOW_T || (days !== null && days <= DAYS_LEFT_WARNING);
-    if (!isCritical && !isWarning) return [];
+    const state = fuelState(reading.balanceT, days);
+    if (state === 'ok' || state === 'unknown') return [];
+    const isCritical = state === 'critical';
     const runway = days === null ? '' : `, about ${plural(Math.floor(days), 'day')} left`;
     return [{
       id: `cycles-${reading.name}`,
-      severity: isCritical ? 'critical' : 'warning',
+      severity: state,
       title: `${formatCanisterName(reading.name)} needs a top-up${isCritical ? '' : ' soon'}`,
       detail: `${formatBalance(reading.balanceT)} cycles${runway}`,
       to: '/admin/canisters',
