@@ -20,14 +20,12 @@ import { icpService } from '@/services/icp.service';
 
 interface PromoteAdminDialogProps {
   trigger: React.ReactNode;
-  csrfToken: string;
 }
 
 type Role = 'super' | 'regular';
 
 export function PromoteAdminDialog({
   trigger,
-  csrfToken,
 }: PromoteAdminDialogProps): JSX.Element {
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState('');
@@ -56,7 +54,7 @@ export function PromoteAdminDialog({
         principal,
         roleVariant,
         noteOpt,
-        csrfToken,
+        await icpService.userManagementCsrfToken(),
       );
       if ('ok' in result) {
         toast({ title: 'Admin promoted', description: `${target} → ${role}` });
@@ -72,7 +70,7 @@ export function PromoteAdminDialog({
       }
     } catch (err) {
       toast({
-        title: 'Invalid principal',
+        title: 'Promotion failed',
         description: err instanceof Error ? err.message : 'unknown',
         variant: 'destructive',
       });
