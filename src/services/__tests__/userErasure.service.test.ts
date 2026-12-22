@@ -4,11 +4,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Principal } from '@propxchain/core-client';
 
-const h = vi.hoisted(() => ({ invoke: vi.fn(), getAllTransactions: vi.fn(), listAdmins: vi.fn(), remove: vi.fn() }));
+const h = vi.hoisted(() => ({ invoke: vi.fn(), fetchAllTransactions: vi.fn(), listAdmins: vi.fn(), remove: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke: h.invoke } } }));
 vi.mock('../icp.service', () => ({
   icpService: {
-    requireTransactionManager: async () => ({ getAllTransactions: h.getAllTransactions }),
+    requireTransactionManager: async () => ({ fetchAllTransactions: h.fetchAllTransactions }),
     requireUserManagement: async () => ({ listAdmins: h.listAdmins, deleteUserByPrincipal: h.remove }),
     userManagementCsrfToken: async () => 'token',
   },
@@ -24,8 +24,8 @@ describe('user erasure', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.invoke.mockResolvedValue(remote());
-    h.getAllTransactions.mockResolvedValue([]);
-    h.listAdmins.mockResolvedValue([]);
+    h.fetchAllTransactions.mockResolvedValue({ ok: [] });
+    h.listAdmins.mockResolvedValue([{ principal: Principal.fromText(BOB) }]);
     h.remove.mockResolvedValue(true);
   });
 
@@ -35,7 +35,7 @@ describe('user erasure', () => {
   });
 
   it('should block someone in a deal that only the chain knows about', async () => {
-    h.getAllTransactions.mockResolvedValue([{ id: 'tx_7', seller: Principal.fromText(ANN) }]);
+    h.fetchAllTransactions.mockResolvedValue({ ok: [{ id: 'tx_7', seller: Principal.fromText(ANN) }] });
     expect((await previewErasure(ANN, BOB)).blockers).toEqual([{ code: 'in_deal', items: ['tx_7'] }]);
   });
 
@@ -45,10 +45,23 @@ describe('user erasure', () => {
   });
 
   it('should delete nothing when the deals cannot be read', async () => {
-    h.getAllTransactions.mockRejectedValue(new Error('offline'));
+    h.fetchAllTransactions.mockRejectedValue(new Error('offline'));
     await expect(eraseUser(ANN, BOB, 'ann@example.com')).rejects.toThrow('offline');
     expect(h.remove).not.toHaveBeenCalled();
     expect(h.invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('should delete nothing when the chain refuses to show the deals', async () => {
+    h.fetchAllTransactions.mockResolvedValue({ err: 'admin_only' });
+    await expect(eraseUser(ANN, BOB, 'ann@example.com')).rejects.toMatchObject({ code: 'deals_unreadable' });
+    expect(h.remove).not.toHaveBeenCalled();
+    expect(h.invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('should delete nothing when the chain refuses to show the admins', async () => {
+    h.listAdmins.mockResolvedValue([]);
+    await expect(eraseUser(ANN, BOB, 'ann@example.com')).rejects.toMatchObject({ code: 'admins_unreadable' });
+    expect(h.remove).not.toHaveBeenCalled();
   });
 
   it('should remove the chain profile first, then everything else', async () => {

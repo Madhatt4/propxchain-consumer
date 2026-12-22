@@ -58,6 +58,7 @@ import { toDocumentStatusRows, type DocumentStatusRow } from '@/lib/documentStat
 import { onChainFileName } from '@/lib/onChainDocument';
 import { normalizeParty } from '../types/multiParty.types';
 import { CANISTER_IDS } from '@/config/canisterIds';
+import { unwrapAdminRead } from './adminRead';
 import {
   completionIdlFactory,
   fromCandidCompletionStatus,
@@ -1094,7 +1095,7 @@ class ICPService {
     return wrapReadCall(async () => {
       if (!this.propertyRegistryActor) await this.ensureActors();
 
-      const properties = await this.prActor.getAllProperties();
+      const properties = unwrapAdminRead(await this.prActor.fetchAllProperties());
       return properties.map((p) => ({
         id: Number(p.id),
         address: String(p.address),
@@ -1756,20 +1757,7 @@ class ICPService {
         async () => {
           // Actual implementation wrapped with rate limiting
           return wrapReadCall(async () => {
-            try {
-              const transactions = await this.txActor.getAllTransactions();
-
-              // Ensure transactions is an array before mapping
-              if (!Array.isArray(transactions)) {
-                logger.warn('getAllTransactions returned non-array:', transactions);
-                return [];
-              }
-
-              return this._mapTransactions(transactions);
-            } catch (error) {
-              logger.error('Error in getAllTransactions:', error);
-              return [];
-            }
+            return this._mapTransactions(unwrapAdminRead(await this.txActor.fetchAllTransactions()));
           });
         },
         500, // 500ms debounce delay
@@ -3061,20 +3049,6 @@ class ICPService {
     });
   }
 
-  // ==================== Health Check ====================
-
-  /**
-   * Check if ICP service is healthy
-   */
-  async healthCheck() {
-    try {
-      await this.getAllProperties();
-      return { status: 'ok', message: 'ICP canisters are operational' };
-    } catch (error) {
-      return { status: 'error', message: 'Failed to connect to ICP canisters' };
-    }
-  }
-
   // ==================== Email Service Methods ====================
 
   /**
@@ -3084,29 +3058,24 @@ class ICPService {
     return wrapReadCall(async () => {
       if (!this.emailServiceActor) await this.ensureActors();
 
-      try {
-        const notifications = await this.esActor.getAllNotifications();
+      const notifications = unwrapAdminRead(await this.esActor.fetchAllNotifications());
 
-        return notifications.map((n) => ({
-          id: Number(n.id),
-          contactType: Object.keys(n.contactType)[0], // Extract variant key (support/sales/partners)
-          name: n.name,
-          email: n.email,
-          subject: n.subject,
-          message: n.message,
-          company: n.company[0] || null,
-          phone: n.phone[0] || null,
-          userType: n.userType[0] || null,
-          volume: n.volume[0] || null,
-          website: n.website[0] || null,
-          partnerType: n.partnerType[0] || null,
-          timestamp: Number(n.timestamp),
-          processed: n.processed,
-        }));
-      } catch (error) {
-        logger.error('❌ Error getting email notifications:', error);
-        return [];
-      }
+      return notifications.map((n) => ({
+        id: Number(n.id),
+        contactType: Object.keys(n.contactType)[0], // Extract variant key (support/sales/partners)
+        name: n.name,
+        email: n.email,
+        subject: n.subject,
+        message: n.message,
+        company: n.company[0] || null,
+        phone: n.phone[0] || null,
+        userType: n.userType[0] || null,
+        volume: n.volume[0] || null,
+        website: n.website[0] || null,
+        partnerType: n.partnerType[0] || null,
+        timestamp: Number(n.timestamp),
+        processed: n.processed,
+      }));
     });
   }
 
@@ -3965,18 +3934,6 @@ class ICPService {
     });
   }
 
-  async getPendingLRSubmissions(companyId: string): Promise<unknown[]> {
-    return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.ensureActors();
-      try {
-        return await this.lriActor.get_all_pending_land_registry_submissions(companyId);
-      } catch (error) {
-        logger.error('Error getting pending LR submissions:', error);
-        return [];
-      }
-    });
-  }
-
   async getLandRegistryStats(companyId: string, period: { day: null } | { month: null } | { week: null } | { year: null }): Promise<{
     pending: number;
     totalSubmissions: number;
@@ -4020,61 +3977,26 @@ class ICPService {
     });
   }
 
-  async getAllLandRegistryTransactions(): Promise<Array<[string, unknown]>> {
+  async getLandRegistryAdminOverview() {
     return wrapReadCall(async () => {
       if (!this.landRegistryIntegrationActor) await this.ensureActors();
-      try {
-        return await this.lriActor.get_all_transactions();
-      } catch (error) {
-        logger.error('Error getting all LR transactions:', error);
-        return [];
-      }
-    });
-  }
-
-  // These two were written against a guessed shape while the methods were not
-  // yet deployed. They ARE deployed now, and the real records look nothing like
-  // the guess — CredentialStatus has no `status`/`lastChecked`, and
-  // getRateLimitStatus returns [endpoint, RateLimitInfo] pairs. Both silently
-  // produced empty output. Mapped from the actual Candid below.
-
-  async getCredentialStatus(): Promise<{ status: string; lastChecked: bigint } | null> {
-    return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.ensureActors();
-      try {
-        const s = await this.lriActor.getCredentialStatus();
-        return {
-          status: s.isExpired ? 'expired' : s.isConfigured ? 'active' : 'invalid',
-          // `lastRotated` is the only timestamp the canister keeps; 0n when never rotated.
-          lastChecked: s.lastRotated[0] ?? 0n,
-        };
-      } catch (error) {
-        logger.error('Error getting LR credential status:', error);
-        return null;
-      }
-    });
-  }
-
-  // Reports calls MADE, not calls remaining: the per-endpoint caps live in a
-  // private `getEndpointLimit` inside the canister and are not exposed, so a
-  // "remaining" figure here would be a duplicated constant waiting to drift.
-  async getRateLimitStatus(): Promise<
-    Array<{ endpoint: string; callsToday: number; callsThisHour: number; resetTime: bigint }>
-  > {
-    return wrapReadCall(async () => {
-      if (!this.landRegistryIntegrationActor) await this.ensureActors();
-      try {
-        const pairs = await this.lriActor.getRateLimitStatus();
-        return pairs.map(([endpoint, info]) => ({
+      const { transactions, credentialStatus, rateLimits } = unwrapAdminRead(await this.lriActor.fetchAdminOverview());
+      return {
+        pending: transactions
+          .map(([, record]) => record)
+          .filter((record) => 'pending_api_call' in record.status || 'sent_to_lr' in record.status),
+        transactions,
+        credentialStatus: {
+          status: credentialStatus.isExpired ? 'expired' : credentialStatus.isConfigured ? 'active' : 'invalid',
+          lastChecked: credentialStatus.lastRotated[0] ?? 0n,
+        },
+        rateLimits: rateLimits.map(([endpoint, info]) => ({
           endpoint: endpoint || info.endpoint,
           callsToday: Number(info.callsToday),
           callsThisHour: Number(info.callsThisHour),
           resetTime: info.dayResetAt,
-        }));
-      } catch (error) {
-        logger.error('Error getting LR rate limit status:', error);
-        return [];
-      }
+        })),
+      };
     });
   }
 
@@ -4095,24 +4017,7 @@ class ICPService {
   async getOutstandingRequisitions(): Promise<Array<[string, { requisitionId: string; description: string; isResolved: boolean; category: string; raisedAt: bigint }]>> {
     return wrapReadCall(async () => {
       if (!this.transactionManagerActor) await this.ensureActors();
-      try {
-        return await this.txActor.getOutstandingRequisitions();
-      } catch (error) {
-        logger.error('Error getting outstanding requisitions:', error);
-        return [];
-      }
-    });
-  }
-
-  async getExpiringSearches(withinDays: number): Promise<unknown[]> {
-    return wrapReadCall(async () => {
-      if (!this.transactionManagerActor) await this.ensureActors();
-      try {
-        return await this.txActor.getExpiringSearches(BigInt(withinDays));
-      } catch (error) {
-        logger.error('Error getting expiring searches:', error);
-        return [];
-      }
+      return unwrapAdminRead(await this.txActor.fetchOutstandingRequisitions());
     });
   }
 
@@ -4236,12 +4141,7 @@ class ICPService {
   async getRecentStorageAuditLogs(limit: number): Promise<unknown[]> {
     return wrapReadCall(async () => {
       await this.ensureDocumentStorageActor();
-      try {
-        return await this.documentStorageActor!.getRecentAuditLogs(BigInt(limit));
-      } catch (error) {
-        logger.error('Error getting storage audit logs:', error);
-        return [];
-      }
+      return unwrapAdminRead(await this.documentStorageActor!.fetchRecentAuditLogs(BigInt(limit)));
     });
   }
 

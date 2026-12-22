@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useReducer } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { icpService } from '../services/icp.service';
+import { adminReadMessage } from '../services/adminRead';
 import { supabaseAuthService } from '../services/supabase.auth.service';
 import { messageService } from '../services/message.service';
 import { logger } from '@/utils/logger';
@@ -81,7 +82,7 @@ interface DocumentsData {
   storageStats: StorageStats | null;
   verificationStats: VerificationStats | null;
   expired: ExpiredLRDocument[];
-  auditLogs: AuditLogEntry[];
+  auditLogs: AuditLogEntry[] | null;
 }
 
 interface MessagesData {
@@ -252,16 +253,12 @@ async function fetchSummaryData(): Promise<SummaryData> {
 }
 
 async function fetchLandRegistryData(): Promise<LandRegistryData> {
-  const [status, credStatus, rateLimits, pending, allLrTxns, requisitions] = await Promise.all([
+  const [status, overview, requisitions] = await Promise.all([
     icpService.getLandRegistryStatus().catch(() => null),
-    icpService.getCredentialStatus().catch(() => null),
-    icpService.getRateLimitStatus().catch(() => []),
-    icpService.getPendingLRSubmissions('propxchain').catch(() => []),
-    icpService.getAllLandRegistryTransactions().catch(() => []),
-    icpService.getOutstandingRequisitions().catch(() => []),
-    // expiringSearches are derived from allLrTxns below, not fetched directly.
-    icpService.getExpiringSearches(30).catch(() => []),
+    icpService.getLandRegistryAdminOverview(),
+    icpService.getOutstandingRequisitions(),
   ]);
+  const { credentialStatus: credStatus, rateLimits, pending, transactions: allLrTxns } = overview;
 
   const apiHealth: LRApiHealth = status
     ? {
@@ -287,23 +284,23 @@ async function fetchLandRegistryData(): Promise<LandRegistryData> {
     resetTime: rl.resetTime ? new Date(Number(rl.resetTime) / 1_000_000).toISOString() : '',
   }));
 
-  const pendingApplications: LRPendingApplication[] = (pending as Array<Record<string, unknown>>).map(p => ({
-    transactionId: String(p.transactionID || ''),
-    titleNumber: String((p.landRegistryPayload as Record<string, unknown>)?.titleNumber || ''),
-    status: Object.keys(p.status as Record<string, unknown>)[0] || 'unknown',
+  const pendingApplications: LRPendingApplication[] = pending.map(p => ({
+    transactionId: p.transactionID,
+    titleNumber: p.landRegistryPayload.titleNumber,
+    status: Object.keys(p.status)[0] || 'unknown',
     submittedDate: p.createdAt ? new Date(Number(p.createdAt) / 1_000_000).toISOString() : '',
   }));
 
   // Expiring searches derived from LR transaction data
   const expiringSearches: LRExpiringSearch[] = [];
-  (allLrTxns as Array<[string, Record<string, unknown>]>).forEach(([, record]) => {
-    const apiResp = (record.apiResponse as unknown[])?.[0] as Record<string, unknown> | undefined;
+  allLrTxns.forEach(([, record]) => {
+    const apiResp = record.apiResponse[0];
     if (apiResp?.estimatedCompletionTime) {
       const expiryMs = Number(apiResp.estimatedCompletionTime) / 1_000_000;
       const daysRemaining = Math.ceil((expiryMs - Date.now()) / (1000 * 60 * 60 * 24));
       if (daysRemaining <= 30 && daysRemaining > 0) {
         expiringSearches.push({
-          transactionId: String(record.transactionID),
+          transactionId: record.transactionID,
           searchType: 'Land Registry Search',
           expiryDate: new Date(expiryMs).toISOString(),
           daysRemaining,
@@ -313,7 +310,7 @@ async function fetchLandRegistryData(): Promise<LandRegistryData> {
   });
 
   // Map requisitions from canister data
-  const mappedReqs: LRRequisition[] = (requisitions as Array<[string, Record<string, unknown>]>).map(([txId, req]) => ({
+  const mappedReqs: LRRequisition[] = requisitions.map(([txId, req]) => ({
     transactionId: txId,
     field: String(req.category || ''),
     severity: 'medium' as const,
@@ -383,13 +380,13 @@ async function fetchDocumentsData(): Promise<DocumentsData> {
     icpService.getStorageStats().catch(() => null),
     icpService.getVerificationStats().catch(() => null),
     icpService.getExpiredLRDocuments().catch(() => []),
-    icpService.getRecentStorageAuditLogs(20).catch(() => []),
+    icpService.getRecentStorageAuditLogs(20).catch(() => null),
   ]);
 
   const storageStats: StorageStats | null = storage
     ? {
         totalDocuments: Number(storage.totalDocuments ?? 0),
-        totalStorageBytes: Number(storage.totalStorageBytes ?? storage.totalSize ?? 0),
+        totalStorageBytes: Number(storage.totalSizeBytes),
       }
     : null;
 
@@ -400,7 +397,7 @@ async function fetchDocumentsData(): Promise<DocumentsData> {
     expiryDate: String(d.expiryDate || ''),
   }));
 
-  const auditLogs: AuditLogEntry[] = (logs as Array<Record<string, unknown>>).map(l => ({
+  const auditLogs: AuditLogEntry[] | null = logs && (logs as Array<Record<string, unknown>>).map(l => ({
     timestamp: String(l.timestamp || ''),
     actor: String(l.actor || l.principal || ''),
     action: String(l.action || ''),
@@ -436,6 +433,10 @@ async function fetchMessagesData(): Promise<MessagesData> {
   }));
 
   return { stats: messageStats, threads, unread };
+}
+
+async function markEmail(id: number): Promise<void> {
+  if (!(await icpService.markEmailAsProcessed(id))) throw new Error('mark_email_failed');
 }
 
 export function useAdminDashboard(opts: { ready?: boolean; initialTab?: DashboardTab } = {}): UseAdminDashboardReturn {
@@ -552,7 +553,7 @@ export function useAdminDashboard(opts: { ready?: boolean; initialTab?: Dashboar
   );
 
   const markEmailMutation = useMutation({
-    mutationFn: (id: number) => icpService.markEmailAsProcessed(id),
+    mutationFn: markEmail,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.emails() });
     },
@@ -568,7 +569,7 @@ export function useAdminDashboard(opts: { ready?: boolean; initialTab?: Dashboar
   const markAllEmailsMutation = useMutation({
     mutationFn: async (): Promise<void> => {
       const unprocessed = (emailsQuery.data?.notifications ?? []).filter(n => !n.isProcessed);
-      await Promise.all(unprocessed.map(n => icpService.markEmailAsProcessed(n.id)));
+      await Promise.all(unprocessed.map(n => markEmail(n.id)));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.emails() });
@@ -593,14 +594,14 @@ export function useAdminDashboard(opts: { ready?: boolean; initialTab?: Dashboar
   // user-facing message strings.
   const errors: Record<string, string> = {};
   if (summaryQuery.error) errors.summary = 'Failed to load summary data';
-  if (transactionsQuery.error) errors.transactions = 'Failed to load transactions';
+  if (transactionsQuery.error) errors.transactions = adminReadMessage(transactionsQuery.error, 'Failed to load transactions');
   if (usersQuery.error) errors.users = 'Failed to load users';
   if (canistersQuery.error) errors.canisters = 'Failed to load canister data';
-  if (landRegistryQuery.error) errors['land-registry'] = 'Failed to load Land Registry data';
+  if (landRegistryQuery.error) errors['land-registry'] = adminReadMessage(landRegistryQuery.error, 'Failed to load Land Registry data');
   if (budgetQuery.error) errors.budget = 'Failed to load budget data';
-  if (emailsQuery.error) errors.emails = 'Failed to load email notifications';
+  if (emailsQuery.error) errors.emails = adminReadMessage(emailsQuery.error, 'Failed to load email notifications');
   if (documentsQuery.error) errors.documents = 'Failed to load document data';
-  if (propertiesQuery.error) errors.properties = 'Failed to load properties';
+  if (propertiesQuery.error) errors.properties = adminReadMessage(propertiesQuery.error, 'Failed to load properties');
   if (messagesQuery.error) errors.messages = 'Failed to load messages';
 
   // transactionCosts: future feature — requires N+1 canister calls (one per

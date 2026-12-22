@@ -245,7 +245,7 @@ export interface UseAdminDashboardReturn {
   storageStats: StorageStats | null;
   verificationStats: VerificationStats | null;
   expiredLRDocuments: ExpiredLRDocument[];
-  auditLogs: AuditLogEntry[];
+  auditLogs: AuditLogEntry[] | null;
   isDocumentsLoading: boolean;
 
   // Properties

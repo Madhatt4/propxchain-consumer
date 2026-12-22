@@ -179,6 +179,8 @@ const AdminDashboard: React.FC = () => {
           <TabsContent value="transactions">
             <AdminTransactionsTab
               transactions={dashboard.transactions}
+              isLoading={dashboard.isTransactionsLoading}
+              error={dashboard.errors.transactions}
               filteredTransactions={filteredTransactions}
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
