@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils';
 
 interface AdminTransactionsTabProps {
   transactions: Transaction[];
+  isLoading: boolean;
+  error?: string;
   filteredTransactions: Transaction[];
   searchTerm: string;
   onSearchChange: (value: string) => void;
@@ -36,6 +38,8 @@ interface AdminTransactionsTabProps {
 
 export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
   transactions,
+  isLoading,
+  error,
   filteredTransactions,
   searchTerm,
   onSearchChange,
@@ -97,8 +101,8 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
             <TableBody>
               {filteredTransactions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
-                    {searchTerm ? 'No transactions match your search' : 'No transactions yet'}
+                  <TableCell colSpan={8} className={cn('py-8 text-center', error ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground')}>
+                    {error ? error : isLoading ? 'Loading…' : searchTerm ? 'No transactions match your search' : 'No transactions yet'}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -213,7 +217,7 @@ export const AdminTransactionsTab: React.FC<AdminTransactionsTabProps> = ({
       </Card>
 
       <div className="mt-4 text-sm text-gray-600 dark:text-gray-400 flex flex-wrap gap-2 items-center">
-        <span>Showing {filteredTransactions.length} of {transactions.length} transactions</span>
+        <span>{error || isLoading ? '' : `Showing ${filteredTransactions.length} of ${transactions.length} transactions`}</span>
         {statusFilter !== 'all' && (
           <Badge variant="outline" className="text-gray-500 dark:text-gray-400 border-gray-400/30">
             Status: {statusFilter}

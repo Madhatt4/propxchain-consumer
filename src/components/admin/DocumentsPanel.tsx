@@ -12,7 +12,7 @@ interface DocumentsPanelProps {
   storageStats: StorageStats | null;
   verificationStats: VerificationStats | null;
   expiredDocuments: ExpiredLRDocument[];
-  auditLogs: AuditLogEntry[];
+  auditLogs: AuditLogEntry[] | null;
   isLoading: boolean;
   error?: string;
 }
@@ -137,7 +137,9 @@ export const DocumentsPanel: React.FC<DocumentsPanelProps> = ({
           <h3 className="font-medium">Recent Audit Log</h3>
         </CardHeader>
         <CardContent>
-          {auditLogs.length === 0 ? (
+          {auditLogs === null ? (
+            <p className="text-sm text-red-600 dark:text-red-400">Couldn't load recent activity</p>
+          ) : auditLogs.length === 0 ? (
             <p className="text-sm text-muted-foreground">No audit log entries</p>
           ) : (
             <Table>

@@ -84,6 +84,9 @@ export function erasureErrorText(error: ErasureError): string {
       return 'What you typed does not match.';
     case 'canister_refused':
       return 'The user canister refused the delete. Nothing off chain was touched.';
+    case 'deals_unreadable':
+    case 'admins_unreadable':
+      return 'The blockchain would not show the list of deals or admins, so it is not safe to delete anyone. Nothing was deleted.';
     case 'unreachable':
       return 'The delete service could not be reached.';
     default:

@@ -17,6 +17,7 @@ vi.mock('../../services/message.service', () => ({
 }));
 
 import { icpService } from '../../services/icp.service';
+import { AdminReadRefused } from '../../services/adminRead';
 import { useAdminDashboard } from '../useAdminDashboard';
 
 function wrapper({ children }: { children: ReactNode }): JSX.Element {
@@ -38,5 +39,11 @@ describe('useAdminDashboard loading', () => {
     renderHook(() => useAdminDashboard({ initialTab: 'properties' }), { wrapper });
     await waitFor(() => expect(icpService.getAllProperties).toHaveBeenCalled());
     expect(icpService.getAllTransactions).not.toHaveBeenCalled();
+  });
+
+  it('should say so when the chain refuses the list instead of showing none', async () => {
+    vi.mocked(icpService.getAllTransactions).mockRejectedValueOnce(new AdminReadRefused('admin_only'));
+    const { result } = renderHook(() => useAdminDashboard({ initialTab: 'transactions' }), { wrapper });
+    await waitFor(() => expect(result.current.errors.transactions).toMatch(/did not accept this account as an admin/));
   });
 });

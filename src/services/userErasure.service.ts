@@ -58,13 +58,14 @@ export function mentionsPrincipal(value: unknown, principals: ReadonlySet<string
 
 async function dealsOnChain(principals: readonly string[]): Promise<string[]> {
   const wanted = new Set(principals);
-  const deals: unknown = await (await icpService.requireTransactionManager()).getAllTransactions();
-  if (!Array.isArray(deals)) throw new ErasureError('deals_unreadable', 'on-chain');
-  return deals.filter((deal) => mentionsPrincipal(deal, wanted)).map((deal: { id?: unknown }) => String(deal.id));
+  const deals = await (await icpService.requireTransactionManager()).fetchAllTransactions();
+  if (!('ok' in deals)) throw new ErasureError('deals_unreadable', 'on-chain');
+  return deals.ok.filter((deal) => mentionsPrincipal(deal, wanted)).map((deal) => String(deal.id));
 }
 
 async function adminsOnChain(principals: readonly string[]): Promise<boolean> {
   const admins = await (await icpService.requireUserManagement()).listAdmins();
+  if (admins.length === 0) throw new ErasureError('admins_unreadable', 'on-chain');
   return admins.some((admin) => principals.includes(admin.principal.toText()));
 }
 

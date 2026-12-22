@@ -36,6 +36,7 @@ export const EmailsPanel: React.FC<EmailsPanelProps> = ({
 }) => {
   const [filter, setFilter] = useState<EmailFilterType>('all');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [markFailed, setMarkFailed] = useState(false);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return notifications;
@@ -47,12 +48,14 @@ export const EmailsPanel: React.FC<EmailsPanelProps> = ({
 
   const handleMarkProcessed = async (id: number): Promise<void> => {
     setIsProcessing(true);
-    try { await onMarkProcessed(id); } finally { setIsProcessing(false); }
+    setMarkFailed(false);
+    try { await onMarkProcessed(id); } catch { setMarkFailed(true); } finally { setIsProcessing(false); }
   };
 
   const handleMarkAll = async (): Promise<void> => {
     setIsProcessing(true);
-    try { await onMarkAllProcessed(); } finally { setIsProcessing(false); }
+    setMarkFailed(false);
+    try { await onMarkAllProcessed(); } catch { setMarkFailed(true); } finally { setIsProcessing(false); }
   };
 
   if (isLoading) {
@@ -106,6 +109,10 @@ export const EmailsPanel: React.FC<EmailsPanelProps> = ({
           </Button>
         )}
       </div>
+
+      {markFailed && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">That didn't save. The email is still marked as new, so try again.</p>
+      )}
 
       {/* Table */}
       {filtered.length === 0 ? (

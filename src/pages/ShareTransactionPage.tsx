@@ -89,7 +89,7 @@ const ShareTransactionPage: React.FC = () => {
           logger.warn('[share] direct transaction read failed, trying the list', err);
         }
         if (!foundTransaction) {
-          const allTransactions = await icpService.getAllTransactions();
+          const allTransactions = await icpService.getAllTransactions().catch(() => []);
           foundTransaction = allTransactions.find((tx: any) =>
             tx.id?.toString().toLowerCase() === id.toLowerCase()
           );
