@@ -26,6 +26,10 @@ vi.mock('@/services/icp.service', () => {
   };
 });
 
+vi.mock('../EraseUserDialog', () => ({
+  EraseUserDialog: ({ target }: { target: { displayName: string } }) => <p>erase {target.displayName}</p>,
+}));
+
 vi.mock('@/hooks/useIsAdmin', () => ({
   useIsAdmin: vi.fn(),
 }));
@@ -52,7 +56,6 @@ const users: DashboardUser[] = [
     isVerified: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     authMethod: 'II',
-    isOnChain: true,
   },
   {
     id: '2',
@@ -64,7 +67,6 @@ const users: DashboardUser[] = [
     isVerified: false,
     createdAt: '2026-02-01T00:00:00.000Z',
     authMethod: 'Email',
-    isOnChain: false,
   },
 ];
 
@@ -87,7 +89,7 @@ const renderPanel = (): ReturnType<typeof render> => {
       <UsersPanel
         users={users}
         isLoading={false}
-        onDeleteUser={vi.fn()}
+        onUserErased={vi.fn()}
       />
     </QueryClientProvider>,
   );
@@ -143,10 +145,10 @@ describe('UsersPanel', () => {
     await waitFor(() => expect(screen.getByText('super')).toBeInTheDocument());
   });
 
-  it('offers Delete only for people with a record on chain', () => {
+  it('opens the full delete for the person chosen', () => {
     renderPanel();
-    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
-    expect(screen.getByText('Email only')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[1]);
+    expect(screen.getByText('erase Plain Person')).toBeInTheDocument();
   });
 
   it('demotes with a token fetched at the moment of the click', async () => {

@@ -5,7 +5,6 @@ import { icpService } from '../services/icp.service';
 import { usePrincipalId, useIsAuthenticated } from '../stores/authStore';
 import { logger } from '@/utils/logger';
 import { useToast } from '@/hooks/use-toast';
-import { Principal } from '@propxchain/core-client';
 
 import { TransactionStatusFilterOption, DateRangeFilter, AmountRangeFilter, TransactionFilters } from '../types/admin.types';
 import { TRANSACTION_STATUSES } from '../types/transactionStatus';
@@ -153,38 +152,6 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteUser = async (principalText: string, displayName: string): Promise<void> => {
-    const confirmed = window.confirm(
-      `Delete user "${displayName}" (${principalText})?\n\n` +
-      `This removes the user record from user_management. Their transactions are NOT deleted. ` +
-      `If they signed up by email, that sign-in stays and they will still be listed here as email only. ` +
-      `An audit log entry is written on-chain. Continue?`
-    );
-    if (!confirmed) return;
-
-    try {
-      const target = Principal.fromText(principalText);
-      const ok = await (await icpService.requireUserManagement()).deleteUserByPrincipal(target, await icpService.userManagementCsrfToken());
-      if (ok) {
-        toast({ title: 'User deleted', description: displayName });
-        await dashboard.refresh();
-      } else {
-        toast({
-          title: 'Delete failed',
-          description: 'Canister rejected the request (not an admin, or the security token was refused).',
-          variant: 'destructive',
-        });
-      }
-    } catch (err) {
-      logger.error('deleteUserByPrincipal failed', err);
-      toast({
-        title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Unknown error',
-        variant: 'destructive',
-      });
-    }
-  };
-
   if (!isAdminTab(tab)) return <Navigate to="/admin" replace />;
   if (!isAuthorized) return null;
 
@@ -232,7 +199,7 @@ const AdminDashboard: React.FC = () => {
               users={dashboard.users}
               isLoading={dashboard.isUsersLoading}
               error={dashboard.errors.users}
-              onDeleteUser={handleDeleteUser}
+              onUserErased={dashboard.refresh}
             />
           </TabsContent>
 
