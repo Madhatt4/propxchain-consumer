@@ -253,35 +253,38 @@ async function fetchSummaryData(): Promise<SummaryData> {
   };
 }
 
-const HMLR_PROXY_TIMEOUT_MS = 15_000;
+const HMLR_PROXY_TIMEOUT_MS = 8_000;
 
 interface HmlrProxyReading {
   apiHealth: LRApiHealth;
   credentialStatus: LRCredentialStatus;
 }
 
-export async function checkHmlrProxy(): Promise<HmlrProxyReading> {
+export async function checkHmlrProxy(baseUrl: string = HMLR_PROXY_URL): Promise<HmlrProxyReading> {
+  const endpoint = baseUrl.replace(/\/+$/, '');
+  const checkedAt = new Date().toISOString();
+  const unreachable: HmlrProxyReading = {
+    credentialStatus: { status: 'unknown', lastChecked: checkedAt },
+    apiHealth: { endpoint, environment: 'unknown', lastValidated: null, isConfigured: false },
+  };
+  if (!endpoint) return unreachable;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HMLR_PROXY_TIMEOUT_MS);
-  const checkedAt = new Date().toISOString();
   try {
-    const response = await fetch(`${HMLR_PROXY_URL}/health`, { signal: controller.signal });
+    const response = await fetch(`${endpoint}/health`, { signal: controller.signal });
     const body: unknown = response.ok ? await response.json().catch(() => null) : null;
     const isHealthy = response.ok && (body as { status?: unknown } | null)?.status === 'ok';
     return {
       credentialStatus: { status: isHealthy ? 'active' : 'invalid', lastChecked: checkedAt },
       apiHealth: {
-        endpoint: HMLR_PROXY_URL,
-        environment: 'production',
+        endpoint,
+        environment: 'unknown',
         lastValidated: isHealthy ? checkedAt : null,
         isConfigured: isHealthy,
       },
     };
   } catch {
-    return {
-      credentialStatus: { status: 'unknown', lastChecked: checkedAt },
-      apiHealth: { endpoint: HMLR_PROXY_URL, environment: 'unknown', lastValidated: null, isConfigured: false },
-    };
+    return unreachable;
   } finally {
     clearTimeout(timer);
   }

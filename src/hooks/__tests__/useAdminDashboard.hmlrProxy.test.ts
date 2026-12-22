@@ -33,7 +33,7 @@ describe('checkHmlrProxy', () => {
     expect(reading.credentialStatus.status).toBe('active');
     expect(reading.apiHealth.isConfigured).toBe(true);
     expect(reading.apiHealth.lastValidated).not.toBeNull();
-    expect(reading.apiHealth.environment).toBe('production');
+    expect(reading.apiHealth.environment).toBe('unknown');
   });
 
   it('should report invalid when the proxy answers with a server error', async () => {
@@ -56,5 +56,20 @@ describe('checkHmlrProxy', () => {
     const reading = await checkHmlrProxy();
     const items = attentionItems({ ...CLEAR, credential: reading.credentialStatus });
     expect(items.find(item => item.id === 'credential')?.severity).toBe('critical');
+  });
+
+  it('should strip trailing slashes before asking for health', async () => {
+    respondWith(200, { status: 'ok' });
+    const reading = await checkHmlrProxy('https://proxy.example.com//');
+    expect(fetch).toHaveBeenCalledWith('https://proxy.example.com/health', expect.anything());
+    expect(reading.apiHealth.endpoint).toBe('https://proxy.example.com');
+  });
+
+  it('should return unknown without fetching when the proxy URL is empty', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const reading = await checkHmlrProxy('');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(reading.credentialStatus.status).toBe('unknown');
   });
 });

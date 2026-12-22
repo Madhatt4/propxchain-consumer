@@ -21,6 +21,12 @@ interface LandRegistryPanelProps {
   error?: string;
 }
 
+const PROXY_BADGE: Record<string, string> = {
+  active: 'Reachable',
+  invalid: 'Not responding',
+  unknown: 'Unknown',
+};
+
 export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   credentialStatus,
   apiHealth,
@@ -57,15 +63,13 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium">Credential Status</h3>
+            <h3 className="font-medium">Proxy connection</h3>
             <Badge variant={
               credentialStatus?.status === 'active' ? 'default'
-                : credentialStatus?.status === 'expired' ? 'destructive'
+                : credentialStatus?.status === 'invalid' ? 'destructive'
                 : 'secondary'
             }>
-              {credentialStatus?.status
-                ? credentialStatus.status.charAt(0).toUpperCase() + credentialStatus.status.slice(1)
-                : apiHealth?.isConfigured ? 'Active (inferred)' : 'Not Configured'}
+              {PROXY_BADGE[credentialStatus?.status ?? 'unknown'] ?? 'Unknown'}
             </Badge>
           </div>
         </CardHeader>
@@ -76,6 +80,9 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
               : apiHealth?.lastValidated
                 ? new Date(apiHealth.lastValidated).toLocaleString()
                 : 'Never'}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Checks the Land Registry proxy is up. A real title lookup proves the login.
           </p>
         </CardContent>
       </Card>
