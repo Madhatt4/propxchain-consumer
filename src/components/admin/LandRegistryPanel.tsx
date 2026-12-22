@@ -24,6 +24,7 @@ interface LandRegistryPanelProps {
 const PROXY_BADGE: Record<string, string> = {
   active: 'Reachable',
   invalid: 'Not responding',
+  expired: 'Not responding',
   unknown: 'Unknown',
 };
 
@@ -66,7 +67,7 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
             <h3 className="font-medium">Proxy connection</h3>
             <Badge variant={
               credentialStatus?.status === 'active' ? 'default'
-                : credentialStatus?.status === 'invalid' ? 'destructive'
+                : credentialStatus?.status === 'invalid' || credentialStatus?.status === 'expired' ? 'destructive'
                 : 'secondary'
             }>
               {PROXY_BADGE[credentialStatus?.status ?? 'unknown'] ?? 'Unknown'}

@@ -261,7 +261,7 @@ interface HmlrProxyReading {
 }
 
 export async function checkHmlrProxy(baseUrl: string = HMLR_PROXY_URL): Promise<HmlrProxyReading> {
-  const endpoint = baseUrl.replace(/\/+$/, '');
+  const endpoint = baseUrl.trim().replace(/\/+$/, '');
   const checkedAt = new Date().toISOString();
   const unreachable: HmlrProxyReading = {
     credentialStatus: { status: 'unknown', lastChecked: checkedAt },
@@ -271,7 +271,7 @@ export async function checkHmlrProxy(baseUrl: string = HMLR_PROXY_URL): Promise<
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HMLR_PROXY_TIMEOUT_MS);
   try {
-    const response = await fetch(`${endpoint}/health`, { signal: controller.signal });
+    const response = await fetch(`${endpoint}/health`, { signal: controller.signal, cache: 'no-store' });
     const body: unknown = response.ok ? await response.json().catch(() => null) : null;
     const isHealthy = response.ok && (body as { status?: unknown } | null)?.status === 'ok';
     return {
@@ -284,7 +284,11 @@ export async function checkHmlrProxy(baseUrl: string = HMLR_PROXY_URL): Promise<
       },
     };
   } catch {
-    return unreachable;
+    if (controller.signal.aborted) return unreachable;
+    return {
+      credentialStatus: { status: 'invalid', lastChecked: checkedAt },
+      apiHealth: { endpoint, environment: 'unknown', lastValidated: null, isConfigured: false },
+    };
   } finally {
     clearTimeout(timer);
   }

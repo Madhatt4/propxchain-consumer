@@ -25,7 +25,10 @@ function respondWith(status: number, body: unknown): void {
 }
 
 describe('checkHmlrProxy', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('should report active when the proxy health answers ok', async () => {
     respondWith(200, { status: 'ok', service: 'hmlr-proxy-render' });
@@ -44,11 +47,38 @@ describe('checkHmlrProxy', () => {
     expect(reading.apiHealth.lastValidated).toBeNull();
   });
 
-  it('should report unknown and not raise an alert when the fetch fails', async () => {
+  it('should report invalid and raise an alert when the network fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network')));
     const reading = await checkHmlrProxy();
+    expect(reading.credentialStatus.status).toBe('invalid');
+    expect(attentionItems({ ...CLEAR, credential: reading.credentialStatus }).some(item => item.id === 'credential')).toBe(true);
+  });
+
+  it('should report unknown and raise no alert when the request times out', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    })));
+    const pending = checkHmlrProxy();
+    await vi.advanceTimersByTimeAsync(8_000);
+    const reading = await pending;
+    vi.useRealTimers();
     expect(reading.credentialStatus.status).toBe('unknown');
     expect(attentionItems({ ...CLEAR, credential: reading.credentialStatus }).some(item => item.id === 'credential')).toBe(false);
+  });
+
+  it('should ask for a fresh health reading', async () => {
+    respondWith(200, { status: 'ok' });
+    await checkHmlrProxy('https://proxy.example.com');
+    expect(fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cache: 'no-store' }));
+  });
+
+  it('should treat a whitespace-only proxy URL as empty', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const reading = await checkHmlrProxy('   ');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(reading.credentialStatus.status).toBe('unknown');
   });
 
   it('should raise a critical alert when the proxy is invalid', async () => {
