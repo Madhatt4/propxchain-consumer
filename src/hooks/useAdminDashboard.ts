@@ -5,6 +5,7 @@ import { adminReadMessage } from '../services/adminRead';
 import { supabaseAuthService } from '../services/supabase.auth.service';
 import { messageService } from '../services/message.service';
 import { logger } from '@/utils/logger';
+import { HMLR_PROXY_URL } from '@/config/hmlrProxy';
 import { queryKeys, queryClient, invalidateAdminQueries } from '@/lib/queryClient';
 import type {
   DashboardTab,
@@ -252,30 +253,48 @@ async function fetchSummaryData(): Promise<SummaryData> {
   };
 }
 
+const HMLR_PROXY_TIMEOUT_MS = 15_000;
+
+interface HmlrProxyReading {
+  apiHealth: LRApiHealth;
+  credentialStatus: LRCredentialStatus;
+}
+
+export async function checkHmlrProxy(): Promise<HmlrProxyReading> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HMLR_PROXY_TIMEOUT_MS);
+  const checkedAt = new Date().toISOString();
+  try {
+    const response = await fetch(`${HMLR_PROXY_URL}/health`, { signal: controller.signal });
+    const body: unknown = response.ok ? await response.json().catch(() => null) : null;
+    const isHealthy = response.ok && (body as { status?: unknown } | null)?.status === 'ok';
+    return {
+      credentialStatus: { status: isHealthy ? 'active' : 'invalid', lastChecked: checkedAt },
+      apiHealth: {
+        endpoint: HMLR_PROXY_URL,
+        environment: 'production',
+        lastValidated: isHealthy ? checkedAt : null,
+        isConfigured: isHealthy,
+      },
+    };
+  } catch {
+    return {
+      credentialStatus: { status: 'unknown', lastChecked: checkedAt },
+      apiHealth: { endpoint: HMLR_PROXY_URL, environment: 'unknown', lastValidated: null, isConfigured: false },
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchLandRegistryData(): Promise<LandRegistryData> {
-  const [status, overview, requisitions] = await Promise.all([
-    icpService.getLandRegistryStatus().catch(() => null),
+  const [proxy, overview, requisitions] = await Promise.all([
+    checkHmlrProxy(),
     icpService.getLandRegistryAdminOverview(),
     icpService.getOutstandingRequisitions(),
   ]);
-  const { credentialStatus: credStatus, rateLimits, pending, transactions: allLrTxns } = overview;
-
-  const apiHealth: LRApiHealth = status
-    ? {
-        endpoint: status.apiEndpoint,
-        environment: 'production' in status.environment ? 'production' : 'sandbox',
-        lastValidated: status.lastValidated ? new Date(Number(status.lastValidated) / 1_000_000).toISOString() : null,
-        isConfigured: true,
-      }
-    : { endpoint: '', environment: 'unknown', lastValidated: null, isConfigured: false };
-
-  // Credential status (canister method may not exist yet — graceful null)
-  const credentialStatus: LRCredentialStatus | null = credStatus
-    ? {
-        status: (['active', 'expired', 'invalid'].includes(String(credStatus.status)) ? String(credStatus.status) : 'unknown') as 'active' | 'expired' | 'invalid' | 'unknown',
-        lastChecked: credStatus.lastChecked ? new Date(Number(credStatus.lastChecked) / 1_000_000).toISOString() : null,
-      }
-    : null;
+  const { rateLimits, pending, transactions: allLrTxns } = overview;
+  const { apiHealth, credentialStatus } = proxy;
 
   const mappedRateLimits: LRRateLimit[] = rateLimits.map(rl => ({
     endpoint: rl.endpoint,

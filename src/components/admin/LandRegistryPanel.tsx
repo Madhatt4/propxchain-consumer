@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -23,8 +21,6 @@ interface LandRegistryPanelProps {
   error?: string;
 }
 
-const LR_URL_KEY = 'propxchain_lr_api_url';
-
 export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   credentialStatus,
   apiHealth,
@@ -35,12 +31,6 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   isLoading,
   error,
 }) => {
-  const [apiUrl, setApiUrl] = useState(() => localStorage.getItem(LR_URL_KEY) || '');
-
-  const handleSaveUrl = (): void => {
-    localStorage.setItem(LR_URL_KEY, apiUrl);
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -90,22 +80,6 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
         </CardContent>
       </Card>
 
-      {/* API URL Config */}
-      <Card>
-        <CardHeader className="pb-2">
-          <h3 className="font-medium">HMLR Business Gateway URL</h3>
-        </CardHeader>
-        <CardContent className="flex gap-2">
-          <Input
-            value={apiUrl}
-            onChange={e => setApiUrl(e.target.value)}
-            placeholder="https://bgtest.landregistry.gov.uk/..."
-            className="font-mono text-sm"
-          />
-          <Button onClick={handleSaveUrl} variant="outline" size="sm">Save</Button>
-        </CardContent>
-      </Card>
-
       {/* API Health */}
       <Card>
         <CardHeader className="pb-2">
@@ -123,7 +97,7 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
               <p><span className="text-muted-foreground">Last validated:</span> {apiHealth.lastValidated ? new Date(apiHealth.lastValidated).toLocaleString() : 'Never'}</p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No Land Registry API credentials configured in canister.</p>
+            <p className="text-sm text-muted-foreground">Land Registry proxy is not responding.</p>
           )}
         </CardContent>
       </Card>

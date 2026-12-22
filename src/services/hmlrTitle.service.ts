@@ -25,14 +25,11 @@ import { icpService } from './icp.service';
 import { supabase } from '../lib/supabase';
 import { generateBufferHash, isValidSHA256Hash } from '../utils/hashGenerator';
 import { logger } from '@/utils/logger';
+import { HMLR_PROXY_URL as PROXY_URL } from '@/config/hmlrProxy';
 
 // ============================================
 // CONFIG
 // ============================================
-
-const PROXY_URL =
-  import.meta.env.VITE_HMLR_PROXY_URL ??
-  'https://propxchain-proxy-render.onrender.com';
 
 const STORAGE_BUCKET =
   import.meta.env.VITE_HMLR_DOCUMENTS_BUCKET ?? 'propxchain-documents';
