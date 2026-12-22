@@ -7,12 +7,11 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type {
-  LRCredentialStatus, LRApiHealth, LRRateLimit, LRPendingApplication, LRRequisition, LRExpiringSearch,
+  LRCredentialStatus, LRRateLimit, LRPendingApplication, LRRequisition, LRExpiringSearch,
 } from '../../types/adminDashboard.types';
 
 interface LandRegistryPanelProps {
   credentialStatus: LRCredentialStatus | null;
-  apiHealth: LRApiHealth | null;
   rateLimits: LRRateLimit[];
   pendingApplications: LRPendingApplication[];
   requisitions: LRRequisition[];
@@ -30,7 +29,6 @@ const PROXY_BADGE: Record<string, string> = {
 
 export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
   credentialStatus,
-  apiHealth,
   rateLimits,
   pendingApplications,
   requisitions,
@@ -78,35 +76,11 @@ export const LandRegistryPanel: React.FC<LandRegistryPanelProps> = ({
           <p className="text-sm text-muted-foreground">
             Last checked: {credentialStatus?.lastChecked
               ? new Date(credentialStatus.lastChecked).toLocaleString()
-              : apiHealth?.lastValidated
-                ? new Date(apiHealth.lastValidated).toLocaleString()
-                : 'Never'}
+              : 'Never'}
           </p>
           <p className="text-sm text-muted-foreground">
             Checks the Land Registry proxy is up. A real title lookup proves the login.
           </p>
-        </CardContent>
-      </Card>
-
-      {/* API Health */}
-      <Card>
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium">API Health</h3>
-            <Badge variant={apiHealth?.isConfigured ? 'default' : 'secondary'}>
-              {apiHealth?.isConfigured ? apiHealth.environment : 'Not Configured'}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {apiHealth?.isConfigured ? (
-            <div className="space-y-1 text-sm">
-              <p><span className="text-muted-foreground">Endpoint:</span> {apiHealth.endpoint}</p>
-              <p><span className="text-muted-foreground">Last validated:</span> {apiHealth.lastValidated ? new Date(apiHealth.lastValidated).toLocaleString() : 'Never'}</p>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">Land Registry proxy is not responding.</p>
-          )}
         </CardContent>
       </Card>
 

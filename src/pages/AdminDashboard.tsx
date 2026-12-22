@@ -223,7 +223,6 @@ const AdminDashboard: React.FC = () => {
           <TabsContent value="land-registry">
             <LandRegistryPanel
               credentialStatus={dashboard.lrCredentialStatus}
-              apiHealth={dashboard.lrApiHealth}
               rateLimits={dashboard.lrRateLimits}
               pendingApplications={dashboard.lrPendingApplications}
               requisitions={dashboard.lrRequisitions}
