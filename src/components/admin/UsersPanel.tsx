@@ -12,6 +12,9 @@ import { icpService } from '@/services/icp.service';
 import type { DashboardUser } from '../../types/adminDashboard.types';
 import type { AdminRecord } from './admins.types';
 import { AdminGrantsTable } from './AdminGrantsTable';
+import { EraseUserDialog, type EraseUserTarget } from './EraseUserDialog';
+
+const NO_PRINCIPAL = 'Pending';
 
 type UsersView = 'all' | 'admins';
 
@@ -19,17 +22,17 @@ interface UsersPanelProps {
   users: DashboardUser[];
   isLoading: boolean;
   error?: string;
-  onDeleteUser?: (principal: string, displayName: string) => void | Promise<void>;
+  onUserErased?: () => void | Promise<void>;
 }
 
 export const UsersPanel: React.FC<UsersPanelProps> = ({
   users,
   isLoading,
   error,
-  onDeleteUser,
+  onUserErased,
 }) => {
   const [view, setView] = useState<UsersView>('all');
-  const [deletingPrincipal, setDeletingPrincipal] = useState<string | null>(null);
+  const [eraseTarget, setEraseTarget] = useState<EraseUserTarget | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Admin grants drive both the Admins view and the Role column cross-reference
@@ -53,16 +56,6 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
     });
     return map;
   }, [admins]);
-
-  const handleDelete = async (user: DashboardUser): Promise<void> => {
-    if (!onDeleteUser) return;
-    setDeletingPrincipal(user.principal);
-    try {
-      await onDeleteUser(user.principal, user.name || user.email || user.principal);
-    } finally {
-      setDeletingPrincipal(null);
-    }
-  };
 
   const filtered = useMemo(() => {
     if (!searchTerm) return users;
@@ -179,7 +172,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
                   <TableHead>Verified</TableHead>
                   <TableHead>Auth</TableHead>
                   <TableHead>Created</TableHead>
-                  {onDeleteUser && <TableHead className="w-24">Actions</TableHead>}
+                  {onUserErased && <TableHead className="w-24">Actions</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -217,17 +210,18 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
                       <TableCell className="text-sm">
                         {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}
                       </TableCell>
-                      {onDeleteUser && (
+                      {onUserErased && (
                         <TableCell>
-                          {user.isOnChain ? <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(user)}
-                            disabled={deletingPrincipal === user.principal}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            {deletingPrincipal === user.principal ? 'Deleting…' : 'Delete'}
-                          </Button> : <span className="text-sm text-[var(--text-secondary)]">Email only</span>}
+                          {user.principal !== NO_PRINCIPAL && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setEraseTarget({ principal: user.principal, displayName: user.name || user.email || user.principal })}
+                              className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            >
+                              Delete
+                            </Button>
+                          )}
                         </TableCell>
                       )}
                     </TableRow>
@@ -237,6 +231,9 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({
             </Table>
           )}
         </>
+      )}
+      {eraseTarget && onUserErased && (
+        <EraseUserDialog target={eraseTarget} onClose={() => setEraseTarget(null)} onErased={onUserErased} />
       )}
     </div>
   );
