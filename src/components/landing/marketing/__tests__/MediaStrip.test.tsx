@@ -2,7 +2,7 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 import { MediaStrip } from '../MediaStrip';
 
@@ -44,18 +44,37 @@ describe('landing media strip', () => {
     expect(screen.getByText(UPCOMING_ARTICLE_TITLE)).toBeInTheDocument();
   });
 
-  it('should list the newest item first', () => {
+  it('should list the newest article first in the featured group', () => {
     setToday('2026-12-18T12:00:00');
 
     render(<MediaStrip />);
 
-    const links = screen.getAllByRole('link');
+    const links = within(screen.getByRole('list', { name: 'As featured in' })).getAllByRole('link');
+    expect(links).toHaveLength(5);
     expect(links[0]).toHaveTextContent(UPCOMING_ARTICLE_TITLE);
-    expect(links[1]).toHaveTextContent('Pathmonk');
-    expect(links[2]).toHaveTextContent('Smart Property Data 2026');
-    expect(links[3]).toHaveTextContent("Today's Conveyancer");
-    expect(links[4]).toHaveTextContent('The Intermediary');
-    expect(links[5]).toHaveTextContent('IFA Magazine');
+    expect(links[1]).toHaveTextContent('Smart Property Data 2026');
+    expect(links[2]).toHaveTextContent("Today's Conveyancer");
+    expect(links[3]).toHaveTextContent('The Intermediary');
+    expect(links[4]).toHaveTextContent('IFA Magazine');
+  });
+
+  it('should put the video interview in its own podcasts group', () => {
+    setToday('2026-12-18T12:00:00');
+
+    render(<MediaStrip />);
+
+    const links = within(screen.getByRole('list', { name: 'Podcasts' })).getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent('Pathmonk');
+  });
+
+  it('should hide the podcasts group when nothing in it is published', () => {
+    setToday('2026-11-30T12:00:00');
+
+    render(<MediaStrip />);
+
+    expect(screen.queryByRole('list', { name: 'Podcasts' })).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'As featured in' })).toBeInTheDocument();
   });
 
   it('should render nothing when nothing is published', () => {
@@ -82,11 +101,11 @@ describe('landing media strip', () => {
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
       'https://todaysconveyancer.co.uk/not-known-ta6s-favourite-hidingplace/',
-      'https://www.youtube.com/watch?t=20&v=u-7P9v6f23s',
       'https://clc-uk.org/wp-content/uploads/2026/11/Smart-Property-Data-2026-Final-for-publication.pdf',
       'https://todaysconveyancer.co.uk/hackathons-proves-home-moving-data-can-shared-securely-real-time/',
       'https://theintermediary.co.uk/2026/06/opda-collaborates-with-proptech-firms-to-test-seamless-data-sharing/',
       'https://ifamagazine.com/property-data-sharing-project-aims-to-speed-up/',
+      'https://www.youtube.com/watch?t=20&v=u-7P9v6f23s',
     ]);
     for (const link of screen.getAllByRole('link')) {
       expect(link).toHaveAttribute('target', '_blank');

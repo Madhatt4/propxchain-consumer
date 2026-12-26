@@ -78,3 +78,9 @@ export function publishedMedia(items: MediaItem[], today: Date): MediaItem[] {
     .filter((item) => item.publishedOn <= todayIso)
     .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
 }
+
+const LISTEN_AND_WATCH_KINDS: ReadonlySet<MediaKind> = new Set(['Podcast', 'Video']);
+
+export function isListenOrWatch(item: MediaItem): boolean {
+  return LISTEN_AND_WATCH_KINDS.has(item.kind);
+}
