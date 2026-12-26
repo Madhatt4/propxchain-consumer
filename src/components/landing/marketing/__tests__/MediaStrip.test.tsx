@@ -23,7 +23,7 @@ describe('landing media strip', () => {
 
     render(<MediaStrip />);
 
-    expect(screen.getAllByRole('link')).toHaveLength(5);
+    expect(screen.getAllByRole('link')).toHaveLength(6);
   });
 
   it('should hold back the upcoming article before its publish date', () => {
@@ -31,7 +31,7 @@ describe('landing media strip', () => {
 
     render(<MediaStrip />);
 
-    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(screen.getAllByRole('link')).toHaveLength(5);
     expect(screen.getByText('Smart Property Data 2026')).toBeInTheDocument();
     expect(screen.queryByText(UPCOMING_ARTICLE_TITLE)).not.toBeInTheDocument();
   });
@@ -51,10 +51,11 @@ describe('landing media strip', () => {
 
     const links = screen.getAllByRole('link');
     expect(links[0]).toHaveTextContent(UPCOMING_ARTICLE_TITLE);
-    expect(links[1]).toHaveTextContent('Smart Property Data 2026');
-    expect(links[2]).toHaveTextContent("Today's Conveyancer");
-    expect(links[3]).toHaveTextContent('The Intermediary');
-    expect(links[4]).toHaveTextContent('IFA Magazine');
+    expect(links[1]).toHaveTextContent('Pathmonk');
+    expect(links[2]).toHaveTextContent('Smart Property Data 2026');
+    expect(links[3]).toHaveTextContent("Today's Conveyancer");
+    expect(links[4]).toHaveTextContent('The Intermediary');
+    expect(links[5]).toHaveTextContent('IFA Magazine');
   });
 
   it('should render nothing when nothing is published', () => {
@@ -81,6 +82,7 @@ describe('landing media strip', () => {
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
       'https://todaysconveyancer.co.uk/not-known-ta6s-favourite-hidingplace/',
+      'https://www.youtube.com/watch?t=20&v=u-7P9v6f23s',
       'https://clc-uk.org/wp-content/uploads/2026/11/Smart-Property-Data-2026-Final-for-publication.pdf',
       'https://todaysconveyancer.co.uk/hackathons-proves-home-moving-data-can-shared-securely-real-time/',
       'https://theintermediary.co.uk/2026/06/opda-collaborates-with-proptech-firms-to-test-seamless-data-sharing/',
@@ -90,6 +92,18 @@ describe('landing media strip', () => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
     }
+  });
+
+  it('should show a self-hosted thumbnail on the video card only', () => {
+    setToday('2026-12-18T12:00:00');
+
+    render(<MediaStrip />);
+
+    const thumbnails = screen.getAllByRole('img');
+    expect(thumbnails).toHaveLength(1);
+    expect(thumbnails[0]).toHaveAttribute('src', '/images/media-pathmonk-marc-hatton.webp');
+    expect(thumbnails[0]).toHaveAccessibleName('Marc Hatton, Director of PropXchain, interviewed by Pathmonk');
+    expect(screen.getByRole('link', { name: /Pathmonk/ })).toContainElement(thumbnails[0]);
   });
 
   it('should not mark media links as sponsored or nofollow', () => {
