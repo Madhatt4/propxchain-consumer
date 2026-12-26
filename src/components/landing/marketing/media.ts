@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
-export type MediaKind = 'Article' | 'Podcast' | 'Report';
+export type MediaKind = 'Article' | 'Podcast' | 'Report' | 'Video';
+
+export interface MediaThumbnail {
+  src: string;
+  alt: string;
+}
 
 export interface MediaItem {
   outlet: string;
@@ -9,6 +14,7 @@ export interface MediaItem {
   title: string;
   href: string;
   publishedOn: string;
+  thumbnail?: MediaThumbnail;
 }
 
 export const MEDIA_ITEMS: MediaItem[] = [
@@ -18,6 +24,17 @@ export const MEDIA_ITEMS: MediaItem[] = [
     title: '"Not known": the TA6\'s favourite hiding place',
     href: 'https://todaysconveyancer.co.uk/not-known-ta6s-favourite-hidingplace/',
     publishedOn: '2026-12-17',
+  },
+  {
+    outlet: 'Pathmonk',
+    kind: 'Video',
+    title: 'Marc Hatton on PropXchain: Putting Home Sellers in Control with AI',
+    href: 'https://www.youtube.com/watch?t=20&v=u-7P9v6f23s',
+    publishedOn: '2026-12-03',
+    thumbnail: {
+      src: '/images/media-pathmonk-marc-hatton.webp',
+      alt: 'Marc Hatton, Director of PropXchain, interviewed by Pathmonk',
+    },
   },
   {
     outlet: 'Smart Property Data 2026',

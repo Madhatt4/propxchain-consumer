@@ -26,6 +26,17 @@ export function MediaStrip(): JSX.Element | null {
                 target="_blank"
                 rel="noopener"
               >
+                {item.thumbnail && (
+                  <img
+                    className="px-media-thumb"
+                    src={item.thumbnail.src}
+                    alt={item.thumbnail.alt}
+                    width={640}
+                    height={360}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <span className="px-media-outlet">{item.outlet}</span>
                 <span className="px-media-kind">{item.kind}</span>
                 <span className="px-media-title">{item.title}</span>
