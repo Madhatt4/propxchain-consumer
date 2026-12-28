@@ -118,6 +118,7 @@ serve(async (req) => {
   if (body.website) return json({ success: true }, 200, CORS_HEADERS);
 
   const verdict = await verifyTurnstile({
+    functionName: 'demo-request',
     secret: Deno.env.get('TURNSTILE_SECRET_KEY'),
     token: turnstileTokenFrom(raw),
     remoteIp: clientIp(req),

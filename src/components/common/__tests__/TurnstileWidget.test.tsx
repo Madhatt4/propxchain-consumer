@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import type { TurnstileRenderOptions } from '@/lib/turnstile';
 
@@ -20,15 +20,15 @@ vi.mock('@/lib/turnstile', async (importOriginal) => ({
   loadTurnstile,
 }));
 
-import TurnstileWidget from '../TurnstileWidget';
+import TurnstileWidget, { TURNSTILE_LOAD_FAILED_MESSAGE } from '../TurnstileWidget';
 import { useTurnstile, type TurnstileState } from '@/hooks/useTurnstile';
 
 let latest: TurnstileState | null = null;
 
-const Harness: React.FC = () => {
+const Harness: React.FC<{ isWidgetShown?: boolean }> = ({ isWidgetShown = true }) => {
   const captcha = useTurnstile();
   latest = captcha;
-  return <TurnstileWidget {...captcha.widgetProps} />;
+  return isWidgetShown ? <TurnstileWidget {...captcha.widgetProps} /> : null;
 };
 
 function renderOptions(): TurnstileRenderOptions {
@@ -97,6 +97,35 @@ describe('TurnstileWidget with useTurnstile', () => {
 
     expect(latest?.token).toBeUndefined();
     expect(api.reset).toHaveBeenCalledWith('widget-1');
+  });
+
+  it('should show a visible message and a Retry button when the script fails to load', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
+    loadTurnstile.mockImplementationOnce(() => Promise.reject(new Error('blocked')));
+
+    render(<Harness />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(TURNSTILE_LOAD_FAILED_MESSAGE);
+    expect(latest?.canSubmit).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
+    expect(loadTurnstile).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should clear the token when the widget is removed while the form stays mounted', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
+    const { rerender } = render(<Harness isWidgetShown />);
+    await waitFor(() => expect(api.render).toHaveBeenCalled());
+    act(() => renderOptions().callback('tok-1'));
+    expect(latest?.canSubmit).toBe(true);
+
+    rerender(<Harness isWidgetShown={false} />);
+
+    expect(latest?.token).toBeUndefined();
+    expect(latest?.canSubmit).toBe(false);
   });
 
   it('should remove the widget on unmount', async () => {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
 export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 const MAX_TOKEN_LENGTH = 2048;
@@ -6,6 +9,7 @@ const VERIFY_TIMEOUT_MS = 5000;
 export type TurnstileVerdict = 'skipped' | 'passed' | 'refused';
 
 export interface TurnstileCheck {
+  functionName: string;
   secret: string | undefined;
   token: unknown;
   remoteIp: string | null;
@@ -29,10 +33,14 @@ function isUsableToken(token: unknown): token is string {
 }
 
 export async function verifyTurnstile(check: TurnstileCheck): Promise<TurnstileVerdict> {
-  if (!check.secret) return 'skipped';
+  const secret = check.secret?.trim();
+  if (!secret) {
+    console.warn(`${check.functionName}: Turnstile secret is not set, so the check is skipped`);
+    return 'skipped';
+  }
   if (!isUsableToken(check.token)) return 'refused';
 
-  const form = new URLSearchParams({ secret: check.secret, response: check.token });
+  const form = new URLSearchParams({ secret, response: check.token });
   if (check.remoteIp) form.set('remoteip', check.remoteIp);
 
   try {

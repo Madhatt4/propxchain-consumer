@@ -44,8 +44,13 @@ export function loadTurnstile(doc: Document = document): Promise<TurnstileApi> {
     script.async = true;
     script.onload = (): void => {
       const api = turnstileFromWindow();
-      if (api) resolve(api);
-      else reject(new Error('Turnstile loaded without its API'));
+      if (api) {
+        resolve(api);
+        return;
+      }
+      scriptLoad = null;
+      script.remove();
+      reject(new Error('Turnstile loaded without its API'));
     };
     script.onerror = (): void => {
       scriptLoad = null;

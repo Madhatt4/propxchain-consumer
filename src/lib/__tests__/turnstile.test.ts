@@ -53,6 +53,19 @@ describe('loadTurnstile', () => {
     await expect(retry).rejects.toThrow('Turnstile script failed to load');
   });
 
+  it('should refuse and allow a retry when the script loads without the Turnstile API', async () => {
+    const { doc, scripts } = fakeDocument();
+
+    const failed = loadTurnstile(doc);
+    scripts[0].onload?.();
+    await expect(failed).rejects.toThrow('Turnstile loaded without its API');
+
+    const retry = loadTurnstile(doc);
+    expect(scripts).toHaveLength(2);
+    scripts[1].onerror?.();
+    await expect(retry).rejects.toThrow('Turnstile script failed to load');
+  });
+
   it('should inject the explicit-render script once and resolve with the API on load', async () => {
     const { doc, scripts } = fakeDocument();
 

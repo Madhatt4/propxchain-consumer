@@ -181,6 +181,7 @@ serve(async (req) => {
   if (enquiry.fax) return json({ success: true }, 200, CORS_HEADERS);
 
   const verdict = await verifyTurnstile({
+    functionName: 'enquiry',
     secret: Deno.env.get('TURNSTILE_SECRET_KEY'),
     token: turnstileTokenFrom(raw),
     remoteIp: clientIp(req),

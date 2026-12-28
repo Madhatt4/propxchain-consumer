@@ -1,4 +1,7 @@
-import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { assertEquals, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { clientIp, TURNSTILE_VERIFY_URL, turnstileTokenFrom, verifyTurnstile } from './turnstile.ts';
 
 interface RecordedCall {
@@ -21,7 +24,7 @@ const verdictResponse = (success: boolean): Promise<Response> =>
 Deno.test('verifyTurnstile should pass when siteverify confirms the token', async () => {
   const { fetchFn, calls } = fakeFetch(() => verdictResponse(true));
 
-  const verdict = await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: '203.0.113.7', fetchFn });
+  const verdict = await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: '203.0.113.7', fetchFn });
 
   assertEquals(verdict, 'passed');
   assertEquals(calls.length, 1);
@@ -34,44 +37,84 @@ Deno.test('verifyTurnstile should pass when siteverify confirms the token', asyn
 Deno.test('verifyTurnstile should refuse when siteverify rejects the token', async () => {
   const { fetchFn } = fakeFetch(() => verdictResponse(false));
 
-  assertEquals(await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: null, fetchFn }), 'refused');
+  assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: null, fetchFn }), 'refused');
 });
 
 Deno.test('verifyTurnstile should refuse a missing, empty, non-string or oversized token without calling siteverify', async () => {
   const { fetchFn, calls } = fakeFetch(() => verdictResponse(true));
 
   for (const token of [undefined, null, '', 42, 'x'.repeat(2049)]) {
-    assertEquals(await verifyTurnstile({ secret: 'sk', token, remoteIp: null, fetchFn }), 'refused');
+    assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token, remoteIp: null, fetchFn }), 'refused');
   }
   assertEquals(calls.length, 0);
 });
 
+function captureWarnings(): { lines: string[]; restore: () => void } {
+  const lines: string[] = [];
+  const original = console.warn;
+  console.warn = (...args: unknown[]): void => {
+    lines.push(args.map(String).join(' '));
+  };
+  return { lines, restore: () => { console.warn = original; } };
+}
+
 Deno.test('verifyTurnstile should skip verification when no secret is configured', async () => {
   const { fetchFn, calls } = fakeFetch(() => verdictResponse(false));
-
-  assertEquals(await verifyTurnstile({ secret: undefined, token: undefined, remoteIp: null, fetchFn }), 'skipped');
-  assertEquals(await verifyTurnstile({ secret: '', token: 'tok', remoteIp: null, fetchFn }), 'skipped');
+  const warnings = captureWarnings();
+  try {
+    assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: undefined, token: undefined, remoteIp: null, fetchFn }), 'skipped');
+    assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: '', token: 'tok', remoteIp: null, fetchFn }), 'skipped');
+    assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: '   ', token: 'tok', remoteIp: null, fetchFn }), 'skipped');
+  } finally {
+    warnings.restore();
+  }
   assertEquals(calls.length, 0);
+});
+
+Deno.test('verifyTurnstile should warn once per skip, naming the function and never the token', async () => {
+  const { fetchFn } = fakeFetch(() => verdictResponse(true));
+  const warnings = captureWarnings();
+  try {
+    await verifyTurnstile({ functionName: 'demo-request', secret: ' ', token: 'secret-token-value', remoteIp: null, fetchFn });
+  } finally {
+    warnings.restore();
+  }
+  assertEquals(warnings.lines.length, 1);
+  assertStringIncludes(warnings.lines[0], 'demo-request');
+  assertStringIncludes(warnings.lines[0], 'Turnstile secret is not set');
+  assertEquals(warnings.lines[0].includes('secret-token-value'), false);
+});
+
+Deno.test('verifyTurnstile should trim the secret before sending it and stay silent when set', async () => {
+  const { fetchFn, calls } = fakeFetch(() => verdictResponse(true));
+  const warnings = captureWarnings();
+  try {
+    assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: '  sk \n', token: 'tok', remoteIp: null, fetchFn }), 'passed');
+  } finally {
+    warnings.restore();
+  }
+  assertEquals(calls[0].body.get('secret'), 'sk');
+  assertEquals(warnings.lines.length, 0);
 });
 
 Deno.test('verifyTurnstile should fail closed on a network error', async () => {
   const { fetchFn } = fakeFetch(() => Promise.reject(new TypeError('network down')));
 
-  assertEquals(await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: null, fetchFn }), 'refused');
+  assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: null, fetchFn }), 'refused');
 });
 
 Deno.test('verifyTurnstile should fail closed on a non-200 or malformed siteverify reply', async () => {
   const serverError = fakeFetch(() => Promise.resolve(new Response('oops', { status: 500 })));
   const notJson = fakeFetch(() => Promise.resolve(new Response('not json', { status: 200 })));
 
-  assertEquals(await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: null, fetchFn: serverError.fetchFn }), 'refused');
-  assertEquals(await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: null, fetchFn: notJson.fetchFn }), 'refused');
+  assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: null, fetchFn: serverError.fetchFn }), 'refused');
+  assertEquals(await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: null, fetchFn: notJson.fetchFn }), 'refused');
 });
 
 Deno.test('verifyTurnstile should omit remoteip when the client IP is unknown', async () => {
   const { fetchFn, calls } = fakeFetch(() => verdictResponse(true));
 
-  await verifyTurnstile({ secret: 'sk', token: 'tok', remoteIp: null, fetchFn });
+  await verifyTurnstile({ functionName: 'test-fn', secret: 'sk', token: 'tok', remoteIp: null, fetchFn });
 
   assertEquals(calls[0].body.has('remoteip'), false);
 });
