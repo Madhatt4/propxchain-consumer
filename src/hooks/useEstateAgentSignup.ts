@@ -2,6 +2,7 @@
 // Copyright (C) 2026 PropXchain Ltd
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useTurnstile, type TurnstileState } from '@/hooks/useTurnstile';
 import {
   supabaseAuthService,
   PENDING_ESTATE_AGENT_ORG_KEY,
@@ -65,6 +66,7 @@ async function submitEstateAgentSignup(
   email: string,
   password: string,
   businessDetails: EstateAgentBusinessDetails,
+  captchaToken?: string,
 ): Promise<EstateAgentSignupResult> {
   try {
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
@@ -87,7 +89,7 @@ async function submitEstateAgentSignup(
       role: 'agent',
       [PENDING_ESTATE_AGENT_ORG_KEY]: pendingPayload,
       [PENDING_ESTATE_AGENT_ORG_EXPIRES_KEY]: expiresAt,
-    });
+    }, captchaToken);
 
     if (result.error) {
       return { success: false, errorMessage: result.error.message || 'Sign up failed. Please try again.' };
@@ -205,6 +207,7 @@ export interface EstateAgentSignup {
   setPasswordConfirm: (v: string) => void;
   error: string | null;
   signupLoading: boolean;
+  captcha: TurnstileState;
   handleBusinessContinue: () => void;
   handleSignupSubmit: (e: FormEvent) => Promise<void>;
   goToBusiness: () => void;
@@ -227,6 +230,7 @@ export function useEstateAgentSignup(): EstateAgentSignup {
     email, setEmail, password, setPassword, passwordConfirm, setPasswordConfirm,
     signupLoading, setSignupLoading, error, setError,
   } = useEstateAgentAccountState();
+  const captcha = useTurnstile();
 
   const handleBusinessContinue = (): void => {
     const validationError = validateEstateAgentBusinessDetails(businessDetails);
@@ -243,7 +247,8 @@ export function useEstateAgentSignup(): EstateAgentSignup {
     }
     setError(null);
     setSignupLoading(true);
-    const result = await submitEstateAgentSignup(email, password, businessDetails);
+    const result = await submitEstateAgentSignup(email, password, businessDetails, captcha.token);
+    captcha.reset();
     setSignupLoading(false);
     if (!result.success) {
       setError(result.errorMessage ?? 'Sign up failed. Please try again.');
@@ -256,7 +261,7 @@ export function useEstateAgentSignup(): EstateAgentSignup {
     step, businessDetails, setBusinessDetails, businessError,
     chLookupLoading, chLookupRan, isDissolved,
     email, setEmail, password, setPassword, passwordConfirm, setPasswordConfirm,
-    error, signupLoading,
+    error, signupLoading, captcha,
     handleBusinessContinue, handleSignupSubmit,
     goToBusiness: () => setStep('business'),
     goToAccount: () => setStep('account'),

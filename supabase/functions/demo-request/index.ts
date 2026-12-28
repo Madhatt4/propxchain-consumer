@@ -15,6 +15,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { checkRateLimit } from '../_shared/rate-limit.ts';
 import { corsHeaders } from '../_shared/cors.ts';
+import { clientIp, turnstileTokenFrom, verifyTurnstile } from '../_shared/turnstile.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || '';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
@@ -115,6 +116,13 @@ serve(async (req) => {
   // A bot that filled the honeypot gets the same success reply a person
   // does, so it learns nothing about what tripped it.
   if (body.website) return json({ success: true }, 200, CORS_HEADERS);
+
+  const verdict = await verifyTurnstile({
+    secret: Deno.env.get('TURNSTILE_SECRET_KEY'),
+    token: turnstileTokenFrom(raw),
+    remoteIp: clientIp(req),
+  });
+  if (verdict === 'refused') return json({ error: 'verification_failed' }, 400, CORS_HEADERS);
 
   const rl = await checkRateLimit({
     key: 'demo-request:global',

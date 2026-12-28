@@ -45,6 +45,7 @@ const CSP_DIRECTIVES = {
     'https://apis.google.com/js/',
     'https://apis.google.com/_/scs/',
     'https://accounts.google.com/gsi/',
+    'https://challenges.cloudflare.com',
   ],
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style'],
   'img-src': [
@@ -107,6 +108,7 @@ const CSP_DIRECTIVES = {
     'https://*.stripe.com',
     'https://docs.google.com',
     'https://accounts.google.com',
+    'https://challenges.cloudflare.com',
   ],
   'object-src': ["'none'"],
   'base-uri': ["'self'"],

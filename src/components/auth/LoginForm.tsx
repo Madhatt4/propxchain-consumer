@@ -48,10 +48,10 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, warning }) => {
   const identityError = useIdentityError();
   const isUnconfirmed = errorCode === EMAIL_NOT_CONFIRMED && authMethod === 'email';
 
-  const onEmailSubmit = async (email: string, password: string): Promise<void> => {
+  const onEmailSubmit = async (email: string, password: string, captchaToken?: string): Promise<void> => {
     clearError();
     setSubmittedEmail(email);
-    const success = await loginWithEmail(email, password);
+    const success = await loginWithEmail(email, password, captchaToken);
     if (success) onSuccess();
   };
 

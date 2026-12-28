@@ -17,6 +17,8 @@ import { X } from 'lucide-react';
 
 import { isValidEmail } from '@/services/waitlist';
 import { requestDemo } from '@/services/demoRequest.service';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 
 interface BookDemoDialogProps {
   open: boolean;
@@ -49,6 +51,7 @@ export function BookDemoDialog({ open, onOpenChange }: BookDemoDialogProps): JSX
   const [form, setForm] = useState<DemoForm>(EMPTY_FORM);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
 
   const set = (key: keyof DemoForm, value: string): void => setForm((f) => ({ ...f, [key]: value }));
 
@@ -76,7 +79,9 @@ export function BookDemoDialog({ open, onOpenChange }: BookDemoDialogProps): JSX
       name: form.name.trim(),
       email: form.email.trim(),
       website: form.website,
+      turnstileToken: captcha.token,
     });
+    captcha.reset();
     if (ok) {
       setStatus('sent');
     } else {
@@ -156,9 +161,11 @@ export function BookDemoDialog({ open, onOpenChange }: BookDemoDialogProps): JSX
                     </p>
                   )}
 
+                  <TurnstileWidget {...captcha.widgetProps} />
+
                   <button
                     type="submit"
-                    disabled={status === 'sending'}
+                    disabled={status === 'sending' || !captcha.canSubmit}
                     className="mt-1 w-full rounded-md bg-[#0D9488] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-60"
                   >
                     {status === 'sending' ? 'Sending…' : 'Request a demo'}

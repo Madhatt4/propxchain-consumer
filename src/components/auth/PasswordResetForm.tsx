@@ -18,6 +18,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Loader2, MailCheck } from 'lucide-react';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import { supabaseAuthService } from '../../services/supabase.auth.service';
 import AuthShell from './AuthShell';
 
@@ -37,6 +39,7 @@ const PasswordResetForm: React.FC = () => {
   const [error, setError] = useState('');
   const [isEmailSent, setIsEmailSent] = useState(false);
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
+  const captcha = useTurnstile();
 
   // The whole pane swaps on success, which a screen reader has no reason to
   // announce. Move focus to the new heading so it is read out and keyboard
@@ -51,7 +54,7 @@ const PasswordResetForm: React.FC = () => {
     setError('');
 
     try {
-      const { error: resetError } = await supabaseAuthService.resetPassword(email);
+      const { error: resetError } = await supabaseAuthService.resetPassword(email, captcha.token);
       if (resetError) {
         setError(resetError.message || 'Failed to send password reset email.');
         return;
@@ -60,6 +63,7 @@ const PasswordResetForm: React.FC = () => {
     } catch {
       setError('Failed to send password reset email. Please try again.');
     } finally {
+      captcha.reset();
       setIsLoading(false);
     }
   };
@@ -134,7 +138,9 @@ const PasswordResetForm: React.FC = () => {
           </div>
         )}
 
-        <button type="submit" disabled={isLoading} className={primaryButtonClasses}>
+        <TurnstileWidget {...captcha.widgetProps} />
+
+        <button type="submit" disabled={isLoading || !captcha.canSubmit} className={primaryButtonClasses}>
           {isLoading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : 'Send reset link'}
         </button>
       </form>

@@ -8,6 +8,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowRight, ArrowLeft, Loader2, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
+
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -16,7 +19,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 interface LoginEmailFormProps {
-  onSubmit: (email: string, password: string) => Promise<void>;
+  onSubmit: (email: string, password: string, captchaToken?: string) => Promise<void>;
   /** True while THIS form's submission is in flight — not while a sibling
    *  method (Internet Identity) is connecting. */
   isSubmitting: boolean;
@@ -38,6 +41,7 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
 }) => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const captcha = useTurnstile();
   const {
     register,
     handleSubmit,
@@ -50,7 +54,10 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
   const inputBase =
     'w-full rounded-md border bg-white px-4 py-3 pl-11 font-dm-sans text-base text-[#1A1A1A] focus:outline-none focus:ring-1';
 
-  const submit = handleSubmit((data) => onSubmit(data.email, data.password));
+  const submit = handleSubmit(async (data) => {
+    await onSubmit(data.email, data.password, captcha.token);
+    captcha.reset();
+  });
 
   return (
     <div>
@@ -143,9 +150,11 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
           </button>
         </div>
 
+        <TurnstileWidget {...captcha.widgetProps} />
+
         <button
           type="submit"
-          disabled={disabled}
+          disabled={disabled || !captcha.canSubmit}
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0F766E] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
         >
           {isSubmitting ? (

@@ -67,6 +67,7 @@ const RegisterEstateAgentPage: React.FC = () => {
             onBack={signup.goToBusiness}
             error={signup.error}
             isLoading={signup.signupLoading}
+            captcha={signup.captcha}
           />
         )}
         {signup.step === 'check-email' && (

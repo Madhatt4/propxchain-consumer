@@ -24,6 +24,22 @@ describe('requestDemo', () => {
     expect(mockInvoke).toHaveBeenCalledWith('demo-request', { body: INPUT });
   });
 
+  it('should send the Turnstile token when the form has one', async () => {
+    mockInvoke.mockResolvedValue({ data: { success: true }, error: null });
+
+    await requestDemo({ ...INPUT, turnstileToken: 'tok-1' });
+
+    expect(mockInvoke).toHaveBeenCalledWith('demo-request', { body: { ...INPUT, turnstileToken: 'tok-1' } });
+  });
+
+  it('should leave the token out of the body when there is none', async () => {
+    mockInvoke.mockResolvedValue({ data: { success: true }, error: null });
+
+    await requestDemo({ ...INPUT, turnstileToken: undefined });
+
+    expect(mockInvoke.mock.calls[0][1].body).not.toHaveProperty('turnstileToken');
+  });
+
   it('should return false when the function reports an error', async () => {
     mockInvoke.mockResolvedValue({ data: null, error: new Error('502') });
 

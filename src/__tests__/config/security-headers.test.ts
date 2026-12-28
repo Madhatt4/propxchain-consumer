@@ -143,6 +143,11 @@ describe('Google Drive picker hosts', () => {
     expect(frames).not.toContain('https://content.googleapis.com')
   })
 
+  it('should let the Cloudflare Turnstile widget load its script and frame', () => {
+    expect(directive('script-src')).toContain('https://challenges.cloudflare.com')
+    expect(directive('frame-src')).toContain('https://challenges.cloudflare.com')
+  })
+
   it('should let the Google sign-in button reach and style itself from the gsi path only', () => {
     expect(directive('connect-src')).toContain('https://accounts.google.com/gsi/')
     expect(directive('style-src')).toContain('https://accounts.google.com/gsi/style')

@@ -20,13 +20,14 @@ export interface EnquiryInput {
   fields: Record<string, string>;
   /** Honeypot. Always empty for a person; the edge function drops the enquiry if set. */
   fax: string;
+  turnstileToken?: string;
 }
 
 /** Resolves when the enquiry was emailed; throws otherwise so forms can show their fallback. */
 export async function sendEnquiry(input: EnquiryInput): Promise<void> {
-  const { data, error } = await supabase.functions.invoke<{ success?: boolean }>('enquiry', {
-    body: input,
-  });
+  const { turnstileToken, ...fields } = input;
+  const body = turnstileToken ? { ...fields, turnstileToken } : fields;
+  const { data, error } = await supabase.functions.invoke<{ success?: boolean }>('enquiry', { body });
   if (error || data?.success !== true) {
     throw new Error(`Enquiry not sent: ${error?.message ?? 'email failed'}`);
   }

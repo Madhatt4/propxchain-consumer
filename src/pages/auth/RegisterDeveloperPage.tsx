@@ -4,6 +4,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import { supabaseAuthService } from '../../services/supabase.auth.service';
 import {
   lookupCompany,
@@ -63,6 +65,7 @@ const RegisterDeveloperPage: React.FC = () => {
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [signupLoading, setSignupLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
 
   // ── CH autofill: debounce on input change ─────────────────────────────────
   useEffect(() => {
@@ -140,7 +143,7 @@ const RegisterDeveloperPage: React.FC = () => {
         role: 'developer',
         [PENDING_ORG_KEY]: pendingPayload,
         [PENDING_ORG_EXPIRES_KEY]: expiresAt,
-      });
+      }, captcha.token);
 
       if (result.error) {
         setError(result.error.message || 'Sign up failed. Please try again.');
@@ -152,6 +155,7 @@ const RegisterDeveloperPage: React.FC = () => {
       console.error('developer signup failed:', err);
       setError('Sign up failed. Please try again.');
     } finally {
+      captcha.reset();
       setSignupLoading(false);
     }
   };
@@ -314,6 +318,8 @@ const RegisterDeveloperPage: React.FC = () => {
           </div>
         )}
 
+        <TurnstileWidget {...captcha.widgetProps} />
+
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -325,7 +331,7 @@ const RegisterDeveloperPage: React.FC = () => {
           </button>
           <button
             type="submit"
-            disabled={signupLoading}
+            disabled={signupLoading || !captcha.canSubmit}
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-[#0D9488] px-8 py-3 font-[DM_Sans] text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
           >
             {signupLoading ? (

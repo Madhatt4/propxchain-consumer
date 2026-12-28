@@ -15,6 +15,9 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile, type TurnstileState } from '@/hooks/useTurnstile';
+
 import {
   classifyResendError,
   RESEND_COOLDOWN_SECONDS,
@@ -33,7 +36,7 @@ interface ResendState {
   send: () => Promise<void>;
 }
 
-function useResendConfirmation(email: string): ResendState {
+function useResendConfirmation(email: string, captcha: TurnstileState): ResendState {
   const [isSending, setIsSending] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [outcome, setOutcome] = useState<ResendOutcome | null>(null);
@@ -45,15 +48,16 @@ function useResendConfirmation(email: string): ResendState {
   }, [secondsLeft]);
 
   const send = async (): Promise<void> => {
-    if (isSending || secondsLeft > 0 || !email) return;
+    if (isSending || secondsLeft > 0 || !email || !captcha.canSubmit) return;
     setIsSending(true);
     setOutcome(null);
     try {
-      const { error } = await supabaseAuthService.resendSignupConfirmation(email);
+      const { error } = await supabaseAuthService.resendSignupConfirmation(email, captcha.token);
       setOutcome(classifyResendError(error));
     } catch {
       setOutcome('network');
     } finally {
+      captcha.reset();
       setIsSending(false);
       // Every attempt starts the cooldown, a refused one included: the limit
       // is on the server, so hammering the button only extends it.
@@ -78,7 +82,8 @@ interface ResendConfirmationProps {
 }
 
 const ResendConfirmation: React.FC<ResendConfirmationProps> = ({ email, align = 'left' }) => {
-  const { isSending, secondsLeft, outcome, send } = useResendConfirmation(email);
+  const captcha = useTurnstile();
+  const { isSending, secondsLeft, outcome, send } = useResendConfirmation(email, captcha);
   const isCoolingDown = secondsLeft > 0;
 
   return (
@@ -89,12 +94,13 @@ const ResendConfirmation: React.FC<ResendConfirmationProps> = ({ email, align = 
       <button
         type="button"
         onClick={() => void send()}
-        disabled={isSending || isCoolingDown || !email}
+        disabled={isSending || isCoolingDown || !email || !captcha.canSubmit}
         className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-[#0D9488] underline underline-offset-2 transition-colors hover:text-[#0F766E] disabled:cursor-not-allowed disabled:text-[#9CA3AF] disabled:no-underline"
       >
         {isSending && <Loader2 className="h-4 w-4 animate-spin" />}
         {isCoolingDown ? `Send it again in ${secondsLeft}s` : 'Send it again'}
       </button>
+      <TurnstileWidget {...captcha.widgetProps} className="mt-2" />
       {outcome && (
         <p role="status" className={outcome === 'sent' ? 'mt-1 text-[#1A1A1A]' : 'mt-1 text-[#9A3412]'}>
           {OUTCOME_COPY[outcome]}

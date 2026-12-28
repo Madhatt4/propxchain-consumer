@@ -59,7 +59,7 @@ describe('ResendConfirmation', () => {
     await clickSend();
 
     expect(mockResend).toHaveBeenCalledTimes(1);
-    expect(mockResend).toHaveBeenCalledWith(EMAIL);
+    expect(mockResend).toHaveBeenCalledWith(EMAIL, undefined);
     expect(screen.getByRole('status')).toHaveTextContent(RESEND_SENT_MESSAGE);
   });
 

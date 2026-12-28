@@ -67,8 +67,8 @@ interface AuthState {
   selectedRole: string | null;
 
   initialize: () => Promise<void>;
-  loginWithEmail: (email: string, password: string) => Promise<boolean>;
-  registerWithEmail: (email: string, password: string, name: string, role: string) => Promise<boolean>;
+  loginWithEmail: (email: string, password: string, captchaToken?: string) => Promise<boolean>;
+  registerWithEmail: (email: string, password: string, name: string, role: string, captchaToken?: string) => Promise<boolean>;
   completeOAuthLogin: () => Promise<boolean>;
   loginWithII: () => Promise<boolean>;
   logout: (options?: LogoutOptions) => Promise<boolean>;
@@ -278,11 +278,11 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      loginWithEmail: async (email: string, password: string) => {
+      loginWithEmail: async (email: string, password: string, captchaToken?: string) => {
         set({ isLoading: true, error: null, errorCode: null });
 
         try {
-          const result = await supabaseAuthService.signIn(email, password);
+          const result = await supabaseAuthService.signIn(email, password, captchaToken);
 
           if (result.error) {
             set({
@@ -380,11 +380,11 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      registerWithEmail: async (email: string, password: string, name: string, role: string) => {
+      registerWithEmail: async (email: string, password: string, name: string, role: string, captchaToken?: string) => {
         set({ isLoading: true, error: null });
 
         try {
-          const result = await supabaseAuthService.signUp(email, password, { name, role });
+          const result = await supabaseAuthService.signUp(email, password, { name, role }, captchaToken);
 
           if (result.error) {
             set({
