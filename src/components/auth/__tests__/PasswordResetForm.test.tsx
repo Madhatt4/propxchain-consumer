@@ -32,6 +32,7 @@ function submitEmail(email = 'marc@propxchain.com'): void {
 
 describe('PasswordResetForm', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.clearAllMocks();
   });
 
@@ -42,7 +43,7 @@ describe('PasswordResetForm', () => {
 
     expect(await screen.findByText(/Check your email/)).toBeInTheDocument();
     expect(screen.getByText('marc@propxchain.com')).toBeInTheDocument();
-    expect(mockResetPassword).toHaveBeenCalledWith('marc@propxchain.com');
+    expect(mockResetPassword).toHaveBeenCalledWith('marc@propxchain.com', undefined);
   });
 
   it('should surface the failure rather than claiming the email was sent', async () => {

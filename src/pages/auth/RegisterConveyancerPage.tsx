@@ -4,6 +4,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import { supabaseAuthService } from '../../services/supabase.auth.service';
 import {
   lookupPracticeByClcId,
@@ -56,6 +58,7 @@ const RegisterConveyancerPage: React.FC = () => {
   const [fallbackPracticeName, setFallbackPracticeName] = useState('');
   const [signupLoading, setSignupLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
 
   // Debounced CLC lookup
   useEffect(() => {
@@ -139,7 +142,7 @@ const RegisterConveyancerPage: React.FC = () => {
         role: 'solicitor',
         [PENDING_FIRM_KEY]: pendingPayload,
         [PENDING_FIRM_EXPIRES_KEY]: expiresAt,
-      });
+      }, captcha.token);
 
       if (result.error) {
         setError(result.error.message || 'Sign up failed. Please try again.');
@@ -151,6 +154,7 @@ const RegisterConveyancerPage: React.FC = () => {
       console.error('conveyancer signup failed:', err);
       setError('Sign up failed. Please try again.');
     } finally {
+      captcha.reset();
       setSignupLoading(false);
     }
   };
@@ -337,6 +341,8 @@ const RegisterConveyancerPage: React.FC = () => {
           </div>
         )}
 
+        <TurnstileWidget {...captcha.widgetProps} />
+
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -348,7 +354,7 @@ const RegisterConveyancerPage: React.FC = () => {
           </button>
           <button
             type="submit"
-            disabled={signupLoading}
+            disabled={signupLoading || !captcha.canSubmit}
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-[#0D9488] px-8 py-3 font-[DM_Sans] text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
           >
             {signupLoading ? (

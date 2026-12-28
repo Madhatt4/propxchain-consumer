@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { sendEnquiry } from '@/services/enquiry.service';
 import { logger } from '@/utils/logger';
 import { Logo } from '@/components/brand/Logo';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import { Wordmark } from '@/components/brand/Wordmark';
 
 const PartnersPage: React.FC = () => {
@@ -17,6 +19,7 @@ const PartnersPage: React.FC = () => {
     fax: ''
   });
   const [submitting, setSubmitting] = useState(false);
+  const captcha = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +37,7 @@ const PartnersPage: React.FC = () => {
           message: formData.message,
         },
         fax: formData.fax,
+        turnstileToken: captcha.token,
       });
 
       alert('✅ Partnership inquiry submitted successfully!\n\nOur partnerships team will contact you at ' + formData.email + ' within 2 business days.');
@@ -42,6 +46,7 @@ const PartnersPage: React.FC = () => {
       logger.error('Error submitting partner inquiry:', error);
       alert('Error submitting inquiry. Please try again or email us directly at partners@propxchain.com');
     } finally {
+      captcha.reset();
       setSubmitting(false);
     }
   };
@@ -443,9 +448,11 @@ const PartnersPage: React.FC = () => {
               />
             </div>
 
+            <TurnstileWidget {...captcha.widgetProps} />
+
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !captcha.canSubmit}
               className="w-full px-8 py-3 bg-black text-white rounded-lg hover:bg-gray-800 dark:ring-1 dark:ring-[#334155] font-medium text-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
               {submitting ? 'Submitting...' : 'Submit Partnership Inquiry'}

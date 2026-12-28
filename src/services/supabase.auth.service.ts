@@ -82,20 +82,24 @@ function signupRedirectUrl(): string {
   return `${window.location.origin}/auth/callback`;
 }
 
+function withCaptcha<T extends object>(options: T, captchaToken?: string): T & { captchaToken?: string } {
+  return captchaToken ? { ...options, captchaToken } : options;
+}
+
 export const supabaseAuthService = {
   /** Register new user with email/password, generate ICP key pair */
   async signUp(email: string, password: string, metadata: {
     name: string;
     role: string;
     [key: string]: unknown;
-  }): Promise<SignUpResult> {
+  }, captchaToken?: string): Promise<SignUpResult> {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
+      options: withCaptcha({
         data: { ...metadata },
         emailRedirectTo: signupRedirectUrl(),
-      },
+      }, captchaToken),
     });
 
     if (error || !data.user) {
@@ -125,11 +129,11 @@ export const supabaseAuthService = {
    * Send the sign-up confirmation email again. Same redirect as signUp, so
    * the link lands on /auth/callback exactly as the first one would have.
    */
-  async resendSignupConfirmation(email: string): Promise<{ error: AuthError | null }> {
+  async resendSignupConfirmation(email: string, captchaToken?: string): Promise<{ error: AuthError | null }> {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
-      options: { emailRedirectTo: signupRedirectUrl() },
+      options: withCaptcha({ emailRedirectTo: signupRedirectUrl() }, captchaToken),
     });
     return { error };
   },
@@ -153,8 +157,10 @@ export const supabaseAuthService = {
   },
 
   /** Sign in with email/password, restore or generate ICP identity */
-  async signIn(email: string, password: string): Promise<SignInResult> {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  async signIn(email: string, password: string, captchaToken?: string): Promise<SignInResult> {
+    const { data, error } = await supabase.auth.signInWithPassword(
+      captchaToken ? { email, password, options: { captchaToken } } : { email, password },
+    );
 
     if (error || !data.user || !data.session) {
       return { user: null, session: null, identity: null, error };
@@ -309,10 +315,11 @@ export const supabaseAuthService = {
   },
 
   /** Send password reset email */
-  async resetPassword(email: string): Promise<{ error: AuthError | null }> {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+  async resetPassword(email: string, captchaToken?: string): Promise<{ error: AuthError | null }> {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email,
+      withCaptcha({ redirectTo: `${window.location.origin}/reset-password` }, captchaToken),
+    );
     return { error };
   },
 

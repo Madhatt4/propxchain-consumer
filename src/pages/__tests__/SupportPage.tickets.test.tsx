@@ -56,6 +56,7 @@ function renderPage(): void {
 
 describe('SupportPage', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     mockSendEnquiry.mockReset().mockResolvedValue(undefined);
     mockCreateTicket.mockReset().mockResolvedValue({ id: 'ticket-1' });
     mockNavigate.mockReset();

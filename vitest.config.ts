@@ -21,6 +21,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: 'http://localhost:54321',
       VITE_SUPABASE_ANON_KEY: 'test-anon-key-not-a-real-credential',
+      VITE_TURNSTILE_SITE_KEY: '',
     },
     // Supabase edge functions are Deno (https:// + npm: imports) and ship their
     // own `deno test` suite — keep them out of the vitest (happy-dom) run.

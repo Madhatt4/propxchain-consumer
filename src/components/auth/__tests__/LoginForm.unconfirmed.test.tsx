@@ -52,6 +52,7 @@ async function signInWithEmail(): Promise<void> {
 
 describe('LoginForm — email not confirmed', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.clearAllMocks();
     mockAuthState.error = null;
     mockAuthState.errorCode = null;
@@ -78,7 +79,7 @@ describe('LoginForm — email not confirmed', () => {
     expect(screen.getByText(/Check your junk or spam folder/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Send it again/ }));
-    await waitFor(() => expect(mockResend).toHaveBeenCalledWith(EMAIL));
+    await waitFor(() => expect(mockResend).toHaveBeenCalledWith(EMAIL, undefined));
   });
 
   it('should not offer a resend for other sign-in errors', async () => {

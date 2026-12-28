@@ -8,6 +8,9 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile, type TurnstileState } from '@/hooks/useTurnstile';
+import { logger } from '@/utils/logger';
 import { useAuthStore, useIdentityError } from '../../stores/authStore';
 import {
   ArrowRight, ArrowLeft, Loader2, Mail, Lock, User, Eye, EyeOff,
@@ -57,6 +60,7 @@ const RegisterPage: React.FC = () => {
     registerWithEmail, isLoading, error, clearError, isAuthenticated,
   } = useAuthStore();
   const identityError = useIdentityError();
+  const captcha = useTurnstile();
 
   // The auth store outlives route changes: an Internet Identity popup closed on
   // /login would otherwise greet the user here as "Channel was closed…".
@@ -91,7 +95,14 @@ const RegisterPage: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormData): Promise<void> => {
     clearError();
-    const success = await registerWithEmail(data.email, data.password, data.name, data.role);
+    let success = false;
+    try {
+      success = await registerWithEmail(data.email, data.password, data.name, data.role, captcha.token);
+    } catch (error) {
+      logger.error('Email registration submit failed:', error);
+    } finally {
+      captcha.reset();
+    }
     if (success) {
       setRegisteredEmail(data.email);
       setIsRegistered(true);
@@ -162,6 +173,7 @@ const RegisterPage: React.FC = () => {
           register={register}
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}
+          captcha={captcha}
           onTogglePassword={() => setShowPassword(!showPassword)}
           onBack={handleBackToMethods}
           roleLabel={REGISTRATION_ROLE_LABEL[watch('role')]}
@@ -319,6 +331,7 @@ interface EmailFormProps {
   register: ReturnType<typeof useForm<RegisterFormData>>['register'];
   handleSubmit: ReturnType<typeof useForm<RegisterFormData>>['handleSubmit'];
   onSubmit: (data: RegisterFormData) => Promise<void>;
+  captcha: TurnstileState;
   onTogglePassword: () => void;
   onBack: () => void;
   /** Set once the role is already known (cards, invite or link): shown instead of the dropdown. */
@@ -328,7 +341,7 @@ interface EmailFormProps {
 
 const EmailFormView: React.FC<EmailFormProps> = ({
   inviteCode, error, isLoading, formErrors, showPassword,
-  register: formRegister, handleSubmit, onSubmit,
+  register: formRegister, handleSubmit, onSubmit, captcha,
   onTogglePassword, onBack, roleLabel, onChangeRole,
 }) => {
   const inputBase =
@@ -480,9 +493,11 @@ const EmailFormView: React.FC<EmailFormProps> = ({
   
           )}
 
+          <TurnstileWidget {...captcha.widgetProps} />
+
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || !captcha.canSubmit}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#0D9488] px-6 py-3 font-dm-sans text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
           >
             {isLoading ? (

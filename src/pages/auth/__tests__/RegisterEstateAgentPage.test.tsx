@@ -37,6 +37,7 @@ const renderPage = () => render(<MemoryRouter><RegisterEstateAgentPage /></Memor
 
 describe('<RegisterEstateAgentPage>', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     signUp.mockReset();
     lookupCompany.mockReset();
     lookupCompany.mockResolvedValue(null);

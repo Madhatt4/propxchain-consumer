@@ -5,6 +5,8 @@ import { MAX_SUBJECT, createTicket } from '@/services/supportTicket.service';
 import { useAuthStore } from '@/stores/authStore';
 import { logger } from '@/utils/logger';
 import { Logo } from '@/components/brand/Logo';
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 
 const TOPICS: Record<string, string> = {
   account: 'Account & Authentication',
@@ -51,6 +53,7 @@ const SupportPage: React.FC = () => {
     fax: ''
   });
   const [submitting, setSubmitting] = useState(false);
+  const captcha = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +85,7 @@ const SupportPage: React.FC = () => {
         email: formData.email,
         fields: { subject: formData.subject, message: formData.message },
         fax: formData.fax,
+        turnstileToken: captcha.token,
       });
 
       alert('✅ Support request submitted successfully!\n\nWe will get back to you at ' + formData.email + ' within 24 hours.');
@@ -90,6 +94,7 @@ const SupportPage: React.FC = () => {
       logger.error('Error submitting support request:', error);
       alert('Error submitting support request. Please try again or email us directly at info@propxchain.com');
     } finally {
+      captcha.reset();
       setSubmitting(false);
     }
   };
@@ -346,9 +351,11 @@ const SupportPage: React.FC = () => {
                   />
                 </div>
 
+                {!raisesTicket && <TurnstileWidget {...captcha.widgetProps} />}
+
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || (!raisesTicket && !captcha.canSubmit)}
                   className="w-full px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 dark:ring-1 dark:ring-[#334155] font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
                   {submitting ? 'Submitting...' : 'Submit Support Request'}

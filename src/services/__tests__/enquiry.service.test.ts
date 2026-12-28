@@ -29,6 +29,22 @@ describe('sendEnquiry', () => {
     expect(mockInvoke).toHaveBeenCalledWith('enquiry', { body: INPUT });
   });
 
+  it('should send the Turnstile token when the form has one', async () => {
+    mockInvoke.mockResolvedValue({ data: { success: true }, error: null });
+
+    await sendEnquiry({ ...INPUT, turnstileToken: 'tok-1' });
+
+    expect(mockInvoke).toHaveBeenCalledWith('enquiry', { body: { ...INPUT, turnstileToken: 'tok-1' } });
+  });
+
+  it('should leave the token out of the body when there is none', async () => {
+    mockInvoke.mockResolvedValue({ data: { success: true }, error: null });
+
+    await sendEnquiry({ ...INPUT, turnstileToken: undefined });
+
+    expect(mockInvoke.mock.calls[0][1].body).not.toHaveProperty('turnstileToken');
+  });
+
   it('should throw when the function reports an error', async () => {
     mockInvoke.mockResolvedValue({ data: null, error: new Error('invalid_fields') });
 

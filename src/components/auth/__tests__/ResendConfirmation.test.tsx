@@ -36,6 +36,7 @@ async function clickSend(): Promise<void> {
 
 describe('ResendConfirmation', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.useFakeTimers();
     mockResend.mockReset();
   });
@@ -59,7 +60,7 @@ describe('ResendConfirmation', () => {
     await clickSend();
 
     expect(mockResend).toHaveBeenCalledTimes(1);
-    expect(mockResend).toHaveBeenCalledWith(EMAIL);
+    expect(mockResend).toHaveBeenCalledWith(EMAIL, undefined);
     expect(screen.getByRole('status')).toHaveTextContent(RESEND_SENT_MESSAGE);
   });
 

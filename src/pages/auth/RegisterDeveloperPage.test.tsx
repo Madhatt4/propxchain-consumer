@@ -73,6 +73,7 @@ const advanceToAccountStep = async (): Promise<void> => {
 
 describe('<RegisterDeveloperPage>', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     lookupMock.mockReset();
     signUpMock.mockReset();
   });

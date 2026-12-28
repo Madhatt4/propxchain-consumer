@@ -26,6 +26,7 @@ function submitForm(): void {
 
 describe('public enquiry forms', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     mockSendEnquiry.mockReset();
     mockSendEnquiry.mockResolvedValue(undefined);
     // The pages report the outcome with alert(), which this jsdom does not define.

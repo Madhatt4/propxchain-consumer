@@ -4,6 +4,9 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import type { TurnstileState } from '@/hooks/useTurnstile';
+
 interface EstateAgentTextFieldProps {
   id: string;
   label: string;
@@ -46,10 +49,11 @@ const EstateAgentTextField: React.FC<EstateAgentTextFieldProps> = ({
 interface EstateAgentAccountActionsProps {
   onBack: () => void;
   isLoading: boolean;
+  canSubmit: boolean;
 }
 
 /** Back / submit button row at the foot of the account form. */
-const EstateAgentAccountActions: React.FC<EstateAgentAccountActionsProps> = ({ onBack, isLoading }) => (
+const EstateAgentAccountActions: React.FC<EstateAgentAccountActionsProps> = ({ onBack, isLoading, canSubmit }) => (
   <div className="flex items-center gap-4">
     <button
       type="button"
@@ -61,7 +65,7 @@ const EstateAgentAccountActions: React.FC<EstateAgentAccountActionsProps> = ({ o
     </button>
     <button
       type="submit"
-      disabled={isLoading}
+      disabled={isLoading || !canSubmit}
       className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-[#0D9488] px-8 py-3 font-[DM_Sans] text-base font-medium text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:bg-[#9CA3AF]"
     >
       {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Create account'}
@@ -81,6 +85,7 @@ interface RegisterEstateAgentAccountStepProps {
   onBack: () => void;
   error: string | null;
   isLoading: boolean;
+  captcha: TurnstileState;
 }
 
 /**
@@ -101,6 +106,7 @@ const RegisterEstateAgentAccountStep: React.FC<RegisterEstateAgentAccountStepPro
   onBack,
   error,
   isLoading,
+  captcha,
 }) => {
   const fields: EstateAgentTextFieldProps[] = [
     { id: 'ea-signup-email', label: 'Email address', type: 'email', value: email, onChange: onEmailChange, autoComplete: 'email', required: true },
@@ -117,7 +123,8 @@ const RegisterEstateAgentAccountStep: React.FC<RegisterEstateAgentAccountStepPro
       <form onSubmit={onSubmit} className="mt-10 space-y-6">
         {fields.map((field) => <EstateAgentTextField key={field.id} {...field} />)}
         {error && <div className="rounded-md border border-[#DC2626]/30 bg-[#FEF2F2] p-3 font-[DM_Sans] text-sm text-[#DC2626]">{error}</div>}
-        <EstateAgentAccountActions onBack={onBack} isLoading={isLoading} />
+        <TurnstileWidget {...captcha.widgetProps} />
+        <EstateAgentAccountActions onBack={onBack} isLoading={isLoading} canSubmit={captcha.canSubmit} />
       </form>
     </>
   );

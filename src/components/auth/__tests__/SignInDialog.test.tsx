@@ -31,6 +31,7 @@ vi.mock('../../../pages/auth/postLoginRoute', () => ({
 import SignInDialog from '../SignInDialog';
 
 beforeEach(() => {
+  vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
   mockAuthState.isAuthenticated = false;
 });
 
