@@ -36,6 +36,7 @@ async function clickSend(): Promise<void> {
 
 describe('ResendConfirmation', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.useFakeTimers();
     mockResend.mockReset();
   });

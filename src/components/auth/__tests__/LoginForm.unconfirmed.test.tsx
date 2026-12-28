@@ -52,6 +52,7 @@ async function signInWithEmail(): Promise<void> {
 
 describe('LoginForm — email not confirmed', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.clearAllMocks();
     mockAuthState.error = null;
     mockAuthState.errorCode = null;

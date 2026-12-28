@@ -115,6 +115,27 @@ describe('TurnstileWidget with useTurnstile', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it.each(['error-callback', 'timeout-callback'] as const)(
+    'should show the failed state with Retry when the widget fires its %s',
+    async (callbackName) => {
+      vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
+      render(<Harness />);
+      await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
+      act(() => renderOptions().callback('tok-1'));
+
+      act(() => renderOptions()[callbackName]());
+
+      expect(screen.getByRole('alert')).toHaveTextContent(TURNSTILE_LOAD_FAILED_MESSAGE);
+      expect(latest?.canSubmit).toBe(false);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+      await waitFor(() => expect(api.render).toHaveBeenCalledTimes(2));
+      expect(api.remove).toHaveBeenCalledWith('widget-1');
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
   it('should clear the token when the widget is removed while the form stays mounted', async () => {
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
     const { rerender } = render(<Harness isWidgetShown />);

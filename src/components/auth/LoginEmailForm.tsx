@@ -10,6 +10,7 @@ import { ArrowRight, ArrowLeft, Loader2, Mail, Lock, Eye, EyeOff } from 'lucide-
 
 import TurnstileWidget from '@/components/common/TurnstileWidget';
 import { useTurnstile } from '@/hooks/useTurnstile';
+import { logger } from '@/utils/logger';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -55,8 +56,13 @@ const LoginEmailForm: React.FC<LoginEmailFormProps> = ({
     'w-full rounded-md border bg-white px-4 py-3 pl-11 font-dm-sans text-base text-[#1A1A1A] focus:outline-none focus:ring-1';
 
   const submit = handleSubmit(async (data) => {
-    await onSubmit(data.email, data.password, captcha.token);
-    captcha.reset();
+    try {
+      await onSubmit(data.email, data.password, captcha.token);
+    } catch (error) {
+      logger.error('Email sign-in submit failed:', error);
+    } finally {
+      captcha.reset();
+    }
   });
 
   return (

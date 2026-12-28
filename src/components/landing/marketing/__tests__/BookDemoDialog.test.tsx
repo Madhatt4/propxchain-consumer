@@ -31,6 +31,7 @@ function submit(): void {
 
 describe('Book a 20-min demo', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     mockRequestDemo.mockReset();
   });
 

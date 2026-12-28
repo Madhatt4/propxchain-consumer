@@ -21,19 +21,22 @@ interface RenderedWidget {
   id: string;
 }
 
-function renderWidget(
-  api: TurnstileApi,
-  container: HTMLElement,
-  siteKey: string,
-  onToken: (token: string | null) => void,
-): string {
-  const clear = (): void => onToken(null);
+interface WidgetHandlers {
+  onToken: (token: string | null) => void;
+  onFailed: () => void;
+}
+
+function renderWidget(api: TurnstileApi, container: HTMLElement, siteKey: string, handlers: WidgetHandlers): string {
+  const fail = (): void => {
+    handlers.onToken(null);
+    handlers.onFailed();
+  };
   return api.render(container, {
     sitekey: siteKey,
-    callback: (token) => onToken(token),
-    'expired-callback': clear,
-    'error-callback': clear,
-    'timeout-callback': clear,
+    callback: (token) => handlers.onToken(token),
+    'expired-callback': () => handlers.onToken(null),
+    'error-callback': fail,
+    'timeout-callback': fail,
   });
 }
 
@@ -43,11 +46,9 @@ interface TurnstileRender {
   retry: () => void;
 }
 
-function useTurnstileRender(
-  siteKey: string | null,
-  onToken: (token: string | null) => void,
-  resetKey: number,
-): TurnstileRender {
+type TokenHandler = (token: string | null) => void;
+
+function useTurnstileRender(siteKey: string | null, onToken: TokenHandler, resetKey: number): TurnstileRender {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<RenderedWidget | null>(null);
   const onTokenRef = useRef(onToken);
@@ -62,7 +63,11 @@ function useTurnstileRender(
       .then((api) => {
         const container = containerRef.current;
         if (isCancelled || !container) return;
-        widgetRef.current = { api, id: renderWidget(api, container, siteKey, (t) => onTokenRef.current(t)) };
+        const handlers: WidgetHandlers = {
+          onToken: (t) => onTokenRef.current(t),
+          onFailed: () => setHasLoadFailed(true),
+        };
+        widgetRef.current = { api, id: renderWidget(api, container, siteKey, handlers) };
       })
       .catch((error: unknown) => {
         logger.warn('Turnstile could not load', error);

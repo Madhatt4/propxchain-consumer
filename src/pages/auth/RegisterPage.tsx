@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import TurnstileWidget from '@/components/common/TurnstileWidget';
 import { useTurnstile, type TurnstileState } from '@/hooks/useTurnstile';
+import { logger } from '@/utils/logger';
 import { useAuthStore, useIdentityError } from '../../stores/authStore';
 import {
   ArrowRight, ArrowLeft, Loader2, Mail, Lock, User, Eye, EyeOff,
@@ -94,8 +95,14 @@ const RegisterPage: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormData): Promise<void> => {
     clearError();
-    const success = await registerWithEmail(data.email, data.password, data.name, data.role, captcha.token);
-    captcha.reset();
+    let success = false;
+    try {
+      success = await registerWithEmail(data.email, data.password, data.name, data.role, captcha.token);
+    } catch (error) {
+      logger.error('Email registration submit failed:', error);
+    } finally {
+      captcha.reset();
+    }
     if (success) {
       setRegisteredEmail(data.email);
       setIsRegistered(true);

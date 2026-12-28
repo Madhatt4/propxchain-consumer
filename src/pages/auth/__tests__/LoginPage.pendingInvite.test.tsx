@@ -48,6 +48,7 @@ function renderLoginPage(): void {
 }
 
 beforeEach(() => {
+  vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
   localStorage.clear();
 });
 

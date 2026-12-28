@@ -28,35 +28,41 @@ export function turnstileSiteKey(env: TurnstileEnv = import.meta.env): string | 
   return key ? key : null;
 }
 
+export const TURNSTILE_LOAD_TIMEOUT_MS = 10_000;
+
 let scriptLoad: Promise<TurnstileApi> | null = null;
 
 function turnstileFromWindow(): TurnstileApi | undefined {
   return (window as unknown as TurnstileWindow).turnstile;
 }
 
-export function loadTurnstile(doc: Document = document): Promise<TurnstileApi> {
+export function loadTurnstile(
+  doc: Document = document,
+  timeoutMs: number = TURNSTILE_LOAD_TIMEOUT_MS,
+): Promise<TurnstileApi> {
   const ready = turnstileFromWindow();
   if (ready) return Promise.resolve(ready);
   if (scriptLoad) return scriptLoad;
   scriptLoad = new Promise<TurnstileApi>((resolve, reject) => {
     const script = doc.createElement('script');
+    const fail = (reason: string): void => {
+      clearTimeout(timer);
+      script.onload = null;
+      script.onerror = null;
+      scriptLoad = null;
+      script.remove();
+      reject(new Error(reason));
+    };
+    const timer = setTimeout(() => fail('Turnstile script timed out'), timeoutMs);
     script.src = TURNSTILE_SCRIPT_SRC;
     script.async = true;
     script.onload = (): void => {
       const api = turnstileFromWindow();
-      if (api) {
-        resolve(api);
-        return;
-      }
-      scriptLoad = null;
-      script.remove();
-      reject(new Error('Turnstile loaded without its API'));
+      if (!api) return fail('Turnstile loaded without its API');
+      clearTimeout(timer);
+      resolve(api);
     };
-    script.onerror = (): void => {
-      scriptLoad = null;
-      script.remove();
-      reject(new Error('Turnstile script failed to load'));
-    };
+    script.onerror = (): void => fail('Turnstile script failed to load');
     doc.head.appendChild(script);
   });
   return scriptLoad;

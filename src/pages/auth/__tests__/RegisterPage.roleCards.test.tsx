@@ -41,6 +41,7 @@ function renderAt(path: string): void {
 }
 
 beforeEach(() => {
+  vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
   localStorage.clear();
 });
 

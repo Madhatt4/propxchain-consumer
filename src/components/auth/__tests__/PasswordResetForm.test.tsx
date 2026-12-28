@@ -32,6 +32,7 @@ function submitEmail(email = 'marc@propxchain.com'): void {
 
 describe('PasswordResetForm', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     vi.clearAllMocks();
   });
 
