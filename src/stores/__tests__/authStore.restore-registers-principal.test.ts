@@ -50,6 +50,8 @@ const IDENTITY = { getPrincipal: () => ({ toText: () => 'p-1' }) };
 describe('authStore.initialize re-registers the principal after a session restore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.values(mocks).forEach((mock) => mock.mockReset());
+    mocks.registerPrincipal.mockResolvedValue(true);
     useAuthStore.setState({ isAuthenticated: false, isInitialized: false, principalId: null, supabaseUser: null, fetchProfile: vi.fn() });
     mocks.getSession.mockResolvedValue({ user: USER });
     mocks.getUser.mockResolvedValue(USER);
@@ -72,6 +74,20 @@ describe('authStore.initialize re-registers the principal after a session restor
     await useAuthStore.getState().initialize();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().isInitialized).toBe(true);
+    expect(useAuthStore.getState().error).toBeNull();
+    expect(mocks.warn).toHaveBeenCalledWith('initialize: principal re-registration failed:', expect.any(Error));
+  });
+
+  it('should still finish initialize when registration throws synchronously, and log a warning', async () => {
+    mocks.registerPrincipal.mockImplementation(() => {
+      throw new Error('identity unusable');
+    });
+
+    await useAuthStore.getState().initialize();
+
+    expect(mocks.registerPrincipal).toHaveBeenCalledTimes(1);
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().isInitialized).toBe(true);
     expect(useAuthStore.getState().error).toBeNull();

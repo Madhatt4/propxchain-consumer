@@ -126,8 +126,12 @@ function mirrorUserProfileToChain(
 
 function reRegisterPrincipal(identity: Ed25519KeyIdentity, user: SupabaseUser | null): void {
   if (!user) return;
-  registerVerifiedPrincipal(identity, user.id)
-    .catch((err: unknown) => logger.warn('initialize: principal re-registration failed:', err));
+  try {
+    registerVerifiedPrincipal(identity, user.id)
+      .catch((err: unknown) => logger.warn('initialize: principal re-registration failed:', err));
+  } catch (err: unknown) {
+    logger.warn('initialize: principal re-registration failed:', err);
+  }
 }
 
 const getIdentityProviderUrl = (): string => {
