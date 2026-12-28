@@ -3,11 +3,12 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { AuthClient, Principal } from '@propxchain/core-client';
+import { AuthClient, Principal, type Ed25519KeyIdentity } from '@propxchain/core-client';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { icpService } from '../services/icp.service';
 import { supabaseAuthService, type RestoreFailureReason } from '../services/supabase.auth.service';
 import { MaterialRateLimitedError } from '../services/keyMaterial.service';
+import { registerVerifiedPrincipal } from '../services/principalRegistration';
 import { removeDevicePushToken } from '../services/devicePushToken.service';
 import { clearDealStorage, rememberSignedInPrincipal } from '@/utils/clearDealStorage';
 import { logger } from '@/utils/logger';
@@ -123,6 +124,16 @@ function mirrorUserProfileToChain(
     .catch((err) => logger.warn('mirrorUserProfileToChain failed:', err));
 }
 
+function reRegisterPrincipal(identity: Ed25519KeyIdentity, user: SupabaseUser | null): void {
+  if (!user) return;
+  try {
+    registerVerifiedPrincipal(identity, user.id)
+      .catch((err: unknown) => logger.warn('initialize: principal re-registration failed:', err));
+  } catch (err: unknown) {
+    logger.warn('initialize: principal re-registration failed:', err);
+  }
+}
+
 const getIdentityProviderUrl = (): string => {
   const network = import.meta.env.VITE_DFX_NETWORK || 'ic';
   if (network === 'ic') {
@@ -190,6 +201,7 @@ export const useAuthStore = create<AuthState>()(
 
               get().fetchProfile();
               mirrorUserProfileToChain(principalId, user);
+              reRegisterPrincipal(identity, user);
               return;
             }
 
@@ -214,6 +226,7 @@ export const useAuthStore = create<AuthState>()(
 
               get().fetchProfile();
               mirrorUserProfileToChain(retryPrincipalId, user);
+              reRegisterPrincipal(retryIdentity, user);
               return;
             }
 
