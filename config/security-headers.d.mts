@@ -5,6 +5,8 @@ export declare const CONTENT_SECURITY_POLICY: string
 
 export declare const DEV_CONTENT_SECURITY_POLICY: string
 
+export declare const APP_CHECK_CONTENT_SECURITY_POLICY: string
+
 export declare const INLINE_SCRIPT_HASHES: string[]
 
 export declare const SECURITY_HEADERS: {
