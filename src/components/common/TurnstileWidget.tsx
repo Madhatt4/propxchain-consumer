@@ -3,11 +3,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import AppTurnstileFrame from '@/components/common/AppTurnstileFrame';
+import TurnstileLoadFailed, { TURNSTILE_LOAD_FAILED_MESSAGE } from '@/components/common/TurnstileLoadFailed';
+import { isNativeApp } from '@/lib/native';
 import { loadTurnstile, type TurnstileApi } from '@/lib/turnstile';
 import { logger } from '@/utils/logger';
 
-export const TURNSTILE_LOAD_FAILED_MESSAGE =
-  "The security check couldn't load. Check your connection or ad blocker, then try again.";
+export { TURNSTILE_LOAD_FAILED_MESSAGE };
 
 export interface TurnstileWidgetProps {
   siteKey: string | null;
@@ -48,7 +50,7 @@ interface TurnstileRender {
 
 type TokenHandler = (token: string | null) => void;
 
-function useTurnstileRender(siteKey: string | null, onToken: TokenHandler, resetKey: number): TurnstileRender {
+function useTurnstileRender(siteKey: string, onToken: TokenHandler, resetKey: number): TurnstileRender {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<RenderedWidget | null>(null);
   const onTokenRef = useRef(onToken);
@@ -57,7 +59,6 @@ function useTurnstileRender(siteKey: string | null, onToken: TokenHandler, reset
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!siteKey) return undefined;
     let isCancelled = false;
     loadTurnstile()
       .then((api) => {
@@ -96,26 +97,28 @@ function useTurnstileRender(siteKey: string | null, onToken: TokenHandler, reset
   return { containerRef, hasLoadFailed, retry };
 }
 
-const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ siteKey, onToken, resetKey, className }) => {
+const WebTurnstile: React.FC<TurnstileWidgetProps & { siteKey: string }> = ({
+  siteKey,
+  onToken,
+  resetKey,
+  className,
+}) => {
   const { containerRef, hasLoadFailed, retry } = useTurnstileRender(siteKey, onToken, resetKey);
 
-  if (!siteKey) return null;
   return (
     <div className={className}>
       <div ref={containerRef} data-testid="turnstile-widget" />
-      {hasLoadFailed && (
-        <div role="alert" className="mt-2 text-sm text-[#9A3412]">
-          <p>{TURNSTILE_LOAD_FAILED_MESSAGE}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-1 inline-flex min-h-11 items-center font-medium text-[#0F766E] underline underline-offset-2"
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      {hasLoadFailed && <TurnstileLoadFailed onRetry={retry} />}
     </div>
+  );
+};
+
+const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ siteKey, ...rest }) => {
+  if (!siteKey) return null;
+  return isNativeApp() ? (
+    <AppTurnstileFrame siteKey={siteKey} {...rest} />
+  ) : (
+    <WebTurnstile siteKey={siteKey} {...rest} />
   );
 };
 

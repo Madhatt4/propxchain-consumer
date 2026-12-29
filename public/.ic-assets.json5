@@ -18,6 +18,15 @@
     "enable_aliasing": true
   },
   {
+    // Turnstile page framed by the iOS and Android apps, whose own origin
+    // Turnstile will not run on. frame-ancestors takes precedence over the
+    // X-Frame-Options: DENY this page inherits from the default rule.
+    "match": "app-check.html",
+    "headers": {
+      "Content-Security-Policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; frame-ancestors capacitor://localhost https://localhost;"
+    }
+  },
+  {
     // Hashed static assets — cache aggressively (Vite adds content hashes)
     "match": "assets/**/*",
     "headers": {

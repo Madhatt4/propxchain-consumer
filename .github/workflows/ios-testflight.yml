@@ -139,6 +139,7 @@ jobs:
           VITE_CARTO_BASEMAPS_KEY: ${{ vars.VITE_CARTO_BASEMAPS_KEY }}
           VITE_ENTITLEMENT_CANISTER_ID: ${{ vars.VITE_ENTITLEMENT_CANISTER_ID }}
           VITE_VMC_PROXY_URL: ${{ vars.VITE_VMC_PROXY_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
             echo "::error::Supabase env vars not visible to the build"
