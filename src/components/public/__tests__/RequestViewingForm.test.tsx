@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 PropXchain Ltd
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -11,6 +11,15 @@ vi.mock('@/services/viewingRequest.service', async () => {
   return { ...actual, sendViewingRequest: vi.fn(), fetchViewingSlots: vi.fn() };
 });
 
+const { turnstileApi } = vi.hoisted(() => ({
+  turnstileApi: { render: vi.fn(() => 'widget-1'), reset: vi.fn(), remove: vi.fn() },
+}));
+vi.mock('@/lib/turnstile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/turnstile')>()),
+  loadTurnstile: () => Promise.resolve(turnstileApi),
+}));
+
+import type { TurnstileRenderOptions } from '@/lib/turnstile';
 import { SLOT_TAKEN_MESSAGE, fetchViewingSlots, sendViewingRequest } from '@/services/viewingRequest.service';
 import { RequestViewingForm } from '../RequestViewingForm';
 
@@ -36,10 +45,16 @@ function fill(label: string, value: string): void {
 
 describe('RequestViewingForm', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
     mockSend.mockReset();
     mockSend.mockResolvedValue(undefined);
     mockSlots.mockReset();
     mockSlots.mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('should say who receives the details before anything is typed', () => {
@@ -134,5 +149,49 @@ describe('RequestViewingForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(SLOT_TAKEN_MESSAGE);
     expect(screen.getByLabelText('Pick a time (optional)')).toHaveValue('');
     await waitFor(() => expect(mockSlots).toHaveBeenCalledTimes(2));
+  });
+
+  describe('with the bot check switched on', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
+    });
+
+    async function passCheck(token: string): Promise<void> {
+      await waitFor(() => expect(turnstileApi.render).toHaveBeenCalled());
+      const [, options] = turnstileApi.render.mock.lastCall as unknown as [HTMLElement, TurnstileRenderOptions];
+      act(() => options.callback(token));
+    }
+
+    it('should wait for the check, then send its token with the request', async () => {
+      renderForm();
+      fill('Your name', 'Jane Smith');
+      fill('Email', 'jane@example.com');
+      expect(screen.getByRole('button', { name: 'Request a viewing' })).toBeDisabled();
+      await passCheck('tok-1');
+      fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
+      await waitFor(() => expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({ turnstileToken: 'tok-1' })));
+      expect(await screen.findByRole('status')).toBeInTheDocument();
+    });
+
+    it('should ask for a fresh check after a failed send, because a token works once', async () => {
+      mockSend.mockRejectedValue(new Error('Your request could not be sent. Please try again.'));
+      renderForm();
+      fill('Your name', 'Jane Smith');
+      fill('Email', 'jane@example.com');
+      await passCheck('tok-1');
+      fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      await waitFor(() => expect(turnstileApi.reset).toHaveBeenCalledWith('widget-1'));
+      expect(screen.getByRole('button', { name: 'Request a viewing' })).toBeDisabled();
+    });
+
+    it('should keep the check when a mistake in the form stops it being sent', async () => {
+      renderForm();
+      await passCheck('tok-1');
+      fireEvent.click(screen.getByRole('button', { name: 'Request a viewing' }));
+      expect(await screen.findByText('Enter your name')).toBeInTheDocument();
+      expect(turnstileApi.reset).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Request a viewing' })).toBeEnabled();
+    });
   });
 });

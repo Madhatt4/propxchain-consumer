@@ -21,6 +21,14 @@ describe('viewingRequest.service', () => {
     expect(invoke).toHaveBeenCalledWith('estate-agent-enquiry', { body: REQUEST });
   });
 
+  it('should pass the bot check token on only when there is one', async () => {
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    await sendViewingRequest({ ...REQUEST, turnstileToken: 'tok-1' });
+    expect(invoke).toHaveBeenLastCalledWith('estate-agent-enquiry', { body: { ...REQUEST, turnstileToken: 'tok-1' } });
+    await sendViewingRequest({ ...REQUEST, turnstileToken: undefined });
+    expect(invoke.mock.lastCall?.[1].body).toStrictEqual(REQUEST);
+  });
+
   it('should tell the person to wait when too many requests were sent', async () => {
     invoke.mockResolvedValue({ data: null, error: { message: 'non-2xx', context: { status: 429 } } });
     await expect(sendViewingRequest(REQUEST)).rejects.toThrow('Too many requests have been sent. Please try again in an hour.');
