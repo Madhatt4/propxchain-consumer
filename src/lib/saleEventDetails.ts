@@ -24,6 +24,18 @@ function priceSentence(metadata: string | null | undefined): string | null {
   return `${label} set to ${POUNDS.format(Number(amount))}`;
 }
 
+const SALE_AGREED_RECORDED = 'sale_agreed_recorded';
+const SALE_AGREED_ACTIONS: Readonly<Record<string, string>> = { entered: 'entered', corrected: 'corrected', removed: 'removed' };
+const SALE_AGREED_PEOPLE: Readonly<Record<string, string>> = { seller: 'the seller', seller_conveyancer: "the seller's conveyancer" };
+
+export function describeSaleAgreed(eventType: string, details: string): string | null {
+  if (eventType !== SALE_AGREED_RECORDED) return null;
+  const [, who, action] = details.split('|');
+  const verb = SALE_AGREED_ACTIONS[action ?? ''];
+  const person = SALE_AGREED_PEOPLE[who ?? ''];
+  return verb && person ? `Sale agreed date ${verb} by ${person}` : 'Sale agreed date recorded';
+}
+
 export function describeSaleEvent(eventType: string, metadata?: string | null): string | null {
   if (eventType === PRICE_CHANGED) return priceSentence(metadata);
   return SALE_EVENT_SENTENCES[eventType] ?? null;

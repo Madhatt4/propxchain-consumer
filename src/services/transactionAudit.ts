@@ -11,7 +11,7 @@ import { logger } from '@/utils/logger';
 import { hiddenDocumentStatuses, toDocumentStatusRows, type DocumentStatusRow } from '@/lib/documentStatus';
 import { describeAuditCode } from '@/lib/auditCodes';
 import { clearedProgressSentence } from '@/lib/buyerRelease';
-import { describeSaleEvent } from '@/lib/saleEventDetails';
+import { describeSaleAgreed, describeSaleEvent } from '@/lib/saleEventDetails';
 import { simulatedLrNote } from '@/lib/simulatedLrSubmission';
 import { dealConveyancersOf } from '@/lib/dealConveyancers';
 
@@ -351,6 +351,7 @@ const MILESTONE_MAP: Record<string, string> = {
   offer_accepted: 'Estate Agent',
   memorandum_issued: 'Estate Agent',
   sale_fell_through: 'Estate Agent',
+  sale_agreed_recorded: 'Sale Agreed',
   agent_on_behalf_action: 'Estate Agent',
   agent_note_anchored: 'Estate Agent',
   // `joined_buyer_already_taken` is intentionally left unmapped → 'Other'. It
@@ -360,7 +361,7 @@ const MILESTONE_MAP: Record<string, string> = {
 };
 
 const MILESTONE_ORDER = [
-  'Property Listed', 'Seller Joined', 'Estate Agent', 'Title Register Fetched', 'Searches Ordered', 'Searches Signed Off', 'Seller Forms Complete',
+  'Property Listed', 'Seller Joined', 'Estate Agent', 'Sale Agreed', 'Title Register Fetched', 'Searches Ordered', 'Searches Signed Off', 'Seller Forms Complete',
   'Buyer Joined', 'Buyer Onboarded', 'Mortgage Confirmed',
   'Survey Complete', 'Seller Pack Reviewed',
   'Quotes Requested', 'Quotes Received', 'Providers Selected',
@@ -395,7 +396,7 @@ const BUYERS_RELEASED_PREFIX = 'buyers_released|';
  * the audit trail; an older event's sentence is shown as written.
  */
 export function describeEventDetails(eventType: string, details: string, metadata?: string | null): string {
-  const saleEvent = describeSaleEvent(eventType, metadata);
+  const saleEvent = describeSaleEvent(eventType, metadata) ?? describeSaleAgreed(eventType, details);
   if (saleEvent) return saleEvent;
   if (eventType === 'delegation_granted' || eventType === 'delegation_revoked') {
     return DELEGATION_DETAILS[details] ?? details;

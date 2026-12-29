@@ -866,6 +866,13 @@ describe('describeEventDetails, estate agent sale events', () => {
     expect(describeEventDetails('sale_fell_through', ANCHOR)).toBe('Sale fell through');
   });
 
+  it('should say who entered, corrected or removed the sale agreed date', () => {
+    const id = 'b7c8d9e0-0000-4000-8000-000000000003';
+    expect(describeEventDetails('sale_agreed_recorded', `${id}|seller|entered|1`)).toBe('Sale agreed date entered by the seller');
+    expect(describeEventDetails('sale_agreed_recorded', `${id}|seller_conveyancer|corrected|2`)).toBe("Sale agreed date corrected by the seller's conveyancer");
+    expect(describeEventDetails('sale_agreed_recorded', id)).toBe('Sale agreed date recorded');
+  });
+
   it('should say what the price was set to and on what basis', () => {
     expect(describeEventDetails('price_changed', 'price_changed', 'basis=asking;amount_gbp=310000')).toBe('Asking price set to £310,000');
     expect(describeEventDetails('price_changed', 'price_changed', 'basis=agreed;amount_gbp=305500')).toBe('Agreed price set to £305,500');
@@ -908,7 +915,7 @@ describe('audit report coverage of the whole deal', () => {
     const types = [
       'party_added', 'conveyancer_joined', 'doc_shared', 'enquiry_raised', 'buyer_pack_item_ready',
       'stall_nudge_sent', 'listing_updated', 'price_changed', 'offer_accepted', 'completion_side_confirmed',
-      'keys_released', 'deposit_sent', 'provider_changed', 'seller_conveyancer_client_confirmed',
+      'keys_released', 'deposit_sent', 'sale_agreed_recorded', 'provider_changed', 'seller_conveyancer_client_confirmed',
       'ta6_uploaded', 'ta10_uploaded', 'ta6_updated', 'ta10_updated', 'ta7_updated', 'ta6_wording_acknowledged',
     ];
     const milestones = groupEventsIntoMilestones(

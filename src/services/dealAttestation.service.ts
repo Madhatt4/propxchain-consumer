@@ -17,7 +17,8 @@ export const DEAL_ATTEST_FUNCTION = 'deal-attest';
 export type DealAttestationRequest =
   | { kind: 'search_signoff'; signOffId: string }
   | { kind: 'search_signoff_revoked'; signOffId: string }
-  | { kind: 'plot_claim'; transactionId: string };
+  | { kind: 'plot_claim'; transactionId: string }
+  | { kind: 'sale_agreed'; recordId: string };
 
 export interface DealAttestationResult {
   recorded: true;

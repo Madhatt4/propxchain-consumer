@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { useCallback, useEffect, useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { CalendarCheck } from 'lucide-react';
+
+import { fetchSaleAgreed, londonToday, saleAgreedDay, saveSaleAgreed, type SaleAgreed } from '@/services/saleAgreed.service';
+import { logger } from '@/utils/logger';
+
+const TEXT = 'text-sm text-stone-800 dark:text-slate-200';
+const MUTED = 'text-xs text-stone-500 dark:text-slate-400';
+const LINK = 'text-sm font-medium text-teal-700 underline disabled:opacity-50 dark:text-teal-300';
+const INPUT = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
+const SAVE = 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50';
+
+interface SaleAgreedLineProps {
+  transactionId: string;
+  refreshKey?: number | string;
+  className?: string;
+}
+
+interface SaleAgreedFormProps {
+  transactionId: string;
+  agreedOn: string | null;
+  onSaved: () => void;
+  onCancel: () => void;
+}
+
+function SaleAgreedForm({ transactionId, agreedOn, onSaved, onCancel }: SaleAgreedFormProps): JSX.Element {
+  const id = useId();
+  const [draft, setDraft] = useState(agreedOn ?? '');
+  const [isSaving, setIsSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const save = async (value: string | null): Promise<void> => {
+    setIsSaving(true);
+    setProblem(null);
+    try {
+      await saveSaleAgreed(transactionId, value);
+      onSaved();
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'Could not save the date');
+      setIsSaving(false);
+    }
+  };
+  const submit = (event: FormEvent): void => {
+    event.preventDefault();
+    if (draft) void save(draft);
+  };
+
+  return (
+    <form className="space-y-2" onSubmit={submit}>
+      <label htmlFor={id} className={`block ${TEXT}`}>Sale agreed on</label>
+      <div className="flex flex-wrap items-center gap-3">
+        <input id={id} type="date" required max={londonToday()} className={INPUT} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <button type="submit" disabled={isSaving || !draft} className={SAVE}>{isSaving ? 'Saving…' : 'Save'}</button>
+        {agreedOn && <button type="button" disabled={isSaving} className={LINK} onClick={() => void save(null)}>Remove date</button>}
+        <button type="button" disabled={isSaving} className={LINK} onClick={onCancel}>Cancel</button>
+      </div>
+      <p className={MUTED}>Everyone on the deal sees this, and each change goes on the audit trail.</p>
+      {problem && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{problem}</p>}
+    </form>
+  );
+}
+
+export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: SaleAgreedLineProps): JSX.Element | null {
+  const [sale, setSale] = useState<SaleAgreed | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetchSaleAgreed(transactionId)
+      .then((loaded) => { if (active) setSale(loaded); })
+      .catch((error: unknown) => logger.warn('Sale agreed date unavailable', error));
+    return () => {
+      active = false;
+    };
+  }, [transactionId, refreshKey, savedCount]);
+
+  const handleSaved = useCallback(() => {
+    setIsEditing(false);
+    setSavedCount((n) => n + 1);
+  }, []);
+
+  if (!sale || (!sale.agreedOn && !sale.canRecord)) return null;
+  const { agreedOn, enteredBy, canRecord } = sale;
+  return (
+    <section aria-label="Sale agreed" className={`rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60 ${className}`}>
+      {isEditing ? (
+        <SaleAgreedForm transactionId={transactionId} agreedOn={agreedOn} onSaved={handleSaved} onCancel={() => setIsEditing(false)} />
+      ) : (
+        <div className="flex items-start gap-3">
+          <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className={`font-medium ${TEXT}`}>{agreedOn ? `Sale agreed on ${saleAgreedDay(agreedOn)}` : 'When was the sale agreed?'}</p>
+            <p className={MUTED}>{agreedOn ? `Entered by ${enteredBy ?? 'someone on the deal'}` : 'Add the date the offer was accepted. Everyone on the deal will see it.'}</p>
+          </div>
+          {canRecord && <button type="button" className={LINK} onClick={() => setIsEditing(true)}>{agreedOn ? 'Change' : 'Add date'}</button>}
+        </div>
+      )}
+    </section>
+  );
+}
