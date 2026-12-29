@@ -68,6 +68,41 @@ describe('app-check page', () => {
     ]);
   });
 
+  it('should still reach the Android origin when the browser refuses the iOS one', () => {
+    const render = vi.fn();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    page.postMessage.mockImplementation((_message: unknown, origin: string) => {
+      if (origin.startsWith('capacitor:')) throw new SyntaxError('Invalid target origin');
+    });
+    page.win.turnstile = { render };
+    page.script.onload?.();
+
+    render.mock.calls[0][1].callback('tok-1');
+
+    expect(page.postMessage).toHaveBeenLastCalledWith(
+      { source: APP_CHECK_MESSAGE_SOURCE, status: 'token', token: 'tok-1' },
+      'https://localhost',
+    );
+    warn.mockRestore();
+  });
+
+  it('should report a widget that throws while rendering', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    page.win.turnstile = {
+      render: vi.fn(() => {
+        throw new Error('bad key');
+      }),
+    };
+
+    page.script.onload?.();
+
+    expect(page.postMessage).toHaveBeenCalledWith(
+      { source: APP_CHECK_MESSAGE_SOURCE, status: 'failed' },
+      'capacitor://localhost',
+    );
+    warn.mockRestore();
+  });
+
   it('should report a blocked script', () => {
     page.script.onerror?.();
 

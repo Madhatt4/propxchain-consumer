@@ -145,7 +145,15 @@ jobs:
             echo "::error::Supabase env vars not visible to the build"
             exit 1
           fi
+          if [ -z "$VITE_TURNSTILE_SITE_KEY" ]; then
+            echo "::error::VITE_TURNSTILE_SITE_KEY is not set, so the app's forms would be refused by the server"
+            exit 1
+          fi
           pnpm build:mobile
+          if ! grep -qrlF "$VITE_TURNSTILE_SITE_KEY" dist-mobile/assets/; then
+            echo "::error::Turnstile site key not baked into dist-mobile"
+            exit 1
+          fi
           if ! grep -qrlF "$VITE_SUPABASE_URL" dist-mobile/assets/; then
             echo "::error::Supabase URL not baked into dist-mobile, env substitution failed"
             exit 1

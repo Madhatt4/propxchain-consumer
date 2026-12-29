@@ -12,7 +12,13 @@
   const send = (status, token) => {
     const message = { source: MESSAGE_SOURCE, status };
     if (token) message.token = token;
-    for (const origin of APP_ORIGINS) window.parent.postMessage(message, origin);
+    for (const origin of APP_ORIGINS) {
+      try {
+        window.parent.postMessage(message, origin);
+      } catch (error) {
+        console.warn(`app-check: this browser refused the target ${origin}`, error);
+      }
+    }
   };
 
   const siteKey = new URLSearchParams(window.location.search).get('sitekey') ?? '';
@@ -30,14 +36,19 @@
       send('failed');
       return;
     }
-    window.turnstile.render(document.getElementById('check'), {
-      sitekey: siteKey,
-      callback: (token) => send('token', token),
-      'expired-callback': () => send('expired'),
-      'error-callback': () => send('failed'),
-      'timeout-callback': () => send('failed'),
-    });
-    send('ready');
+    try {
+      window.turnstile.render(document.getElementById('check'), {
+        sitekey: siteKey,
+        callback: (token) => send('token', token),
+        'expired-callback': () => send('expired'),
+        'error-callback': () => send('failed'),
+        'timeout-callback': () => send('failed'),
+      });
+      send('ready');
+    } catch (error) {
+      console.warn('app-check: Turnstile could not render', error);
+      send('failed');
+    }
   };
   document.head.appendChild(script);
 })();
