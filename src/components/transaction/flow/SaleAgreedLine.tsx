@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CalendarCheck } from 'lucide-react';
 
-import { fetchSaleAgreed, londonToday, saleAgreedDay, saveSaleAgreed, type SaleAgreed } from '@/services/saleAgreed.service';
+import { describeSaleAgreedChange, fetchSaleAgreed, londonToday, saleAgreedDay, saveSaleAgreed, type SaleAgreed } from '@/services/saleAgreed.service';
 import { logger } from '@/utils/logger';
 
 const TEXT = 'text-sm text-stone-800 dark:text-slate-200';
@@ -23,7 +23,7 @@ interface SaleAgreedLineProps {
 interface SaleAgreedFormProps {
   transactionId: string;
   agreedOn: string | null;
-  onSaved: () => void;
+  onSaved: () => Promise<void>;
   onCancel: () => void;
 }
 
@@ -38,7 +38,7 @@ function SaleAgreedForm({ transactionId, agreedOn, onSaved, onCancel }: SaleAgre
     setProblem(null);
     try {
       await saveSaleAgreed(transactionId, value);
-      onSaved();
+      await onSaved();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'Could not save the date');
       setIsSaving(false);
@@ -67,7 +67,6 @@ function SaleAgreedForm({ transactionId, agreedOn, onSaved, onCancel }: SaleAgre
 export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: SaleAgreedLineProps): JSX.Element | null {
   const [sale, setSale] = useState<SaleAgreed | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -77,15 +76,22 @@ export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: Sa
     return () => {
       active = false;
     };
-  }, [transactionId, refreshKey, savedCount]);
+  }, [transactionId, refreshKey]);
 
-  const handleSaved = useCallback(() => {
+  const handleSaved = useCallback(async () => {
+    try {
+      setSale(await fetchSaleAgreed(transactionId));
+    } catch (error) {
+      setSale(null);
+      logger.warn('Sale agreed date saved but not reloaded', error);
+    }
     setIsEditing(false);
-    setSavedCount((n) => n + 1);
-  }, []);
+  }, [transactionId]);
 
-  if (!sale || (!sale.agreedOn && !sale.canRecord)) return null;
-  const { agreedOn, enteredBy, canRecord } = sale;
+  if (!sale || (!sale.agreedOn && !sale.canRecord && sale.history.length === 0)) return null;
+  const { agreedOn, enteredBy, canRecord, history } = sale;
+  const emptyTitle = canRecord ? 'When was the sale agreed?' : 'No sale agreed date';
+  const emptyHint = canRecord ? 'Add the date the offer was accepted. Everyone on the deal will see it.' : 'The last entry was removed or replaced.';
   return (
     <section aria-label="Sale agreed" className={`rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60 ${className}`}>
       {isEditing ? (
@@ -93,12 +99,18 @@ export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: Sa
       ) : (
         <div className="flex items-start gap-3">
           <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden />
-          <div className="min-w-0 flex-1">
-            <p className={`font-medium ${TEXT}`}>{agreedOn ? `Sale agreed on ${saleAgreedDay(agreedOn)}` : 'When was the sale agreed?'}</p>
-            <p className={MUTED}>{agreedOn ? `Entered by ${enteredBy ?? 'someone on the deal'}` : 'Add the date the offer was accepted. Everyone on the deal will see it.'}</p>
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <p className={`font-medium ${TEXT}`}>{agreedOn ? `Sale agreed on ${saleAgreedDay(agreedOn)}` : emptyTitle}</p>
+            <p className={MUTED}>{agreedOn ? `Entered by ${enteredBy ?? 'someone on the deal'}` : emptyHint}</p>
           </div>
           {canRecord && <button type="button" className={LINK} onClick={() => setIsEditing(true)}>{agreedOn ? 'Change' : 'Add date'}</button>}
         </div>
+      )}
+      {history.length > 1 && (
+        <details className={`mt-2 pl-7 ${MUTED}`}>
+          <summary className="cursor-pointer">Changes ({history.length})</summary>
+          <ul className="mt-1 space-y-1">{history.map((change) => <li key={change.recordedAt}>{describeSaleAgreedChange(change)}</li>)}</ul>
+        </details>
       )}
     </section>
   );

@@ -9,6 +9,14 @@ export interface SaleAgreed {
   enteredBy: string | null;
   canRecord: boolean;
   unanchored: string[];
+  history: SaleAgreedChange[];
+}
+
+export interface SaleAgreedChange {
+  action: 'entered' | 'corrected' | 'removed';
+  agreedOn: string | null;
+  enteredBy: string;
+  recordedAt: string;
 }
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,6 +30,21 @@ function enteredBy(role: unknown, firm: unknown): string | null {
   return null;
 }
 
+function toHistory(value: unknown): SaleAgreedChange[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item: unknown) => {
+    const r = (item ?? {}) as Record<string, unknown>;
+    const { action } = r;
+    if ((action !== 'entered' && action !== 'corrected' && action !== 'removed') || typeof r.recorded_at !== 'string') return [];
+    return [{
+      action,
+      agreedOn: typeof r.agreed_on === 'string' && ISO_DAY.test(r.agreed_on) ? r.agreed_on : null,
+      enteredBy: enteredBy(r.recorded_role, r.firm_name) ?? 'someone on the deal',
+      recordedAt: r.recorded_at,
+    }];
+  });
+}
+
 export function toSaleAgreed(data: unknown): SaleAgreed | null {
   const row: unknown = Array.isArray(data) ? data[0] : data;
   if (!row || typeof row !== 'object') return null;
@@ -33,11 +56,20 @@ export function toSaleAgreed(data: unknown): SaleAgreed | null {
     enteredBy: agreedOn ? enteredBy(r.recorded_role, r.firm_name) : null,
     canRecord: r.can_record,
     unanchored: Array.isArray(r.unanchored) ? r.unanchored.filter((id): id is string => typeof id === 'string') : [],
+    history: toHistory(r.history),
   };
 }
 
 export function saleAgreedDay(iso: string): string {
   return DAY.format(new Date(`${iso}T00:00:00Z`));
+}
+
+const CHANGE_LABELS: Readonly<Record<SaleAgreedChange['action'], string>> = { entered: 'Entered', corrected: 'Corrected', removed: 'Removed' };
+const WHEN = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+
+export function describeSaleAgreedChange(change: SaleAgreedChange): string {
+  const day = change.agreedOn ? `: ${saleAgreedDay(change.agreedOn)}` : '';
+  return `${CHANGE_LABELS[change.action]} by ${change.enteredBy}${day} (${WHEN.format(new Date(change.recordedAt))})`;
 }
 
 export function londonToday(now: Date = new Date()): string {

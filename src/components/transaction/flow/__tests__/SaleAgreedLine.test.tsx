@@ -20,7 +20,7 @@ vi.mock('@/lib/supabase', () => ({
 
 const NEW_ID = 'b7c8d9e0-0000-4000-8000-000000000003';
 const OLD_ID = 'b7c8d9e0-0000-4000-8000-000000000004';
-const row = (patch: Record<string, unknown> = {}) => ({ agreed_on: '2026-12-01', source: 'seller_side', recorded_role: 'seller_conveyancer', firm_name: 'Smith & Co', can_record: true, locked_by: null, unanchored: [], ...patch });
+const row = (patch: Record<string, unknown> = {}) => ({ agreed_on: '2026-12-01', source: 'seller_side', recorded_role: 'seller_conveyancer', firm_name: 'Smith & Co', can_record: true, locked_by: null, unanchored: [], history: [], ...patch });
 const saves = () => db.rpc.mock.calls.filter(([name]) => name === 'record_sale_agreed').map(([, args]) => args);
 
 function renderIt() {
@@ -53,6 +53,28 @@ describe('SaleAgreedLine', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(saves()).toEqual([{ p_transaction_id: 'tx-1', p_agreed_on: '2026-12-05' }]));
     await waitFor(() => expect(db.invoke).toHaveBeenCalledWith('deal-attest', { body: { kind: 'sale_agreed', recordId: NEW_ID } }));
+  });
+
+  it('should close the form on the new date once it is saved', async () => {
+    renderIt();
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    fireEvent.change(screen.getByLabelText('Sale agreed on'), { target: { value: '2026-12-05' } });
+    db.row = row({ agreed_on: '2026-12-05' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/5 December 2026/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Sale agreed on')).toBeNull();
+    expect(db.invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('should list each change with the firm behind it', async () => {
+    db.row = row({ can_record: false, history: [
+      { action: 'corrected', agreed_on: '2026-12-01', recorded_role: 'seller_conveyancer', firm_name: 'Smith & Co', recorded_at: '2026-12-10T10:00:00Z' },
+      { action: 'entered', agreed_on: '2026-11-28', recorded_role: 'seller', firm_name: null, recorded_at: '2026-12-02T09:30:00Z' },
+    ] });
+    renderIt();
+    expect(await screen.findByText('Changes (2)')).toBeInTheDocument();
+    expect(screen.getByText("Corrected by Smith & Co, the seller's conveyancer: 1 December 2026 (10 Dec 2026, 10:00)")).toBeInTheDocument();
+    expect(screen.getByText('Entered by the seller: 28 November 2026 (2 Dec 2026, 09:30)')).toBeInTheDocument();
   });
 
   it('should remove the date', async () => {
