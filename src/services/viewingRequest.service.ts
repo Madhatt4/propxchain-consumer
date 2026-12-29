@@ -19,6 +19,7 @@ export interface ViewingRequestInput {
   marketingConsent: boolean;
   website: string;
   slotStartsAt: string;
+  turnstileToken?: string;
 }
 
 export interface SlotDay {
@@ -40,7 +41,9 @@ export function validateViewingRequest(input: Pick<ViewingRequestInput, 'name' |
 }
 
 export async function sendViewingRequest(input: ViewingRequestInput): Promise<void> {
-  const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>(ENQUIRY_FN, { body: input });
+  const { turnstileToken, ...fields } = input;
+  const body = turnstileToken ? { ...fields, turnstileToken } : fields;
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>(ENQUIRY_FN, { body });
   if (!error && data?.ok) return;
   const status = (error as { context?: { status?: number } } | null)?.context?.status ?? 0;
   if (status === TOO_MANY_REQUESTS) throw new Error('Too many requests have been sent. Please try again in an hour.');

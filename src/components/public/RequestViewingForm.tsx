@@ -5,6 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
+import TurnstileWidget from '@/components/common/TurnstileWidget';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import {
   SLOT_TAKEN_MESSAGE,
   fetchViewingSlots,
@@ -69,14 +71,16 @@ export function RequestViewingForm({ slug, agencyName }: RequestViewingFormProps
   const [errors, setErrors] = useState<ViewingRequestErrors>({});
   const slots = useQuery({ queryKey: ['viewing-slots', slug], queryFn: () => fetchViewingSlots(slug), staleTime: 60_000 });
   const { refetch } = slots;
+  const captcha = useTurnstile();
   const send = useMutation({
-    mutationFn: () => sendViewingRequest(request),
+    mutationFn: () => sendViewingRequest({ ...request, turnstileToken: captcha.token }),
     onError: (err) => {
       if (err instanceof Error && err.message === SLOT_TAKEN_MESSAGE) {
         setRequest((current) => ({ ...current, slotStartsAt: '' }));
         void refetch();
       }
     },
+    onSettled: () => captcha.reset(),
   });
   const set = <K extends keyof ViewingRequestInput>(field: K) => (value: ViewingRequestInput[K]): void => setRequest((current) => ({ ...current, [field]: value }));
   const submit = (e: FormEvent): void => {
@@ -124,10 +128,11 @@ export function RequestViewingForm({ slug, agencyName }: RequestViewingFormProps
           <input type="checkbox" checked={request.marketingConsent} onChange={(e) => set('marketingConsent')(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0D9488]" />
           <span>{agencyName} may email me about other properties. You can unsubscribe at any time.</span>
         </label>
+        <TurnstileWidget {...captcha.widgetProps} />
         {send.error instanceof Error && <p role="alert" className={ERROR_CLASS}>{send.error.message}</p>}
         <button
           type="submit"
-          disabled={send.isPending}
+          disabled={send.isPending || !captcha.canSubmit}
           className="inline-flex min-h-11 items-center rounded-md bg-[#0D9488] px-5 py-2.5 font-[DM_Sans] text-sm font-medium text-white hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {send.isPending ? 'Sending…' : 'Request a viewing'}
