@@ -41,6 +41,7 @@ import BotPanelCard from '../components/transaction/BotPanelCard';
 import { conveyancerMatterPath, NO_CONVEYANCERS, type DealConveyancers } from '@/lib/dealConveyancers';
 import { OfferExpiryLine } from '../components/transaction/flow/OfferExpiryLine';
 import { SearchAgeLine } from '../components/transaction/flow/SearchAgeLine';
+import { SaleAgreedLine } from '../components/transaction/flow/SaleAgreedLine';
 import { MandateBanners } from '../components/transaction/flow/MandateBanners';
 import { AddEstateAgentPanel } from '../components/transaction/flow/AddEstateAgentPanel';
 import MoveNarratorBanner from '../components/transaction/MoveNarratorBanner';
@@ -731,6 +732,7 @@ function TransactionFlowPageForDeal(): ReactElement {
             not only in the notification bell. */}
         {id && <MoveNarratorBanner txId={id} className="mb-4" />}
 
+        {id && <SaleAgreedLine transactionId={id} refreshKey={invalidationKey} className="mb-4" />}
         {id && <SearchAgeLine transactionId={id} refreshKey={invalidationKey} className="mb-4" />}
         {/* Mortgage offer expiry: every party sees it once the buyer's offer is within a month of running out. */}
         {id && <OfferExpiryLine transactionId={id} refreshKey={invalidationKey} className="mb-4" />}
