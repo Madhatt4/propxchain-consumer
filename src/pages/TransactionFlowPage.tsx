@@ -37,6 +37,9 @@ import { ConveyancerQuotesStage } from '../components/transaction/flow/stages/Co
 import { SurveyPanel } from '../components/providers/SurveyPanel';
 import { SurveyReferralStatusCard } from '../components/providers/SurveyReferralStatusCard';
 import { BuyerInviteCard } from '../components/transaction/flow/BuyerInviteCard';
+import { useQueryClient } from '@tanstack/react-query';
+import { directSaleKey } from '@/hooks/useDirectSale';
+import { OfferCard } from '../components/transaction/flow/OfferCard';
 import BotPanelCard from '../components/transaction/BotPanelCard';
 import { conveyancerMatterPath, NO_CONVEYANCERS, type DealConveyancers } from '@/lib/dealConveyancers';
 import { OfferExpiryLine } from '../components/transaction/flow/OfferExpiryLine';
@@ -466,6 +469,7 @@ function TransactionFlowPageForDeal(): ReactElement {
 
   // Per-tx dismiss state for cards the user can hide. Each one persists in
   // localStorage and pairs with a small restore pill rendered in place.
+  const queryClient = useQueryClient();
   const inviteDismiss = useDismiss(`buyerInvite:${id}`);
 
   useEffect(() => {
@@ -526,8 +530,11 @@ function TransactionFlowPageForDeal(): ReactElement {
   // deals created before that writer existed.
   useEffect(() => {
     if (!id || dealSide === 'other') return;
-    void partyRoleService.ensureMyRoleFromChain(id);
-  }, [id, dealSide]);
+    void (async (): Promise<void> => {
+      await partyRoleService.ensureMyRoleFromChain(id);
+      await queryClient.invalidateQueries({ queryKey: directSaleKey(id) });
+    })();
+  }, [id, dealSide, queryClient]);
 
   const { turboMode, setTurboMode, toServiceProvider } = useProviderFlow(
     transaction?.postcode,
@@ -846,21 +853,26 @@ function TransactionFlowPageForDeal(): ReactElement {
           )}
           sidebar={(
             <>
-            {/* Buyer invite code — shown to the seller until a buyer joins.
+            {/* The seller's offer card. On an agency's deal: the buyer invite code, shown to the seller until a buyer joins.
                 Lives here (top of rail) rather than inside PropertyListingCard
                 (which only appears after Stage 1 done) so the code is visible
                 from the moment the transaction is created. Dismissible —
                 restore pill renders in place when hidden. */}
             {activeJourney === 'seller' && accessFor('buyerInvite', dealSide) !== 'hidden' && (
-              inviteDismiss.dismissedTag === null ? (
-                <BuyerInviteCard
-                  inviteCode={inviteCode}
-                  buyerJoined={!!(transaction?.buyer && transaction.buyer !== transaction.seller)}
-                  onDismiss={() => inviteDismiss.dismiss()}
-                />
-              ) : (
-                <RestorePill label="invite code" onClick={inviteDismiss.restore} />
-              )
+              <OfferCard
+                transactionId={id ?? ''}
+                isPropertyListed={isStage1Done}
+                onChanged={bumpInvalidationKey}
+                withAgency={inviteDismiss.dismissedTag === null ? (
+                  <BuyerInviteCard
+                    inviteCode={inviteCode}
+                    buyerJoined={!!(transaction?.buyer && transaction.buyer !== transaction.seller)}
+                    onDismiss={() => inviteDismiss.dismiss()}
+                  />
+                ) : (
+                  <RestorePill label="invite code" onClick={inviteDismiss.restore} />
+                )}
+              />
             )}
 
             {id && <BotPanelCard transactionId={id} />}

@@ -93,7 +93,7 @@ export const InviteStakeholderModal: React.FC<InviteStakeholderModalProps> = ({
               admin-only user search). */}
             {inviteState !== 'share' ? (
               <div className="mt-4">
-                <BuyerInviteUnavailable state={inviteState} />
+                <BuyerInviteUnavailable state={inviteState} transactionId={transactionId} />
               </div>
             ) : (
             <div className="space-y-6 mt-4">

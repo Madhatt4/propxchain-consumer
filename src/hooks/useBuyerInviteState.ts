@@ -6,13 +6,19 @@
  * chain. A failed read never shows the code: it reports `unavailable`.
  */
 import { useDealParties } from '@/hooks/useDealSide';
+import { useDirectSale } from '@/hooks/useDirectSale';
 import { buyerInviteState, type BuyerInviteState } from '@/lib/buyerInvite';
 
-export type BuyerInviteView = BuyerInviteState | 'loading' | 'unavailable';
+export type BuyerInviteView = BuyerInviteState | 'acceptOffer' | 'loading' | 'unavailable';
 
 export function useBuyerInviteState(transactionId: string | null | undefined): BuyerInviteView {
   const { parties, principal, isPending, isError } = useDealParties(transactionId);
+  const state = parties && principal ? buyerInviteState(parties, principal) : null;
+  const sale = useDirectSale(transactionId, state === 'share');
   if (isError) return 'unavailable';
   if (!principal || isPending) return 'loading';
-  return parties ? buyerInviteState(parties, principal) : 'unavailable';
+  if (state !== 'share') return state ?? 'unavailable';
+  if (sale.isError) return 'unavailable';
+  if (sale.isPending) return 'loading';
+  return sale.data.runBy === 'agency' ? 'share' : 'acceptOffer';
 }

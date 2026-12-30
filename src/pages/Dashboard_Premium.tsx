@@ -119,7 +119,6 @@ const Dashboard_PremiumContent: React.FC = () => {
   // List-view role filter. Local only — filters the already-loaded array.
   const [roleFilter, setRoleFilter] = useState<'all' | 'seller' | 'buyer'>('all');
   const [showJoinModal, setShowJoinModal] = useState(false);
-  const [showInviteForSolicitor, setShowInviteForSolicitor] = useState(false);
 
   // Seller slot or sellers list decides it, not who created the deal: a buyer
   // who started a new-build plot deal is still the buyer (lib/dealRemoval).
@@ -589,6 +588,8 @@ const Dashboard_PremiumContent: React.FC = () => {
       const { icpService } = await import('../services/icp.service');
       await icpService.ensureActors();
       await icpService.leaveTransaction(leaveTargetTransaction.id);
+      const { tidyAfterBuyerLeft } = await import('../services/directOffer.service');
+      await tidyAfterBuyerLeft(String(leaveTargetTransaction.id));
       // A buyer leaving a developer plot's deal frees the plot with them.
       // Best-effort: the developer can still release it from their plot list.
       if (String(leaveTargetTransaction.mode) === 'development') {
@@ -1004,7 +1005,7 @@ const Dashboard_PremiumContent: React.FC = () => {
                   <SolicitorCard
                     solicitor={solicitor}
                     isPending={false}
-                    onInvite={() => setShowInviteForSolicitor(true)}
+                    onInvite={() => navigate(`/transaction/${selectedTransaction.id}/flow`)}
                     onViewLegalTab={undefined}
                   />
                 </div>
@@ -1361,46 +1362,6 @@ const Dashboard_PremiumContent: React.FC = () => {
               onJoinSuccess={handleJoinSuccess}
               onClose={() => setShowJoinModal(false)}
             />
-          </div>
-        </div>
-      )}
-
-      {/* Solicitor Share Modal */}
-      {showInviteForSolicitor && selectedTransaction && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[200] p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-md border border-stone-300 dark:border-gray-700">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-stone-800 dark:text-white">Invite Solicitor / Conveyancer</h3>
-              <button onClick={() => setShowInviteForSolicitor(false)} className="text-stone-400 hover:text-stone-600 dark:hover:text-white text-xl">&times;</button>
-            </div>
-            <p className="text-sm text-stone-500 dark:text-gray-400 mb-4">Share this invite code with your solicitor or conveyancer so they can join the transaction.</p>
-            <div className="bg-stone-100 dark:bg-gray-900 rounded-lg p-4 text-center mb-4">
-              <div className="text-2xl font-mono font-bold text-stone-800 dark:text-white tracking-wider">{(selectedTransaction as unknown as Record<string, unknown>).inviteCode as string || selectedTransaction.id}</div>
-            </div>
-            <div className="flex gap-2 mb-4">
-              <button
-                onClick={() => {
-                  const code = (selectedTransaction as unknown as Record<string, unknown>).inviteCode as string || selectedTransaction.id;
-                  navigator.clipboard.writeText(code);
-                }}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-              >
-                Copy Code
-              </button>
-              <button
-                onClick={() => {
-                  const code = (selectedTransaction as unknown as Record<string, unknown>).inviteCode as string || selectedTransaction.id;
-                  const link = `${window.location.origin}/join-transaction?code=${code}`;
-                  navigator.clipboard.writeText(link);
-                }}
-                className="flex-1 px-4 py-2 bg-stone-200 dark:bg-gray-700 text-stone-700 dark:text-gray-300 rounded-lg text-sm hover:bg-stone-300 dark:hover:bg-gray-600"
-              >
-                Copy Link
-              </button>
-            </div>
-            <div className="text-xs text-stone-400 dark:text-gray-500 leading-relaxed">
-              Your solicitor will use this code to join the transaction and complete the onboarding process (credential verification, task pricing, and consent).
-            </div>
           </div>
         </div>
       )}

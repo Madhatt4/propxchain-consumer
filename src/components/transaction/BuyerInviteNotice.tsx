@@ -23,7 +23,7 @@ export function BuyerOnlyNote({ transactionId }: { transactionId: string }): Rea
   );
 }
 
-const UNSHAREABLE_TEXT: Readonly<Record<Exclude<BuyerInviteView, 'share'>, string>> = {
+const UNSHAREABLE_TEXT: Readonly<Record<Exclude<BuyerInviteView, 'share' | 'acceptOffer'>, string>> = {
   loading: 'Checking this deal…',
   buyerJoined: 'Your buyer has already joined this deal, so the invite code has been used.',
   notSellerSide: 'The invite code is for the seller side to give to their buyer.',
@@ -31,10 +31,16 @@ const UNSHAREABLE_TEXT: Readonly<Record<Exclude<BuyerInviteView, 'share'>, strin
 };
 
 /** The line shown in place of the code. */
-export function BuyerInviteUnavailable({ state }: { state: Exclude<BuyerInviteView, 'share'> }): ReactElement {
+export function BuyerInviteUnavailable({ state, transactionId }: { state: Exclude<BuyerInviteView, 'share'>; transactionId: string }): ReactElement {
   return (
     <p data-testid="buyer-invite-unavailable" role={state === 'unavailable' ? 'alert' : undefined} className={LINE}>
-      {UNSHAREABLE_TEXT[state]}
+      {state === 'acceptOffer' ? (
+        <>
+          Accept your buyer’s offer on the{' '}
+          <Link to={`/transaction/${encodeURIComponent(transactionId)}/flow`} className="underline">deal page</Link>
+          {' '}and we’ll email them an invite.
+        </>
+      ) : UNSHAREABLE_TEXT[state]}
     </p>
   );
 }
