@@ -20,5 +20,6 @@ export function useBuyerInviteState(transactionId: string | null | undefined): B
   if (state !== 'share') return state ?? 'unavailable';
   if (sale.isError) return 'unavailable';
   if (sale.isPending) return 'loading';
-  return sale.data.runBy === 'agency' ? 'share' : 'acceptOffer';
+  if (sale.data.runBy === 'others') return 'share';
+  return sale.data.runBy === 'seller' ? 'acceptOffer' : 'unavailable';
 }

@@ -12,7 +12,7 @@ export interface AcceptedOffer {
   amount: number;
 }
 
-export type SaleRunner = 'seller' | 'agency' | 'nobody';
+export type SaleRunner = 'seller' | 'others' | 'unknown' | 'nobody';
 
 export interface DirectSale {
   runBy: SaleRunner;
@@ -30,6 +30,7 @@ export interface OfferOutcome {
   hasBuyerJoined: boolean;
   isInvited: boolean;
   isPriceRecorded: boolean;
+  isPlaceTaken: boolean;
 }
 
 type DirectOfferRequest =
@@ -45,6 +46,7 @@ const TRY_AGAIN = 'That didn’t go through. Please try again in a minute.';
 const REFUSALS: Readonly<Record<string, string>> = {
   not_seller: 'Only the seller on this deal can do that.',
   agency: 'Your estate agent accepts offers on this deal.',
+  plot: 'New-build plots are sold by reservation, so offers aren’t accepted here.',
   exchanged: 'Contracts have been exchanged, so this can no longer change.',
   already_on_deal: 'That email address already belongs to someone else on this deal. Check your buyer’s email address.',
   already_accepted: 'You’ve already accepted an offer on this deal. Refresh the page to see it.',
@@ -71,7 +73,7 @@ async function send(request: DirectOfferRequest): Promise<Record<string, unknown
 }
 
 function toOutcome(data: Record<string, unknown>): OfferOutcome {
-  return { hasBuyerJoined: data.buyerJoined === true, isInvited: data.invited === true, isPriceRecorded: data.priceRecorded === true };
+  return { hasBuyerJoined: data.buyerJoined === true, isInvited: data.invited === true, isPriceRecorded: data.priceRecorded === true, isPlaceTaken: data.placeTaken === true };
 }
 
 const NOT_RUN_HERE: DirectSale = { runBy: 'nobody', offer: null, hasBuyerJoined: false };
@@ -80,7 +82,8 @@ export function toDirectSale(data: unknown): DirectSale {
   const row: unknown = Array.isArray(data) ? data[0] : data;
   if (!row || typeof row !== 'object') return NOT_RUN_HERE;
   const r = row as Record<string, unknown>;
-  if (r.answer === 'agency') return { ...NOT_RUN_HERE, runBy: 'agency' };
+  if (r.answer === 'agency' || r.answer === 'plot') return { ...NOT_RUN_HERE, runBy: 'others' };
+  if (r.answer === 'not_seller') return { ...NOT_RUN_HERE, runBy: 'unknown' };
   if (r.answer !== 'ok') return NOT_RUN_HERE;
   const offer = typeof r.buyer_email !== 'string' ? null : { buyerName: String(r.buyer_name ?? ''), buyerEmail: r.buyer_email, amount: Number(r.amount) };
   return { runBy: 'seller', offer, hasBuyerJoined: r.buyer_joined === true };

@@ -862,8 +862,9 @@ function TransactionFlowPageForDeal(): ReactElement {
               <OfferCard
                 transactionId={id ?? ''}
                 isPropertyListed={isStage1Done}
+                isSeller={dealSide === 'seller'}
                 onChanged={bumpInvalidationKey}
-                withAgency={inviteDismiss.dismissedTag === null ? (
+                soldElsewhere={inviteDismiss.dismissedTag === null ? (
                   <BuyerInviteCard
                     inviteCode={inviteCode}
                     buyerJoined={!!(transaction?.buyer && transaction.buyer !== transaction.seller)}

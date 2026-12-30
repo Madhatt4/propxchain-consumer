@@ -25,11 +25,11 @@ const EMPTY = { answer: 'ok', buyer_name: null, buyer_email: null, amount: null,
 const OFFER = { ...EMPTY, buyer_name: 'Sam Test', buyer_email: 'sam@offer.test', amount: 250000 };
 const onChanged = vi.fn();
 
-function renderCard(isPropertyListed = true): ReturnType<typeof render> {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderCard(isPropertyListed = true, isSeller = true): ReturnType<typeof render> {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: 1, retryDelay: 1 } } });
   return render(
     <QueryClientProvider client={client}>
-      <OfferCard transactionId="tx_1" isPropertyListed={isPropertyListed} onChanged={onChanged} withAgency={<p>the invite code</p>} />
+      <OfferCard transactionId="tx_1" isPropertyListed={isPropertyListed} isSeller={isSeller} onChanged={onChanged} soldElsewhere={<p>the invite code</p>} />
     </QueryClientProvider>,
   );
 }
@@ -59,9 +59,45 @@ describe('OfferCard', () => {
     expect(await screen.findByText('the invite code')).toBeInTheDocument();
     agency.unmount();
     db.row = { ...EMPTY, answer: 'not_seller' };
-    const { container } = renderCard();
+    const { container } = renderCard(true, false);
     await new Promise((done) => { setTimeout(done, 20); });
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('should leave a new-build plot to the code its reservation uses', async () => {
+    db.row = { ...EMPTY, answer: 'plot' };
+    renderCard();
+    expect(await screen.findByText('the invite code')).toBeInTheDocument();
+    expect(screen.queryByText('Had an offer?')).toBeNull();
+  });
+
+  it('should tell a seller whose deal is still being set up, rather than showing nothing', async () => {
+    db.row = { ...EMPTY, answer: 'not_seller' };
+    renderCard();
+    expect(await screen.findByRole('status')).toHaveTextContent('still setting up offers');
+  });
+
+  it('should let the seller remove someone who took the place but never opened the deal', async () => {
+    db.row = OFFER;
+    db.answer = { ok: true, invited: false, buyerJoined: false, placeTaken: true, priceRecorded: true };
+    renderCard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Send the invite again' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Someone has already joined this deal');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove them from the deal' }));
+    db.row = EMPTY;
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, remove the buyer' }));
+    expect(await screen.findByText('Your last sale ended')).toBeInTheDocument();
+    expect(db.invoke).toHaveBeenLastCalledWith('direct-offer', { action: 'end', transactionId: 'tx_1' });
+  });
+
+  it('should offer the price again once the buyer is in', async () => {
+    renderCard();
+    await fillIn('250000');
+    db.row = { ...OFFER, buyer_joined: true };
+    db.answer = { ok: true, invited: false, buyerJoined: true, priceRecorded: false };
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and email the buyer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try the price again' }));
+    await waitFor(() => expect(db.invoke).toHaveBeenLastCalledWith('direct-offer', { action: 'resend', transactionId: 'tx_1' }));
   });
 
   it('should accept an offer and then wait for the buyer', async () => {
@@ -89,6 +125,17 @@ describe('OfferCard', () => {
     await fillIn('250000');
     fireEvent.click(screen.getByRole('button', { name: 'Accept and email the buyer' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('A different buyer is already on this deal');
+    expect(screen.getByLabelText('Buyer’s name')).toHaveValue('Sam Test');
+    expect(db.invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep what was typed when the refresh after a refusal fails', async () => {
+    db.refusal = 'invalid';
+    renderCard();
+    await fillIn('250000');
+    db.loadError = { message: 'down' };
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and email the buyer' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Check your buyer’s name');
     expect(screen.getByLabelText('Buyer’s name')).toHaveValue('Sam Test');
   });
 

@@ -1,9 +1,9 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { checkRateLimit } from '../_shared/rate-limit.ts';
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { readChainInvite } from '../_shared/chain-invite.ts';
-import { inviteCopy, senderFrom, type InviteCopy } from './copy.ts';
+import { amountForRecipient, inviteCopy, senderFrom, type InviteCopy, type OfferInForce } from './copy.ts';
 import { inviteFootnote, inviteLink, isInviteRole, type InviteRole } from './link.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || '';
@@ -111,6 +111,18 @@ async function sendEmail(opts: {
   } catch {
     return false;
   }
+}
+
+async function acceptedOffer(supabase: SupabaseClient, listingId: string): Promise<OfferInForce | null> {
+  const offer = await supabase.from('estate_agent_offers').select('amount, applicant_id').eq('listing_id', listingId).eq('status', 'accepted').maybeSingle();
+  if (offer.error) console.error('[send-party-invite] offer not read:', offer.error.message);
+  if (!offer.data) return null;
+  const applicant = await supabase.from('estate_agent_applicants').select('lead_contact_id').eq('id', offer.data.applicant_id).maybeSingle();
+  if (applicant.error) console.error('[send-party-invite] applicant not read:', applicant.error.message);
+  if (!applicant.data) return null;
+  const contact = await supabase.from('estate_agent_contacts').select('email').eq('id', applicant.data.lead_contact_id).maybeSingle();
+  if (contact.error) console.error('[send-party-invite] contact not read:', contact.error.message);
+  return { amount: Number(offer.data.amount), buyerEmail: typeof contact.data?.email === 'string' ? contact.data.email : null };
 }
 
 serve(async (req) => {
@@ -316,12 +328,12 @@ serve(async (req) => {
     invitedByPrincipal,
   });
 
-  const [{ data: offer }, { data: agency }] = await Promise.all([
-    supabase.from('estate_agent_offers').select('amount').eq('listing_id', body.listing_id).eq('status', 'accepted').maybeSingle(),
+  const [offer, { data: agency }] = await Promise.all([
+    acceptedOffer(supabase, body.listing_id),
     supabase.from('organisations').select('name').eq('id', listingRow.organisation_id as string).maybeSingle(),
   ]);
   const agencyName = typeof agency?.name === 'string' ? agency.name : null;
-  const copy = inviteCopy({ role: body.role, address: propertyAddress, agencyName, acceptedAmount: offer ? Number(offer.amount) : null });
+  const copy = inviteCopy({ role: body.role, address: propertyAddress, agencyName, acceptedAmount: amountForRecipient(offer, body.recipient_email) });
   const html = buildInviteHtml({
     recipientName: body.recipient_name,
     joinLink,

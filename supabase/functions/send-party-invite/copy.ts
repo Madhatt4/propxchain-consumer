@@ -25,6 +25,16 @@ export function senderFrom(agencyName: string | null): string {
   return name ? `"${name} via PropXchain" <${SENDER}>` : `PropXchain <${SENDER}>`;
 }
 
+export interface OfferInForce {
+  amount: number;
+  buyerEmail: string | null;
+}
+
+export function amountForRecipient(offer: OfferInForce | null, recipientEmail: string): number | null {
+  if (!offer?.buyerEmail || !Number.isFinite(offer.amount) || offer.amount <= 0) return null;
+  return offer.buyerEmail.trim().toLowerCase() === recipientEmail.trim().toLowerCase() ? offer.amount : null;
+}
+
 export function inviteCopy({ role, address, agencyName, acceptedAmount }: InviteCopyInput): InviteCopy {
   const agent = agencyName?.trim() || AGENT;
   if (role === 'seller') {
