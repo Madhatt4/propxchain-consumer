@@ -7,6 +7,7 @@ import { IS_REGISTRATION_OPEN } from '../../config/registration';
 import { useAuthStore } from '../../stores/authStore';
 import AuthShell from '../../components/auth/AuthShell';
 import LoginForm from '../../components/auth/LoginForm';
+import { signedInAccountId } from '../../lib/signedInAccountId';
 import { getPostLoginRoute as resolvePostLoginRoute } from './postLoginRoute';
 
 /**
@@ -26,8 +27,9 @@ const LoginPage: React.FC = () => {
   const { isAuthenticated, isInitialized } = useAuthStore();
 
   const getPostLoginRoute = useCallback((): string => {
-    const fromState = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-    return resolvePostLoginRoute(fromState);
+    const state = location.state as { from?: { pathname?: string }; leftBy?: string | null } | null;
+    const isSomeoneElse = !!state?.leftBy && state.leftBy !== signedInAccountId(useAuthStore.getState());
+    return resolvePostLoginRoute(isSomeoneElse ? undefined : state?.from?.pathname);
   }, [location.state]);
 
   // getPostLoginRoute() consumes the pending-invite localStorage entry as a

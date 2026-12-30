@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 PropXchain Ltd
+
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../components/auth/LoginForm', () => ({ default: () => <p>sign in form</p> }));
+
+import ProtectedRoute from '../../../components/auth/ProtectedRoute';
+import { useAuthStore } from '../../../stores/authStore';
+import LoginPage from '../LoginPage';
+
+const signIn = (id: string): void => useAuthStore.setState({ isAuthenticated: true, isInitialized: true, isLoading: false, authMethod: 'supabase', supabaseUser: { id } as never, principalId: `principal-${id}` });
+const signOut = (): void => useAuthStore.setState({ isAuthenticated: false, isInitialized: true, isLoading: false, authMethod: null, supabaseUser: null, principalId: null });
+
+function openPortal(): void {
+  render(
+    <MemoryRouter initialEntries={['/pro/estate-agent']}>
+      <Routes>
+        <Route path="/pro/estate-agent" element={<ProtectedRoute><p>agent portal</p></ProtectedRoute>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/post-login" element={<p>own start page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('where sign-in lands', () => {
+  beforeEach(() => { localStorage.clear(); signOut(); });
+
+  it('should send a different person to their own start page, not the last person\'s', async () => {
+    signIn('agent');
+    openPortal();
+    act(signOut);
+    expect(await screen.findByText('sign in form')).toBeInTheDocument();
+    act(() => signIn('seller'));
+    expect(await screen.findByText('own start page')).toBeInTheDocument();
+  });
+
+  it('should take the same person back to the page they were on', async () => {
+    signIn('agent');
+    openPortal();
+    act(signOut);
+    expect(await screen.findByText('sign in form')).toBeInTheDocument();
+    act(() => signIn('agent'));
+    expect(await screen.findByText('agent portal')).toBeInTheDocument();
+  });
+
+  it('should open the page a signed-out visitor followed a link to', async () => {
+    openPortal();
+    expect(await screen.findByText('sign in form')).toBeInTheDocument();
+    act(() => signIn('seller'));
+    expect(await screen.findByText('agent portal')).toBeInTheDocument();
+  });
+});
