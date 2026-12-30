@@ -33,7 +33,10 @@ const LoginPage: React.FC = () => {
     return resolvePostLoginRoute(isSomeoneElse ? undefined : state?.from?.pathname);
   }, [location.state]);
 
+  const hasNavigatedRef = useRef(false);
   const goToPostLoginRoute = useCallback((options: { replace?: boolean } = {}): void => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
     const route = getPostLoginRoute();
     if (membersOnlyPortal(route)) navigate('/post-login', { ...options, state: { portalPath: route } });
     else navigate(route, options);
@@ -47,11 +50,8 @@ const LoginPage: React.FC = () => {
   // (running after the first) wins — silently dropping the invite
   // destination. The ref makes the effect fire at most once regardless of
   // how many times React re-runs it.
-  const hasNavigatedRef = useRef(false);
   useEffect(() => {
-    if (hasNavigatedRef.current) return;
     if (isInitialized && isAuthenticated) {
-      hasNavigatedRef.current = true;
       goToPostLoginRoute({ replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -5,10 +5,14 @@ import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../components/auth/LoginForm', () => ({ default: () => <p>sign in form</p> }));
+const form = vi.hoisted(() => ({ onSuccess: (): void => undefined }));
+vi.mock('../../../components/auth/LoginForm', () => ({
+  default: ({ onSuccess }: { onSuccess: () => void }) => { form.onSuccess = onSuccess; return <p>sign in form</p>; },
+}));
 
 import ProtectedRoute from '../../../components/auth/ProtectedRoute';
 import { useAuthStore } from '../../../stores/authStore';
+import { storePendingInviteUrl } from '../../../utils/pendingInviteUrl';
 import LoginPage from '../LoginPage';
 
 const signIn = (id: string): void => { useAuthStore.setState({ isAuthenticated: true, isInitialized: true, isLoading: false, authMethod: 'supabase', supabaseUser: { id } as never, principalId: `principal-${id}` }); };
@@ -45,6 +49,23 @@ describe('where sign-in lands', () => {
     expect(await screen.findByText('sign in form')).toBeInTheDocument();
     act(() => signIn('agent'));
     expect(await screen.findByText('the deal')).toBeInTheDocument();
+  });
+
+  it('should stay on the invite when the form reports success after the page has already moved on', async () => {
+    storePendingInviteUrl('/join/TX-ABCD-1234?role=buyer&side=buyer');
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/join/:code" element={<p>the invite</p>} />
+          <Route path="/post-login" element={<p>own start page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    act(() => signIn('buyer'));
+    expect(await screen.findByText('the invite')).toBeInTheDocument();
+    act(() => form.onSuccess());
+    expect(screen.getByText('the invite')).toBeInTheDocument();
   });
 
   it('should let the start page decide about a members-only portal', async () => {
