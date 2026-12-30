@@ -2,11 +2,12 @@
 // Copyright (C) 2025 PropXchain Ltd
 
 import React, { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { decideRoute } from './decideRoute';
 import { useIsAdmin } from '../hooks/useIsAdmin';
+import { membersOnlyPortal } from '../lib/membersOnlyPortal';
 import { isNativeApp } from '../lib/native';
 import { usePortalKindsQuery } from '../components/navigation/usePortalSections';
 
@@ -20,8 +21,8 @@ import { usePortalKindsQuery } from '../components/navigation/usePortalSections'
  * user, where should they land right now?"
  *
  * Deep links bounce through `<ProtectedRoute>` with `location.state.from`
- * — LoginPage honours that before falling back to `/post-login`, so
- * AuthGate never runs on direct-deep-link flows.
+ * and LoginPage honours that, except for a members-only portal: that comes
+ * here as `portalPath` and opens only for an account that belongs to it.
  */
 
 const FullPageSpinner: React.FC = () => (
@@ -33,6 +34,7 @@ const FullPageSpinner: React.FC = () => (
 const AuthGate: React.FC = () => {
   const navigate = useNavigate();
   const navigatedRef = useRef(false);
+  const portalPath = (useLocation().state as { portalPath?: string } | null)?.portalPath;
 
   const supabaseUser = useAuthStore((s) => s.supabaseUser);
   const authMethod = useAuthStore((s) => s.authMethod);
@@ -47,6 +49,14 @@ const AuthGate: React.FC = () => {
   // down the normal path first. Without a principal the admin query is
   // disabled and resolves immediately.
   const authReady = isInitialized && !isLoading && !isAdminLoading && !isKindsLoading;
+
+  useEffect(() => {
+    if (navigatedRef.current || !authReady || !portalPath) return;
+    const kind = membersOnlyPortal(portalPath);
+    if (!kind || !(isAdmin || portalKinds.includes(kind))) return;
+    navigatedRef.current = true;
+    navigate(portalPath, { replace: true });
+  }, [authReady, isAdmin, portalKinds, portalPath, navigate]);
 
   // Admin escape hatch: platform admins always land on the dashboard,
   // whatever their email-verification state. Admin status comes from the

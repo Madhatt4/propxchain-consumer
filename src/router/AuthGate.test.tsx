@@ -35,15 +35,16 @@ vi.mock('../components/navigation/usePortalSections', () => ({
 import AuthGate from './AuthGate';
 
 // ── helpers ───────────────────────────────────────────────────────────────
-const renderAt = (initialPath: string = '/post-login') =>
+const renderAt = (initialPath: string = '/post-login', portalPath?: string) =>
   render(
-    <MemoryRouter initialEntries={[initialPath]}>
+    <MemoryRouter initialEntries={[{ pathname: initialPath, state: portalPath ? { portalPath } : null }]}>
       <Routes>
         <Route path="/post-login" element={<AuthGate />} />
         <Route path="/dashboard" element={<div data-testid="at-dashboard" />} />
         <Route path="/verify" element={<div data-testid="at-verify" />} />
         <Route path="/profile-setup" element={<div data-testid="at-profile-setup" />} />
         <Route path="/login" element={<div data-testid="at-login" />} />
+        <Route path="/pro/estate-agent/listings" element={<div data-testid="at-agent-listings" />} />
         <Route path="/pro/conveyancer" element={<div data-testid="at-conveyancer" />} />
       </Routes>
     </MemoryRouter>,
@@ -166,6 +167,23 @@ describe('<AuthGate>', () => {
     expect(container.querySelector('.animate-spin')).toBeTruthy();
     expect(screen.queryByTestId('at-verify')).toBeNull();
     expect(screen.queryByTestId('at-dashboard')).toBeNull();
+  });
+
+  it('should open the portal page asked for when the account belongs to that portal', async () => {
+    mockKindsState.kinds = ['agent'];
+    renderAt('/post-login', '/pro/estate-agent/listings');
+    expect(await screen.findByTestId('at-agent-listings')).toBeInTheDocument();
+  });
+
+  it('should open the portal page for an admin', async () => {
+    mockAdminState.isAdmin = true;
+    renderAt('/post-login', '/pro/estate-agent/listings');
+    expect(await screen.findByTestId('at-agent-listings')).toBeInTheDocument();
+  });
+
+  it('should send a seller who asked for the agent portal to their own dashboard', async () => {
+    renderAt('/post-login', '/pro/estate-agent/listings');
+    expect(await screen.findByTestId('at-dashboard')).toBeInTheDocument();
   });
 
   it('sends a signed-out visitor to /login', async () => {

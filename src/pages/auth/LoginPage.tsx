@@ -7,6 +7,7 @@ import { IS_REGISTRATION_OPEN } from '../../config/registration';
 import { useAuthStore } from '../../stores/authStore';
 import AuthShell from '../../components/auth/AuthShell';
 import LoginForm from '../../components/auth/LoginForm';
+import { membersOnlyPortal } from '../../lib/membersOnlyPortal';
 import { signedInAccountId } from '../../lib/signedInAccountId';
 import { getPostLoginRoute as resolvePostLoginRoute } from './postLoginRoute';
 
@@ -32,6 +33,12 @@ const LoginPage: React.FC = () => {
     return resolvePostLoginRoute(isSomeoneElse ? undefined : state?.from?.pathname);
   }, [location.state]);
 
+  const goToPostLoginRoute = useCallback((options: { replace?: boolean } = {}): void => {
+    const route = getPostLoginRoute();
+    if (membersOnlyPortal(route)) navigate('/post-login', { ...options, state: { portalPath: route } });
+    else navigate(route, options);
+  }, [getPostLoginRoute, navigate]);
+
   // getPostLoginRoute() consumes the pending-invite localStorage entry as a
   // side effect (see pendingInviteUrl.ts) — it can only safely run once per
   // login. React.StrictMode double-invokes this effect in dev, and without
@@ -45,7 +52,7 @@ const LoginPage: React.FC = () => {
     if (hasNavigatedRef.current) return;
     if (isInitialized && isAuthenticated) {
       hasNavigatedRef.current = true;
-      navigate(getPostLoginRoute(), { replace: true });
+      goToPostLoginRoute({ replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitialized, isAuthenticated, navigate]);
@@ -68,7 +75,7 @@ const LoginPage: React.FC = () => {
 
       <LoginForm
         warning={sessionExpiredMessage}
-        onSuccess={() => navigate(getPostLoginRoute())}
+        onSuccess={() => goToPostLoginRoute()}
       />
     </AuthShell>
   );

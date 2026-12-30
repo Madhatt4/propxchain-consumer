@@ -11,14 +11,14 @@ import ProtectedRoute from '../../../components/auth/ProtectedRoute';
 import { useAuthStore } from '../../../stores/authStore';
 import LoginPage from '../LoginPage';
 
-const signIn = (id: string): void => useAuthStore.setState({ isAuthenticated: true, isInitialized: true, isLoading: false, authMethod: 'supabase', supabaseUser: { id } as never, principalId: `principal-${id}` });
-const signOut = (): void => useAuthStore.setState({ isAuthenticated: false, isInitialized: true, isLoading: false, authMethod: null, supabaseUser: null, principalId: null });
+const signIn = (id: string): void => { useAuthStore.setState({ isAuthenticated: true, isInitialized: true, isLoading: false, authMethod: 'supabase', supabaseUser: { id } as never, principalId: `principal-${id}` }); };
+const signOut = (): void => { useAuthStore.setState({ isAuthenticated: false, isInitialized: true, isLoading: false, authMethod: null, supabaseUser: null, principalId: null }); };
 
-function openPortal(): void {
+function openDeal(): void {
   render(
-    <MemoryRouter initialEntries={['/pro/estate-agent']}>
+    <MemoryRouter initialEntries={['/transaction/tx-1/flow']}>
       <Routes>
-        <Route path="/pro/estate-agent" element={<ProtectedRoute><p>agent portal</p></ProtectedRoute>} />
+        <Route path="/transaction/tx-1/flow" element={<ProtectedRoute><p>the deal</p></ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/post-login" element={<p>own start page</p>} />
       </Routes>
@@ -31,7 +31,7 @@ describe('where sign-in lands', () => {
 
   it('should send a different person to their own start page, not the last person\'s', async () => {
     signIn('agent');
-    openPortal();
+    openDeal();
     act(signOut);
     expect(await screen.findByText('sign in form')).toBeInTheDocument();
     act(() => signIn('seller'));
@@ -40,17 +40,31 @@ describe('where sign-in lands', () => {
 
   it('should take the same person back to the page they were on', async () => {
     signIn('agent');
-    openPortal();
+    openDeal();
     act(signOut);
     expect(await screen.findByText('sign in form')).toBeInTheDocument();
     act(() => signIn('agent'));
-    expect(await screen.findByText('agent portal')).toBeInTheDocument();
+    expect(await screen.findByText('the deal')).toBeInTheDocument();
+  });
+
+  it('should let the start page decide about a members-only portal', async () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/pro/estate-agent' } } }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/post-login" element={<p>own start page</p>} />
+          <Route path="/pro/estate-agent" element={<p>agent portal</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    act(() => signIn('seller'));
+    expect(await screen.findByText('own start page')).toBeInTheDocument();
   });
 
   it('should open the page a signed-out visitor followed a link to', async () => {
-    openPortal();
+    openDeal();
     expect(await screen.findByText('sign in form')).toBeInTheDocument();
     act(() => signIn('seller'));
-    expect(await screen.findByText('agent portal')).toBeInTheDocument();
+    expect(await screen.findByText('the deal')).toBeInTheDocument();
   });
 });
