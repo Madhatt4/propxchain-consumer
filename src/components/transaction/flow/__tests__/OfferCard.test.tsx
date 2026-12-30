@@ -84,8 +84,9 @@ describe('OfferCard', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Send the invite again' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Someone has already joined this deal');
     fireEvent.click(screen.getByRole('button', { name: 'Remove them from the deal' }));
+    expect(screen.getByText('Remove whoever joined?')).toBeInTheDocument();
     db.row = EMPTY;
-    fireEvent.click(await screen.findByRole('button', { name: 'Yes, remove the buyer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove them' }));
     expect(await screen.findByText('Your last sale ended')).toBeInTheDocument();
     expect(db.invoke).toHaveBeenLastCalledWith('direct-offer', { action: 'end', transactionId: 'tx_1' });
   });

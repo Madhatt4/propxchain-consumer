@@ -74,7 +74,7 @@ describe('ShareTransactionPage', () => {
     mockInviteState.mockReturnValue('acceptOffer');
     mockGetTransactionSummary.mockResolvedValue(tx);
     renderAt('TX-7');
-    expect(await screen.findByTestId('buyer-invite-unavailable')).toHaveTextContent('Accept your buyer’s offer');
+    expect(await screen.findByTestId('buyer-invite-unavailable')).toHaveTextContent('accept your buyer’s offer');
     expect(screen.getByRole('link', { name: 'deal page' })).toHaveAttribute('href', '/transaction/TX-7/flow');
     expect(screen.queryByText(/TX-AB12-CD34/)).toBeNull();
   });

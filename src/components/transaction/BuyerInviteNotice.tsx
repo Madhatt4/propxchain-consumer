@@ -36,7 +36,7 @@ export function BuyerInviteUnavailable({ state, transactionId }: { state: Exclud
     <p data-testid="buyer-invite-unavailable" role={state === 'unavailable' ? 'alert' : undefined} className={LINE}>
       {state === 'acceptOffer' ? (
         <>
-          Accept your buyer’s offer on the{' '}
+          Once your property details are in, accept your buyer’s offer on the{' '}
           <Link to={`/transaction/${encodeURIComponent(transactionId)}/flow`} className="underline">deal page</Link>
           {' '}and we’ll email them an invite.
         </>

@@ -23,7 +23,7 @@ const NOT_SENT = 'The offer is accepted, but the invite didn’t send. Send it a
 const NO_PRICE = 'The agreed price hasn’t reached the deal yet. Try again in a minute.';
 const PLACE_TAKEN = 'Someone has already joined this deal with the invite, but hasn’t opened it yet. Ask your buyer to sign in and open the deal. If it isn’t them, remove them and accept the offer again.';
 
-type Panel = 'none' | 'form' | 'taken' | 'ending' | 'ended';
+type Panel = 'none' | 'form' | 'taken' | 'removing' | 'ending' | 'ended';
 
 interface OfferCardProps {
   transactionId: string;
@@ -142,7 +142,17 @@ export function OfferCard({ transactionId, isPropertyListed, isSeller, onChanged
   if (!isPropertyListed && !offer && !hasBuyerJoined) return null;
 
   const body = ((): JSX.Element => {
-    if ((hasBuyerJoined || offer) && panel === 'ending') {
+    if (offer && !hasBuyerJoined && panel === 'removing') {
+      return (
+        <>
+          <h3 className={HEADING}>Remove whoever joined?</h3>
+          <p>Someone has joined with the invite, but we can’t confirm who. If this is your buyer, removing them ends their access to the deal. The accepted offer ends too, and you can then accept it again.</p>
+          <button type="button" disabled={isBusy} className={PRIMARY} onClick={end}>{isBusy ? 'Removing…' : 'Yes, remove them'}</button>
+          <button type="button" disabled={isBusy} className={LINK} onClick={() => show('none')}>No, leave them</button>
+        </>
+      );
+    }
+    if (hasBuyerJoined && panel === 'ending') {
       return (
         <>
           <h3 className={HEADING}>Has your buyer pulled out?</h3>
@@ -171,7 +181,7 @@ export function OfferCard({ transactionId, isPropertyListed, isSeller, onChanged
           <p>The sale will be marked as agreed on the day they join.</p>
           <button type="button" disabled={isBusy} className={PRIMARY} onClick={resend}>{isBusy ? 'Working…' : 'Send the invite again'}</button>
           {panel === 'taken'
-            ? <button type="button" disabled={isBusy} className={LINK} onClick={() => show('ending')}>Remove them from the deal</button>
+            ? <button type="button" disabled={isBusy} className={LINK} onClick={() => show('removing')}>Remove them from the deal</button>
             : <button type="button" disabled={isBusy} className={LINK} onClick={withdraw}>Take the offer back</button>}
         </>
       );
