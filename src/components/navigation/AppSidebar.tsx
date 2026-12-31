@@ -45,7 +45,7 @@ export default function AppSidebar({ sections, ariaLabel }: AppSidebarProps): JS
     <nav
       aria-label={ariaLabel}
       data-app-sidebar
-      className="sticky top-[var(--app-header-h,4rem)] hidden h-[calc(100vh-var(--app-header-h,4rem))] w-[220px] shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex"
+      className="sticky top-[var(--app-header-h,4rem)] hidden h-[calc(100vh-var(--app-header-h,4rem))] w-[220px] shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-5 md:flex print:!hidden"
     >
       {sections.map((section, index) => (
         <Fragment key={section.to}>

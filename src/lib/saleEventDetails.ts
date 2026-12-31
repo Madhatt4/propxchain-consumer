@@ -5,6 +5,8 @@ const SALE_EVENT_SENTENCES: Readonly<Record<string, string>> = {
   instruction_taken: 'Estate agent instructed; the terms are recorded as a fingerprint',
   offer_accepted: 'Offer accepted by the seller',
   memorandum_issued: 'Memorandum of sale issued',
+  memorandum_signed_by_seller: 'Memorandum of sale signed by the seller',
+  memorandum_signed_by_buyer: 'Memorandum of sale signed by the buyer',
   sale_fell_through: 'Sale fell through',
 };
 const PRICE_CHANGED = 'price_changed';

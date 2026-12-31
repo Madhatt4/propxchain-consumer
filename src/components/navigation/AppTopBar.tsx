@@ -190,7 +190,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
   );
 
   return (
-    <header ref={headerRef} data-app-shell className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
+    <header ref={headerRef} data-app-shell className="print:hidden sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
       {/* One grid, not two layouts: the title cell drops to its own row below
           640px and sits left of the brand above it, so every element — the
           heading, the back link — exists exactly once in the DOM. */}

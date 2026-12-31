@@ -349,7 +349,9 @@ const MILESTONE_MAP: Record<string, string> = {
 
   instruction_taken: 'Estate Agent',
   offer_accepted: 'Estate Agent',
-  memorandum_issued: 'Estate Agent',
+  memorandum_issued: 'Memorandum of Sale',
+  memorandum_signed_by_seller: 'Memorandum of Sale',
+  memorandum_signed_by_buyer: 'Memorandum of Sale',
   sale_fell_through: 'Estate Agent',
   sale_agreed_recorded: 'Sale Agreed',
   agent_on_behalf_action: 'Estate Agent',
