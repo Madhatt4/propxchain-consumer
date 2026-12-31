@@ -50,15 +50,16 @@ interface FieldProps {
   isLong?: boolean;
   autoComplete?: string;
   placeholder?: string;
+  isMoney?: boolean;
 }
 
-function Field({ label, value, onChange, type = 'text', isLong = false, autoComplete = 'off', placeholder }: FieldProps): JSX.Element {
+function Field({ label, value, onChange, type = 'text', isLong = false, autoComplete = 'off', placeholder, isMoney = false }: FieldProps): JSX.Element {
   const id = useId();
   return (
     <label htmlFor={id} className={LABEL}>{label}
       {isLong
         ? <textarea id={id} rows={2} className={INPUT} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-        : <input id={id} type={type} className={INPUT} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)} />}
+        : <input id={id} type={type} className={INPUT} value={value} placeholder={placeholder} autoComplete={autoComplete} inputMode={isMoney ? 'numeric' : undefined} onChange={(e) => onChange(e.target.value)} />}
     </label>
   );
 }
@@ -97,7 +98,7 @@ export function BuyerDetailsForm({ details, isBusy, onSave, onLater }: BuyerDeta
   const [phone, setPhone] = useState(details?.phone ?? '');
   const [funding, setFunding] = useState(details?.funding ?? '');
   const [position, setPosition] = useState(details?.position ?? '');
-  const [deposit, setDeposit] = useState(details?.deposit ? String(details.deposit) : '');
+  const [deposit, setDeposit] = useState(String(details?.deposit ?? ''));
   const [problem, setProblem] = useState<string | null>(null);
   const save = (): void => {
     const amount = deposit.trim() ? readPounds(deposit) : null;
@@ -115,7 +116,7 @@ export function BuyerDetailsForm({ details, isBusy, onSave, onLater }: BuyerDeta
       <Field label="Current address" value={address} onChange={setAddress} isLong />
       <Field label="Phone" value={phone} onChange={setPhone} type="tel" autoComplete="tel" />
       <Choice label="How are you paying?" value={funding} options={FUNDING} onChange={setFunding} />
-      <Field label="Deposit on exchange" value={deposit} onChange={setDeposit} placeholder="£" />
+      <Field label="Deposit on exchange" value={deposit} onChange={setDeposit} placeholder="£" isMoney />
       <Choice label="Do you have a home to sell first?" value={position} options={POSITION} onChange={setPosition} />
     </FormShell>
   );
@@ -147,9 +148,13 @@ export function SendForm({ details, content, facts, isFirst, isBusy, onSend, onC
       ?? (exchange && completion && completion < exchange ? 'Completion can’t be before exchange.' : null);
     setProblem(found);
     if (found) return;
+    const tenure = facts.tenure ?? content?.property.tenure ?? null;
     onSend(
       { fullName: orNull(name), address: orNull(address), phone: orNull(phone), funding: null, position: null, isBuying: buying === '' ? null : buying === 'yes', deposit: null },
-      { notes: notes.trim(), conditions: conditions.trim(), targetExchange: exchange, targetCompletion: completion, ...facts },
+      {
+        notes: notes.trim(), conditions: conditions.trim(), targetExchange: exchange, targetCompletion: completion,
+        tenure, leaseYears: tenure === 'freehold' ? null : facts.leaseYears ?? content?.property.leaseYears ?? null, epc: facts.epc ?? content?.property.epc ?? null,
+      },
     );
   };
   return (
@@ -207,7 +212,7 @@ export function PriceForm({ price, isBusy, onChange, onCancel }: { price: number
       title="Change the agreed price" isBusy={isBusy} problem={problem} submitLabel="Save and send for signing" onSubmit={change} onCancel={onCancel}
       intro="Only change this once you’ve both agreed it. A new version goes to your buyer, and you both sign again. The old version stays on record."
     >
-      <Field label="New agreed price" value={typed} onChange={setTyped} placeholder="£" />
+      <Field label="New agreed price" value={typed} onChange={setTyped} placeholder="£" isMoney />
     </FormShell>
   );
 }

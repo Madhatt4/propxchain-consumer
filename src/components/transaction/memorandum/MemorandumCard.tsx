@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { directSaleKey } from '@/hooks/useDirectSale';
 import { memorandumKey, useMemorandum } from '@/hooks/useMemorandum';
 import {
   changeAgreedPrice, remindToSign, saveMemorandumDetails, sendMemorandum, signMemorandum,
@@ -42,22 +43,27 @@ function Progress({ memorandum }: { memorandum: DealMemorandum }): JSX.Element {
   );
 }
 
-function headline({ stage, route, role, signatures, isExchanged }: DealMemorandum): [string, string] {
+function headline({ stage, route, role, signatures, isExchanged, isOnLedger }: DealMemorandum): [string, string] {
   const hasSigned = (who: string): boolean => signatures.some((signature) => signature.role === who);
+  const isSigned = hasSigned('seller') && hasSigned('buyer');
+  if (isExchanged && !isSigned) {
+    return ['Memorandum of sale', stage === 'issued' ? 'Contracts have been exchanged, so there’s nothing left to sign. This is kept as a record.' : 'Contracts have been exchanged, so this is no longer needed.'];
+  }
   if (stage === 'waiting') {
     return route === 'agency'
       ? ['Memorandum of sale', 'The estate agent can send this once the buyer joins.']
       : ['Memorandum of sale', 'This fills itself in as the deal is added to. It can go out once the buyer joins.'];
   }
   if (stage === 'ready') {
-    if (route === 'agency') return ['Memorandum of sale', 'The estate agent is getting this ready. You’ll be emailed when it’s sent.'];
-    return ['Memorandum of sale', 'The seller is checking this. You’ll be emailed when it’s ready to sign.'];
+    return ['Memorandum of sale', route === 'agency' ? 'The estate agent is getting this ready. You’ll be emailed when it’s sent.' : 'The seller is checking this. You’ll be emailed when it’s sent.'];
   }
-  if (hasSigned('seller') && hasSigned('buyer')) return ['Signed by both sides', 'Everyone on the deal can see it, conveyancers included. It’s on the audit trail.'];
+  if (isSigned) return ['Signed by both sides', `The conveyancers can see it too.${isOnLedger ? ' It’s on the audit trail.' : ''}`];
   if (role === 'seller' && hasSigned('seller')) return ['You’ve signed', 'It’s waiting for your buyer to sign. The sale carries on in the meantime.'];
   if (role === 'buyer' && hasSigned('buyer')) return ['You’ve signed', 'It’s waiting for the seller to sign. The sale carries on in the meantime.'];
-  return ['Memorandum of sale', isExchanged ? 'Contracts have been exchanged. This is kept as a record.' : 'It’s been sent, and is waiting to be signed. The sale carries on in the meantime.'];
+  return ['Memorandum of sale', 'It’s been sent, and is waiting to be signed. The sale carries on in the meantime.'];
 }
+
+const NEW_TERMS = 'The price or a name has changed since this was sent.';
 
 export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: MemorandumCardProps): JSX.Element | null {
   const queryClient = useQueryClient();
@@ -74,7 +80,9 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
       setPanel('none');
       setNotice(said);
       card.current?.focus();
+      void queryClient.invalidateQueries({ queryKey: directSaleKey(transactionId) });
     },
+    onError: () => void queryClient.invalidateQueries({ queryKey: memorandumKey(transactionId) }),
   });
   const isBusy = action.isPending;
   const show = (next: Panel): void => { action.reset(); setNotice(null); setPanel(next); card.current?.focus(); };
@@ -83,7 +91,7 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
   const send = (details: OwnDetails, terms: MemorandumTerms): void => act(async () => {
     await saveMemorandumDetails(transactionId, details);
     return sendMemorandum(transactionId, terms);
-  }, 'It’s been sent.');
+  }, 'That’s saved, and anyone who needs to sign has been emailed.');
   const remind = (): void => action.mutate(async () => ({ next: null, notice: await remindToSign(transactionId) ? 'Reminder sent.' : 'The reminder didn’t send. Try again tomorrow.' }));
 
   const memorandum = query.data;
@@ -96,15 +104,14 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
       </section>
     ) : null;
   }
-  const { stage, role, content, signatures, canSend, canSign, myDetails, hasNewTerms } = memorandum;
+  const { stage, role, content, signatures, canSend, canSign, signAs, myDetails, hasNewTerms } = memorandum;
   if (stage === 'none') return isOnItsPage ? <section aria-label="Memorandum of sale" className={CARD}><p>There’s no accepted offer on this deal, so there’s no memorandum yet.</p></section> : null;
-  const isBuyer = role === 'buyer' && myDetails !== null;
-  const names = (role === 'seller' ? content?.sellers : content?.buyers)?.map((party) => party.name) ?? [];
+  const isBuyer = role === 'buyer';
   const hasMySignature = signatures.some((signature) => signature.role === role);
-  const isWaitingOnOther = hasMySignature && signatures.length < 2;
+  const isWaitingOnOther = hasMySignature && signatures.length < 2 && !memorandum.isExchanged;
 
   const body = ((): JSX.Element => {
-    if (isBuyer && (panel === 'details' || (panel === 'none' && !myDetails.fullName && stage !== 'waiting'))) {
+    if (isBuyer && (panel === 'details' || (panel === 'none' && !myDetails?.fullName && stage !== 'waiting' && !memorandum.isExchanged))) {
       return <BuyerDetailsForm details={myDetails} isBusy={isBusy} onSave={saveDetails} onLater={() => show('later')} />;
     }
     if (canSend && (panel === 'send' || (stage === 'ready' && panel === 'none'))) {
@@ -115,14 +122,14 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
     }
     if (canSign && memorandum.memorandumId) {
       const id = memorandum.memorandumId;
-      return <SignForm key={id} names={names} isBusy={isBusy} onSign={(name) => act(() => signMemorandum(transactionId, id, name), null)} />;
+      return <SignForm key={id} names={signAs} isBusy={isBusy} onSign={(name) => act(() => signMemorandum(transactionId, id, name), null)} />;
     }
     const [title, hint] = headline(memorandum);
     return (
       <>
         <h3 className={HEADING}>{title}</h3>
         <p>{hint}</p>
-        {stage !== 'issued' && <Progress memorandum={memorandum} />}
+        {stage !== 'issued' && !memorandum.isExchanged && <Progress memorandum={memorandum} />}
         {isWaitingOnOther && <button type="button" disabled={isBusy} className={PRIMARY} onClick={remind}>{isBusy ? 'Working…' : 'Remind them'}</button>}
       </>
     );
@@ -134,11 +141,11 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
       {body}
       {notice && <p role="status" className="font-medium">{notice}</p>}
       {action.error && <p role="alert" className={PROBLEM}>{action.error.message}</p>}
-      {hasNewTerms && canSend && !isForm && <p role="status" className="font-medium">A name has changed since this was sent. Send a new version so you can both sign the right details.</p>}
+      {hasNewTerms && !isForm && <p role="status" className="font-medium">{NEW_TERMS} {canSend ? 'Send a new version so you can both sign the right details.' : 'The seller needs to send a new version.'}</p>}
       {!isForm && (
         <div className="flex flex-wrap gap-x-4">
           {!isOnItsPage && content && <Link to={`/transaction/${encodeURIComponent(transactionId)}/memorandum`} className={LINK}>Open the memorandum</Link>}
-          {isBuyer && myDetails.fullName && !memorandum.isExchanged && <button type="button" className={LINK} onClick={() => show('details')}>Change my details</button>}
+          {isBuyer && myDetails?.fullName && !memorandum.isExchanged && <button type="button" className={LINK} onClick={() => show('details')}>Change my details</button>}
           {canSend && stage === 'issued' && <button type="button" className={LINK} onClick={() => show('send')}>Change what’s on it</button>}
           {canSend && stage === 'issued' && <button type="button" className={LINK} onClick={() => show('price')}>The price has changed</button>}
         </div>

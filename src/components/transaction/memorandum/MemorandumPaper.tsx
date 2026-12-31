@@ -23,7 +23,7 @@ function Known({ value }: { value: string | null | undefined }): JSX.Element {
 function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
     <section className="mt-6 break-inside-avoid">
-      <h2 className="font-['Fraunces'] text-lg font-semibold">{title}</h2>
+      <h3 className="font-['Fraunces'] text-lg font-semibold">{title}</h3>
       <dl>{children}</dl>
     </section>
   );
@@ -33,10 +33,10 @@ function PartyRows({ parties, hasAgency }: { parties: MemorandumParty[]; hasAgen
   const keptFrom = `Given to the conveyancers${hasAgency ? ' and the estate agent' : ''} only`;
   return (
     <>
-      {parties.map((party) => (
-        <div key={party.name}>
+      {parties.map((party, index) => (
+        <div key={index}>
           <Row term="Full name">{party.name}</Row>
-          <Row term="Current address"><Known value={party.address ?? (party.isWithheld ? keptFrom : null)} /></Row>
+          <Row term="Current address"><Known value={party.isWithheld ? keptFrom : party.address} /></Row>
           <Row term="Phone and email"><Known value={party.isWithheld ? keptFrom : [party.phone, party.email].filter(Boolean).join(', ')} /></Row>
         </div>
       ))}
@@ -71,7 +71,7 @@ export function MemorandumPaper({ memorandum }: { memorandum: DealMemorandum }):
     <article aria-label="Memorandum of sale" className="rounded bg-white p-5 font-['DM_Sans'] text-base text-stone-900 shadow-md sm:p-10 print:p-0 print:shadow-none">
       <header className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-b-2 border-stone-900 pb-4">
         <div>
-          <h1 className="font-['Fraunces'] text-2xl font-semibold">Memorandum of sale</h1>
+          <h2 className="font-['Fraunces'] text-2xl font-semibold">Memorandum of sale</h2>
           <p className="mt-1 font-bold">Subject to contract</p>
         </div>
         <p>{agency && <span className="block">{agency.name}</span>}{standing(memorandum)}</p>

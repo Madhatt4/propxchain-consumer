@@ -26,7 +26,7 @@ vi.mock('@/lib/supabase', () => ({
 const CONTENT: MemorandumContent = {
   agency: null, property: { address: '4 Goldfinch Drive, Sandy', tenure: 'leasehold', titleNumber: 'BD000000', leaseYears: 112, epc: null }, price: 250000, deposit: 25000,
   sellers: [{ name: 'Alex James Morgan', address: '4 Goldfinch Drive, Sandy', email: 'alex@memo.test', phone: '01632 960001' }],
-  buyers: [{ name: 'Samuel Lee Carter', address: null, email: null, phone: null, isWithheld: true }], sellerConveyancer: null, buyerConveyancer: null,
+  buyers: [{ name: 'Samuel Lee Carter', address: 'somewhere private', email: null, phone: null, isWithheld: true }], sellerConveyancer: null, buyerConveyancer: null,
   sellerIsBuying: true, funding: 'mortgage_agreed', position: 'nothing_to_sell', conditions: null, notes: 'Curtains', targetExchange: '2027-03-12', targetCompletion: null,
 };
 const MINE = { fullName: 'Alex James Morgan', suggestedName: null, address: null, phone: null, funding: null, position: null, isBuying: null, deposit: null };
@@ -35,7 +35,7 @@ const FACTS = { tenure: 'freehold', leaseYears: null, epc: 'C' };
 function deal(patch: Partial<DealMemorandum> = {}): DealMemorandum & Record<string, unknown> {
   return {
     route: 'direct', role: 'seller', stage: 'issued', isExchanged: false, memorandumId: 'm1', version: 1, issuedAt: '2026-12-31T10:00:00Z', isOnLedger: true, content: CONTENT,
-    signatures: [], canSend: true, canSign: true, hasNewTerms: false, myDetails: MINE, ...patch,
+    signatures: [], canSend: true, canSign: true, signAs: ['Alex James Morgan'], hasNewTerms: false, myDetails: MINE, ...patch,
   };
 }
 const signed = (role: 'seller' | 'buyer', name: string) => ({ role, name, signedAt: '2026-12-31T10:00:00Z' });
@@ -135,6 +135,40 @@ describe('MemorandumCard', () => {
     await waitFor(() => expect(fn.invoke).toHaveBeenLastCalledWith({ action: 'change_price', transactionId: 'tx_1', amount: 245000 }));
   });
 
+  it('should tell each side when the price or a name has moved on', async () => {
+    const seller = renderCard(deal({ hasNewTerms: true, canSign: false }));
+    expect(await screen.findByText(/Send a new version so you can both sign/)).toBeInTheDocument();
+    seller.unmount();
+    renderCard(deal({ role: 'buyer', hasNewTerms: true, canSend: false, canSign: false }));
+    expect(await screen.findByText(/The seller needs to send a new version/)).toBeInTheDocument();
+  });
+
+  it('should ask for nothing once contracts are exchanged', async () => {
+    renderCard(deal({ role: 'buyer', stage: 'issued', isExchanged: true, canSend: false, canSign: false, myDetails: { ...MINE, fullName: null } }));
+    expect(await screen.findByText(/nothing left to sign/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save|Sign|Remind them/ })).toBeNull();
+  });
+
+  it('should keep what was typed, and look again, when an action fails', async () => {
+    fn.refusal = 'superseded';
+    renderCard(deal());
+    await screen.findByLabelText(/Type your full name/);
+    type(/Type your full name/, 'Alex James Morgan');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign' }));
+    expect(await screen.findByText(/isn’t the latest version/)).toBeInTheDocument();
+    await waitFor(() => expect(fn.invoke.mock.calls.filter(([body]) => body.action === 'view')).toHaveLength(2));
+    expect(screen.getByLabelText(/Type your full name/)).toHaveValue('Alex James Morgan');
+  });
+
+  it('should keep the tenure already on it when the property details are not to hand', async () => {
+    fn.view = deal({ canSign: false }) as unknown as Record<string, unknown>;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><MemorandumCard transactionId="tx_1" facts={{ tenure: null, leaseYears: null, epc: null }} /></MemoryRouter></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change what’s on it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send it for signing' }));
+    await waitFor(() => expect(fn.invoke).toHaveBeenLastCalledWith(expect.objectContaining({ action: 'send', tenure: 'leasehold', leaseYears: 112 })));
+  });
+
   it('should leave the sending to the agent on an agency’s deal', async () => {
     renderCard(deal({ route: 'agency', stage: 'ready', content: null, canSend: false, canSign: false }));
     expect(await screen.findByText(/The estate agent is getting this ready/)).toBeInTheDocument();
@@ -151,6 +185,7 @@ describe('MemorandumPaper', () => {
     expect(screen.getByText('£25,000')).toBeInTheDocument();
     expect(screen.getByText('01632 960001, alex@memo.test')).toBeInTheDocument();
     expect(screen.getAllByText('Given to the conveyancers only')).toHaveLength(2);
+    expect(screen.queryByText('somewhere private')).toBeNull();
     expect(screen.getAllByText('To be confirmed').length).toBeGreaterThan(2);
     expect(screen.getByText('Signed on PropXchain, 31 December 2026')).toBeInTheDocument();
     expect(screen.getByText('Not signed yet')).toBeInTheDocument();

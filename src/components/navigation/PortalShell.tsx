@@ -31,7 +31,7 @@ export default function PortalShell({ sections, portalName, topBar, children }: 
       <div className="flex min-h-0 flex-1 items-stretch">
         <AppSidebar sections={sections} ariaLabel={`${portalName} menu`} />
         <main className="main-content main-content--bare min-w-0 flex-1">
-          <div className="md:hidden">
+          <div className="md:hidden print:hidden">
             <SectionTabs sections={sections} ariaLabel={`${portalName} sections`} />
           </div>
           {children}

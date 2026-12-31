@@ -68,6 +68,7 @@ export interface DealMemorandum {
   signatures: MemorandumSignature[];
   canSend: boolean;
   canSign: boolean;
+  signAs: string[];
   hasNewTerms: boolean;
   myDetails: OwnDetails | null;
 }
@@ -97,7 +98,7 @@ const REFUSALS: Readonly<Record<string, string>> = {
   no_offer: 'There’s no accepted offer on this deal. Refresh the page to see where it’s up to.',
   busy: 'It was changed at the same moment. Refresh the page and try again.',
   unchanged: 'Nothing has changed since the last version, so there’s nothing to send.',
-  superseded: 'There’s a newer version. Refresh the page to see it, then sign.',
+  superseded: 'This isn’t the latest version any more. Check the new one, then sign that.',
   already_signed: 'This version has already been signed. Refresh the page to see it.',
   nothing_to_sign: 'There’s nothing waiting to be signed. Refresh the page to see where it’s up to.',
   name_mismatch: 'Type your name exactly as it’s shown on the memorandum.',
