@@ -82,7 +82,10 @@ export function MemorandumCard({ transactionId, facts, isOnItsPage = false }: Me
       card.current?.focus();
       void queryClient.invalidateQueries({ queryKey: directSaleKey(transactionId) });
     },
-    onError: () => void queryClient.invalidateQueries({ queryKey: memorandumKey(transactionId) }),
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: memorandumKey(transactionId) });
+      void queryClient.invalidateQueries({ queryKey: directSaleKey(transactionId) });
+    },
   });
   const isBusy = action.isPending;
   const show = (next: Panel): void => { action.reset(); setNotice(null); setPanel(next); card.current?.focus(); };
