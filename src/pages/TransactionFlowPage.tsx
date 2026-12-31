@@ -22,6 +22,8 @@ import { ConveyancerDirectConfirm } from '../components/transaction/flow/Conveya
 import { OtherPartyProgressCard } from '../components/transaction/flow/OtherPartyProgressCard';
 import { CostFooterMobile } from '../components/transaction/flow/CostFooterMobile';
 import { PropertyListingCard } from '../components/transaction/flow/PropertyListingCard';
+import { MemorandumCard } from '../components/transaction/memorandum/MemorandumCard';
+import { factsOf } from '../components/transaction/memorandum/propertyFacts';
 import { StageHelpPanel } from '../components/transaction/flow/StageHelpPanel';
 import type { SearchAreaInfo } from '../components/transaction/flow/searchAreaHelp';
 import { ListPropertyStage } from '../components/transaction/flow/stages/ListPropertyStage';
@@ -39,6 +41,7 @@ import { SurveyReferralStatusCard } from '../components/providers/SurveyReferral
 import { BuyerInviteCard } from '../components/transaction/flow/BuyerInviteCard';
 import { useQueryClient } from '@tanstack/react-query';
 import { directSaleKey } from '@/hooks/useDirectSale';
+import { memorandumKey } from '@/hooks/useMemorandum';
 import { OfferCard } from '../components/transaction/flow/OfferCard';
 import BotPanelCard from '../components/transaction/BotPanelCard';
 import { conveyancerMatterPath, NO_CONVEYANCERS, type DealConveyancers } from '@/lib/dealConveyancers';
@@ -533,6 +536,7 @@ function TransactionFlowPageForDeal(): ReactElement {
     void (async (): Promise<void> => {
       await partyRoleService.ensureMyRoleFromChain(id);
       await queryClient.invalidateQueries({ queryKey: directSaleKey(id) });
+      await queryClient.invalidateQueries({ queryKey: memorandumKey(id) });
     })();
   }, [id, dealSide, queryClient]);
 
@@ -875,6 +879,8 @@ function TransactionFlowPageForDeal(): ReactElement {
                 )}
               />
             )}
+
+            {id && <MemorandumCard transactionId={id} facts={factsOf(propertyListing)} />}
 
             {id && <BotPanelCard transactionId={id} />}
 

@@ -104,6 +104,7 @@ const RoleSelectionPage = lazy(() => import('./pages/onboarding/RoleSelectionPag
 const OnboardingJoinPage = lazy(() => import('./pages/onboarding/OnboardingJoinPage'));
 const OnboardingKycPage = lazy(() => import('./pages/onboarding/OnboardingKycPage'));
 const TransactionFlowPage = lazy(() => import('./pages/TransactionFlowPage'));
+const MemorandumPage = lazy(() => import('./pages/MemorandumPage'));
 const TransactionAuditPage = lazy(() => import('./pages/TransactionAuditPage'));
 const TA6FormPage = lazy(() => import('./pages/TA6FormPage'));
 const TA10FormPage = lazy(() => import('./pages/TA10FormPage'));
@@ -315,6 +316,7 @@ function App() {
               <Route path="/start-transaction" element={<ProtectedRoute><RequirePrincipal><RequireProfile><StartTransactionPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/create-transaction" element={<ProtectedRoute><RequirePrincipal><RequireProfile><CreateTransactionPage /></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/transaction/:id" element={<ProtectedRoute><TransactionFlowRedirect /></ProtectedRoute>} />
+              <Route path="/transaction/:id/memorandum" element={<ProtectedRoute><RequirePrincipal><RequireProfile><Suspense fallback={<LoadingFallback />}><MemorandumPage /></Suspense></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/transaction/:id/flow" element={<ProtectedRoute><RequirePrincipal><RequireProfile><Suspense fallback={<LoadingFallback />}><TransactionFlowPage /></Suspense></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/transaction/:id/forms/ta6" element={<ProtectedRoute><RequirePrincipal><RequireProfile><Suspense fallback={<LoadingFallback />}><TA6FormPage /></Suspense></RequireProfile></RequirePrincipal></ProtectedRoute>} />
               <Route path="/transaction/:id/forms/ta10" element={<ProtectedRoute><RequirePrincipal><RequireProfile><Suspense fallback={<LoadingFallback />}><TA10FormPage /></Suspense></RequireProfile></RequirePrincipal></ProtectedRoute>} />
