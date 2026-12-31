@@ -31,6 +31,7 @@ const SALE_AGREED_PEOPLE: Readonly<Record<string, string>> = { seller: 'the sell
 export function describeSaleAgreed(eventType: string, details: string): string | null {
   if (eventType !== SALE_AGREED_RECORDED) return null;
   const [, who, action] = details.split('|');
+  if (who === 'buyer_joined') return action === 'removed' ? 'Sale agreed date cleared: the buyer left or the sale ended' : 'Sale agreed: the buyer joined';
   const verb = SALE_AGREED_ACTIONS[action ?? ''];
   const person = SALE_AGREED_PEOPLE[who ?? ''];
   return verb && person ? `Sale agreed date ${verb} by ${person}` : 'Sale agreed date recorded';

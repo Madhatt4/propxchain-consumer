@@ -1,8 +1,9 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { checkRateLimit } from '../_shared/rate-limit.ts';
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { readChainInvite } from '../_shared/chain-invite.ts';
+import { amountForRecipient, inviteCopy, senderFrom, type InviteCopy, type OfferInForce } from './copy.ts';
 import { inviteFootnote, inviteLink, isInviteRole, type InviteRole } from './link.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || '';
@@ -37,12 +38,13 @@ function escapeHtml(s: string): string {
 
 function buildInviteHtml(opts: {
   recipientName: string;
-  propertyAddress: string;
   joinLink: string;
-  senderLine: string;
+  copy: InviteCopy;
   footnote: string;
 }): string {
-  const { recipientName, propertyAddress, joinLink, senderLine, footnote } = opts;
+  const { recipientName, joinLink, copy, footnote } = opts;
+  const lines = (paragraphs: string[]): string => paragraphs
+    .map((text) => `<p style="margin:0 0 16px;font-size:15px;color:#374151;line-height:1.5;">${escapeHtml(text)}</p>`).join('');
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8" /><title>You've been invited to PropXchain</title></head>
@@ -59,16 +61,11 @@ function buildInviteHtml(opts: {
           <tr>
             <td style="padding:32px;">
               <p style="margin:0 0 16px;font-size:16px;color:#111827;">Hi ${escapeHtml(recipientName)},</p>
-              <p style="margin:0 0 16px;font-size:15px;color:#374151;line-height:1.5;">
-                ${escapeHtml(senderLine)} has invited you to your property sale on PropXchain for:
-              </p>
-              <p style="margin:0 0 24px;font-size:15px;color:#111827;font-weight:bold;">
-                ${escapeHtml(propertyAddress)}
-              </p>
+              ${lines(copy.before)}
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="border-radius:6px;background:#0D9488;">
-                    <a href="${joinLink}" style="display:inline-block;padding:12px 28px;font-size:15px;color:#ffffff;text-decoration:none;font-weight:bold;">Open my sale</a>
+                    <a href="${joinLink}" style="display:inline-block;padding:12px 28px;font-size:15px;color:#ffffff;text-decoration:none;font-weight:bold;">${escapeHtml(copy.button)}</a>
                   </td>
                 </tr>
               </table>
@@ -76,6 +73,7 @@ function buildInviteHtml(opts: {
                 Or copy this link into your browser:<br />
                 <a href="${joinLink}" style="color:#0D9488;word-break:break-all;">${joinLink}</a>
               </p>
+              <div style="margin-top:16px;">${lines(copy.after)}</div>
               <p style="margin:16px 0 0;font-size:13px;color:#6b7280;">
                 ${escapeHtml(footnote)}
               </p>
@@ -91,6 +89,7 @@ function buildInviteHtml(opts: {
 
 async function sendEmail(opts: {
   to: string;
+  from: string;
   subject: string;
   html: string;
 }): Promise<boolean> {
@@ -102,7 +101,7 @@ async function sendEmail(opts: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'PropXchain <noreply@propxchain.com>',
+        from: opts.from,
         to: [opts.to],
         subject: opts.subject,
         html: opts.html,
@@ -112,6 +111,18 @@ async function sendEmail(opts: {
   } catch {
     return false;
   }
+}
+
+async function acceptedOffer(supabase: SupabaseClient, listingId: string): Promise<OfferInForce | null> {
+  const offer = await supabase.from('estate_agent_offers').select('amount, applicant_id').eq('listing_id', listingId).eq('status', 'accepted').maybeSingle();
+  if (offer.error) console.error('[send-party-invite] offer not read:', offer.error.message);
+  if (!offer.data) return null;
+  const applicant = await supabase.from('estate_agent_applicants').select('lead_contact_id').eq('id', offer.data.applicant_id).maybeSingle();
+  if (applicant.error) console.error('[send-party-invite] applicant not read:', applicant.error.message);
+  if (!applicant.data) return null;
+  const contact = await supabase.from('estate_agent_contacts').select('email').eq('id', applicant.data.lead_contact_id).maybeSingle();
+  if (contact.error) console.error('[send-party-invite] contact not read:', contact.error.message);
+  return { amount: Number(offer.data.amount), buyerEmail: typeof contact.data?.email === 'string' ? contact.data.email : null };
 }
 
 serve(async (req) => {
@@ -317,18 +328,23 @@ serve(async (req) => {
     invitedByPrincipal,
   });
 
-  const senderLine = 'Your estate agent';
+  const [offer, { data: agency }] = await Promise.all([
+    acceptedOffer(supabase, body.listing_id),
+    supabase.from('organisations').select('name').eq('id', listingRow.organisation_id as string).maybeSingle(),
+  ]);
+  const agencyName = typeof agency?.name === 'string' ? agency.name : null;
+  const copy = inviteCopy({ role: body.role, address: propertyAddress, agencyName, acceptedAmount: amountForRecipient(offer, body.recipient_email) });
   const html = buildInviteHtml({
     recipientName: body.recipient_name,
-    propertyAddress,
     joinLink,
-    senderLine,
+    copy,
     footnote: inviteFootnote(body.role),
   });
 
   const emailSent = await sendEmail({
     to: body.recipient_email,
-    subject: `${senderLine} has invited you to your property sale on PropXchain`,
+    from: senderFrom(agencyName),
+    subject: copy.subject,
     html,
   });
 

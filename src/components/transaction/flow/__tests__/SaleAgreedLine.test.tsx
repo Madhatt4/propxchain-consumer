@@ -45,6 +45,24 @@ describe('SaleAgreedLine', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('should tell a seller the date waits for their buyer', async () => {
+    db.row = row({ agreed_on: null, recorded_role: null, firm_name: null, can_record: false, locked_by: 'no_buyer' });
+    renderIt();
+    expect(await screen.findByText('This is set when your buyer joins.')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('should say the buyer set it, and that their leaving cleared it', async () => {
+    const joined = { action: 'entered', agreed_on: '2026-12-01', recorded_role: 'buyer_joined', firm_name: null, recorded_at: '2026-12-01T10:00:00Z' };
+    db.row = row({ recorded_role: 'estate_agent', firm_name: 'Agency', can_record: false, history: [joined] });
+    const first = renderIt();
+    expect(await screen.findByText('Set when the buyer joined')).toBeInTheDocument();
+    first.unmount();
+    db.row = row({ agreed_on: null, recorded_role: null, can_record: false, locked_by: 'no_buyer', history: [{ ...joined, action: 'removed', agreed_on: null }, joined] });
+    renderIt();
+    expect(await screen.findByText(/Cleared when the buyer left/)).toBeInTheDocument();
+  });
+
   it('should save a first date and send it to the audit trail', async () => {
     db.row = row({ agreed_on: null, recorded_role: null, firm_name: null });
     renderIt();

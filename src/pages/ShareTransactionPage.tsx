@@ -270,7 +270,7 @@ const ShareTransactionPage: React.FC = () => {
         {inviteState !== 'share' ? (
           <Card className="bg-[var(--bg-card)] border-[var(--border-color)] mb-6">
             <CardContent className="p-6">
-              <BuyerInviteUnavailable state={inviteState} />
+              <BuyerInviteUnavailable state={inviteState} transactionId={String(transaction.id)} />
             </CardContent>
           </Card>
         ) : (

@@ -64,6 +64,14 @@ function SaleAgreedForm({ transactionId, agreedOn, onSaved, onCancel }: SaleAgre
   );
 }
 
+function lineOf({ agreedOn, enteredBy, canRecord, isSetByBuyer, isWaitingForBuyer, history }: SaleAgreed): [string, string] {
+  if (agreedOn) return [`Sale agreed on ${saleAgreedDay(agreedOn)}`, isSetByBuyer ? 'Set when the buyer joined' : `Entered by ${enteredBy ?? 'someone on the deal'}`];
+  if (canRecord) return ['When was the sale agreed?', 'Add the date the offer was accepted. Everyone on the deal will see it.'];
+  if (history[0]?.isSetByBuyer) return ['No sale agreed date', 'Cleared when the buyer left. See the audit trail for the history.'];
+  if (isWaitingForBuyer) return ['No sale agreed yet', 'This is set when your buyer joins.'];
+  return ['No sale agreed date', 'The last entry was removed or replaced.'];
+}
+
 export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: SaleAgreedLineProps): JSX.Element | null {
   const [sale, setSale] = useState<SaleAgreed | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -88,10 +96,9 @@ export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: Sa
     setIsEditing(false);
   }, [transactionId]);
 
-  if (!sale || (!sale.agreedOn && !sale.canRecord && sale.history.length === 0)) return null;
-  const { agreedOn, enteredBy, canRecord, history } = sale;
-  const emptyTitle = canRecord ? 'When was the sale agreed?' : 'No sale agreed date';
-  const emptyHint = canRecord ? 'Add the date the offer was accepted. Everyone on the deal will see it.' : 'The last entry was removed or replaced.';
+  if (!sale || (!sale.agreedOn && !sale.canRecord && !sale.isWaitingForBuyer && sale.history.length === 0)) return null;
+  const { agreedOn, canRecord, history } = sale;
+  const [title, hint] = lineOf(sale);
   return (
     <section aria-label="Sale agreed" className={`rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60 ${className}`}>
       {isEditing ? (
@@ -100,8 +107,8 @@ export function SaleAgreedLine({ transactionId, refreshKey, className = '' }: Sa
         <div className="flex items-start gap-3">
           <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden />
           <div className="min-w-0 flex-1" aria-live="polite">
-            <p className={`font-medium ${TEXT}`}>{agreedOn ? `Sale agreed on ${saleAgreedDay(agreedOn)}` : emptyTitle}</p>
-            <p className={MUTED}>{agreedOn ? `Entered by ${enteredBy ?? 'someone on the deal'}` : emptyHint}</p>
+            <p className={`font-medium ${TEXT}`}>{title}</p>
+            <p className={MUTED}>{hint}</p>
           </div>
           {canRecord && <button type="button" className={LINK} onClick={() => setIsEditing(true)}>{agreedOn ? 'Change' : 'Add date'}</button>}
         </div>

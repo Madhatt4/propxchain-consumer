@@ -8,6 +8,8 @@ export interface SaleAgreed {
   agreedOn: string | null;
   enteredBy: string | null;
   canRecord: boolean;
+  isSetByBuyer: boolean;
+  isWaitingForBuyer: boolean;
   unanchored: string[];
   history: SaleAgreedChange[];
 }
@@ -16,9 +18,12 @@ export interface SaleAgreedChange {
   action: 'entered' | 'corrected' | 'removed';
   agreedOn: string | null;
   enteredBy: string;
+  isSetByBuyer: boolean;
   recordedAt: string;
 }
 
+const BUYER_JOINED = 'buyer_joined';
+const WAITING = ['offer', 'no_buyer'];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -40,6 +45,7 @@ function toHistory(value: unknown): SaleAgreedChange[] {
       action,
       agreedOn: typeof r.agreed_on === 'string' && ISO_DAY.test(r.agreed_on) ? r.agreed_on : null,
       enteredBy: enteredBy(r.recorded_role, r.firm_name) ?? 'someone on the deal',
+      isSetByBuyer: r.recorded_role === BUYER_JOINED,
       recordedAt: r.recorded_at,
     }];
   });
@@ -51,12 +57,15 @@ export function toSaleAgreed(data: unknown): SaleAgreed | null {
   const r = row as Record<string, unknown>;
   if (typeof r.can_record !== 'boolean') return null;
   const agreedOn = typeof r.agreed_on === 'string' && ISO_DAY.test(r.agreed_on) ? r.agreed_on : null;
+  const history = toHistory(r.history);
   return {
     agreedOn,
     enteredBy: agreedOn ? enteredBy(r.recorded_role, r.firm_name) : null,
     canRecord: r.can_record,
+    isSetByBuyer: history[0]?.isSetByBuyer === true,
+    isWaitingForBuyer: !agreedOn && WAITING.includes(String(r.locked_by)),
     unanchored: Array.isArray(r.unanchored) ? r.unanchored.filter((id): id is string => typeof id === 'string') : [],
-    history: toHistory(r.history),
+    history,
   };
 }
 
@@ -69,7 +78,9 @@ const WHEN = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', 
 
 export function describeSaleAgreedChange(change: SaleAgreedChange): string {
   const day = change.agreedOn ? `: ${saleAgreedDay(change.agreedOn)}` : '';
-  return `${CHANGE_LABELS[change.action]} by ${change.enteredBy}${day} (${WHEN.format(new Date(change.recordedAt))})`;
+  const when = WHEN.format(new Date(change.recordedAt));
+  if (change.isSetByBuyer) return change.action === 'removed' ? `Cleared: the buyer left or the sale ended (${when})` : `Set when the buyer joined${day} (${when})`;
+  return `${CHANGE_LABELS[change.action]} by ${change.enteredBy}${day} (${when})`;
 }
 
 export function londonToday(now: Date = new Date()): string {
